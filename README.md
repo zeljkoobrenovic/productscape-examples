@@ -9,7 +9,7 @@ live in the separate **productscape** repository.
 Requires Python 3.10+ and Git. Clone the two public repositories beside each other:
 
 ```sh
-git clone https://github.com/zeljkoobrenovic/productscape.git
+git clone https://github.com/zeljkoobrenovic/productscape-factory.git
 git clone https://github.com/zeljkoobrenovic/productscape-examples.git
 ```
 
@@ -25,7 +25,7 @@ From `productscape-examples`, print the required toolkit revision and check it o
 
 ```sh
 python3 -c "import json; print(json.load(open('productscapes.json'))['revision'])"
-git -C ../productscape checkout <printed-revision>
+git -C ../productscape-factory checkout <printed-revision>
 python3 productscapes.py build --all
 python3 -m http.server 8000 --directory docs
 ```
@@ -55,7 +55,7 @@ python3 productscapes.py skills --target .agents/skills
 
 Ask your coding assistant to use the installed `new-product-domain` skill to research
 and populate the new source tree. For manual authoring, use the toolkit's schemas
-and [model reference](https://github.com/zeljkoobrenovic/productscape/blob/main/skills/_references/domain-model.md).
+and [model reference](https://github.com/zeljkoobrenovic/productscape-factory/blob/main/skills/_references/domain-model.md).
 `new` creates an empty scaffold; it does not research or complete a domain.
 Run `python3 productscapes.py info` to locate the toolkit resources.
 

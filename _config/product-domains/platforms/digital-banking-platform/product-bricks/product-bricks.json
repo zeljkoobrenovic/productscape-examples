@@ -1,0 +1,3392 @@
+{
+  "metadata": {
+    "domainId": "digital-banking-platform",
+    "title": "Digital Banking Product Bricks",
+    "description": "Proposed reference architecture for this example, not an inventory of Backbase internals or a deployed bank. Public sources support capability scope; module boundaries, controls, stores and operational semantics are modeling choices. Invest denotes a proposed investment priority, not vendor release status.",
+    "sources": [
+      {
+        "id": "backbase-engineering-2025",
+        "title": "Backbase Engagement Banking Platform Tech Stack",
+        "url": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+        "publisher": "Backbase Engineering",
+        "date": "2025-02-18"
+      },
+      {
+        "id": "backbase-onboarding",
+        "title": "Customer Onboarding",
+        "url": "https://www.backbase.com/digital-banking/customer-onboarding",
+        "publisher": "Backbase",
+        "accessed": "2026-11-17"
+      },
+      {
+        "id": "backbase-workspaces",
+        "title": "Employee Workspaces",
+        "url": "https://www.backbase.com/digital-banking/employee-workspaces",
+        "publisher": "Backbase",
+        "accessed": "2026-11-17"
+      },
+      {
+        "id": "backbase-conversation",
+        "title": "Conversational Banking",
+        "url": "https://www.backbase.com/agentic-banking/conversational-banking",
+        "publisher": "Backbase",
+        "accessed": "2026-11-17"
+      },
+      {
+        "id": "backbase-marketplace",
+        "title": "Backbase Marketplace",
+        "url": "https://www.backbase.com/marketplace",
+        "publisher": "Backbase",
+        "accessed": "2026-11-17"
+      }
+    ]
+  },
+  "rootGroups": [
+    {
+      "name": "Customer Banking",
+      "description": "Customer acquisition and money management.",
+      "subGroups": [
+        {
+          "name": "Join and understand the relationship",
+          "bricks": [
+            {
+              "id": "onbd",
+              "name": "Account Onboarding and Activation",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Carry an application through evidence checks, bank review and confirmed account activation.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Customer Onboarding",
+                      "link": "https://www.backbase.com/digital-banking/customer-onboarding",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-onbd-ui",
+                      "name": "Resumable account application",
+                      "type": "web-component",
+                      "description": "Carry an application through evidence checks, bank review and confirmed account activation. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-onbd-mobile",
+                      "name": "Resumable account application for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-onbd-api",
+                      "name": "Account Onboarding and Activation API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-orchestrator",
+                            "type": "uses",
+                            "description": "Route the requested workflow through stateless composition; durable progress remains in the domain state service."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-onbd-worker",
+                      "name": "Application progress consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Carry an application through evidence checks, bank review and confirmed account activation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Stateless composition",
+                  "modules": [
+                    {
+                      "id": "module-onbd-orchestrator",
+                      "name": "Account Onboarding and Activation Orchestration",
+                      "type": "stateless-service",
+                      "description": "Compose permitted service responses and route commands without owning durable business state. Persist progress only in the owning domain service.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-state",
+                            "type": "uses",
+                            "description": "Read current workflow state and persist approved transitions with concurrency and idempotency checks; the orchestrator owns no durable state."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-onbd-state",
+                      "name": "Application lifecycle service",
+                      "type": "stateful-service",
+                      "description": "Carry an application through evidence checks, bank review and confirmed account activation. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prof",
+                  "moduleId": "module-prof-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Customer and Business Context for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "docs",
+                  "moduleId": "module-docs-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Document and Evidence Handling for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "cons",
+                  "moduleId": "module-cons-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Consent and Preference Management for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "risk",
+                  "moduleId": "module-risk-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Sensitive Action Risk Controls for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "work",
+                  "moduleId": "module-work-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Employee Work Routing for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-onbd-orchestrator",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "onboarding-applications",
+                  "moduleIds": [
+                    "module-onbd-state"
+                  ],
+                  "role": "own",
+                  "description": "Carry an application through evidence checks, bank review and confirmed account activation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prof",
+              "name": "Customer and Business Context",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Assemble customer, company, ownership and relationship context with provenance and source timestamps.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Employee Workspaces",
+                      "link": "https://www.backbase.com/digital-banking/employee-workspaces",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-prof-ui",
+                      "name": "Customer context view",
+                      "type": "web-component",
+                      "description": "Assemble customer, company, ownership and relationship context with provenance and source timestamps. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-prof-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-prof-api",
+                      "name": "Customer and Business Context API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-prof-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-prof-worker",
+                      "name": "Customer update consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Assemble customer, company, ownership and relationship context with provenance and source timestamps.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-prof-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-prof-state",
+                      "name": "Customer context projection",
+                      "type": "stateful-service",
+                      "description": "Assemble customer, company, ownership and relationship context with provenance and source timestamps. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable. This service owns only the projection and its synchronization metadata. The originating core or CRM remains the system of record."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-prof-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-prof-state",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "customer-context",
+                  "moduleIds": [
+                    "module-prof-state"
+                  ],
+                  "role": "own",
+                  "description": "Proposed ownership of local records; authoritative customer, account and posting data remains in bank systems. Shared mandates/configuration are read at the current effective version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "acct",
+              "name": "Account and Balance Visibility",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Present entitled accounts with available and booked balances, freshness and explicit unavailable states.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-acct-ui",
+                      "name": "Account overview",
+                      "type": "web-component",
+                      "description": "Present entitled accounts with available and booked balances, freshness and explicit unavailable states. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-acct-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-acct-mobile",
+                      "name": "Account overview for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-acct-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-acct-api",
+                      "name": "Account and Balance Visibility API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-acct-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-acct-worker",
+                      "name": "Account change consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Present entitled accounts with available and booked balances, freshness and explicit unavailable states.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-acct-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-acct-state",
+                      "name": "Account projection service",
+                      "type": "stateful-service",
+                      "description": "Present entitled accounts with available and booked balances, freshness and explicit unavailable states. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable. This service owns only the projection and its synchronization metadata. The originating core or CRM remains the system of record."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-acct-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-acct-state",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "evnt",
+                  "moduleId": "module-evnt-api",
+                  "sourceModuleId": "module-acct-state",
+                  "type": "uses",
+                  "description": "Use Reliable Event Delivery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "account-projections",
+                  "moduleIds": [
+                    "module-acct-state"
+                  ],
+                  "role": "own",
+                  "description": "Proposed ownership of local records; authoritative customer, account and posting data remains in bank systems. Shared mandates/configuration are read at the current effective version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "txns",
+              "name": "Transaction History and Enrichment",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Make posted and pending activity understandable without changing authoritative ledger entries.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-txns-ui",
+                      "name": "Transaction search and detail",
+                      "type": "web-component",
+                      "description": "Make posted and pending activity understandable without changing authoritative ledger entries. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-txns-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-txns-mobile",
+                      "name": "Transaction search and detail for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-txns-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-txns-api",
+                      "name": "Transaction History and Enrichment API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-txns-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-txns-worker",
+                      "name": "Transaction ingestion consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Make posted and pending activity understandable without changing authoritative ledger entries.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-txns-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-txns-state",
+                      "name": "Transaction projection service",
+                      "type": "stateful-service",
+                      "description": "Make posted and pending activity understandable without changing authoritative ledger entries. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable. This service owns only the projection and its synchronization metadata. The originating core or CRM remains the system of record."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acct",
+                  "moduleId": "module-acct-api",
+                  "sourceModuleId": "module-txns-state",
+                  "type": "uses",
+                  "description": "Use Account and Balance Visibility for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-txns-state",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "evnt",
+                  "moduleId": "module-evnt-api",
+                  "sourceModuleId": "module-txns-state",
+                  "type": "uses",
+                  "description": "Use Reliable Event Delivery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "transaction-projections",
+                  "moduleIds": [
+                    "module-txns-state"
+                  ],
+                  "role": "own",
+                  "description": "Proposed ownership of local records; authoritative customer, account and posting data remains in bank systems. Shared mandates/configuration are read at the current effective version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Move and manage money",
+          "bricks": [
+            {
+              "id": "paym",
+              "name": "Payment Initiation and Tracking",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Validate payment intent, preserve its idempotency identity and follow externally confirmed status through ambiguity.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-paym-ui",
+                      "name": "Payment composer and tracker",
+                      "type": "web-component",
+                      "description": "Validate payment intent, preserve its idempotency identity and follow externally confirmed status through ambiguity. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-paym-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-paym-mobile",
+                      "name": "Payment composer and tracker for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-paym-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-paym-api",
+                      "name": "Payment Initiation and Tracking API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-paym-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-paym-worker",
+                      "name": "Payment status reconciler",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Validate payment intent, preserve its idempotency identity and follow externally confirmed status through ambiguity.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-paym-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-paym-state",
+                      "name": "Payment instruction state machine",
+                      "type": "stateful-service",
+                      "description": "Validate payment intent, preserve its idempotency identity and follow externally confirmed status through ambiguity. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable. Before release, require current authority and any independent approval receipts for the exact payment version. Recheck on edits and never allow a direct API caller to bypass required approval."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-paym-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "risk",
+                  "moduleId": "module-risk-api",
+                  "sourceModuleId": "module-paym-state",
+                  "type": "uses",
+                  "description": "Use Sensitive Action Risk Controls for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-paym-state",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-paym-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "evnt",
+                  "moduleId": "module-evnt-api",
+                  "sourceModuleId": "module-paym-state",
+                  "type": "uses",
+                  "description": "Use Reliable Event Delivery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "payment-instructions",
+                  "moduleIds": [
+                    "module-paym-state"
+                  ],
+                  "role": "own",
+                  "description": "Validate payment intent, preserve its idempotency identity and follow externally confirmed status through ambiguity."
+                },
+                {
+                  "assetId": "authority-mandates",
+                  "moduleIds": [
+                    "module-paym-state"
+                  ],
+                  "role": "read",
+                  "description": "Verify mandate and approval evidence at release; a previously approved instruction does not survive a material edit or revocation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "appr",
+              "name": "Business Payment Approvals",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Enforce independent approvers, mandate limits and approval invalidation when a payment changes.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-appr-ui",
+                      "name": "Approval inbox",
+                      "type": "web-component",
+                      "description": "Enforce independent approvers, mandate limits and approval invalidation when a payment changes. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-appr-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-appr-api",
+                      "name": "Business Payment Approvals API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-appr-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-appr-state",
+                      "name": "Approval mandate evaluation",
+                      "type": "stateful-service",
+                      "description": "Enforce independent approvers, mandate limits and approval invalidation when a payment changes. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-appr-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "paym",
+                  "moduleId": "module-paym-api",
+                  "sourceModuleId": "module-appr-state",
+                  "type": "uses",
+                  "description": "Use Payment Initiation and Tracking for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-appr-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "authority-mandates",
+                  "moduleIds": [
+                    "module-appr-state"
+                  ],
+                  "role": "read-write",
+                  "description": "Read effective mandate definitions owned by Entitlements; append immutable approval receipts bound to the exact payment version. Approval collection does not change delegated authority."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "card",
+              "name": "Card Servicing",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Request card freezes, replacement and permitted limit changes with processor confirmation.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-card-ui",
+                      "name": "Card controls",
+                      "type": "web-component",
+                      "description": "Request card freezes, replacement and permitted limit changes with processor confirmation. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-card-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-card-mobile",
+                      "name": "Card controls for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-card-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-card-api",
+                      "name": "Card Servicing API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-card-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-card-worker",
+                      "name": "Card status consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Request card freezes, replacement and permitted limit changes with processor confirmation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-card-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-card-state",
+                      "name": "Card request lifecycle",
+                      "type": "stateful-service",
+                      "description": "Request card freezes, replacement and permitted limit changes with processor confirmation. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-card-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "risk",
+                  "moduleId": "module-risk-api",
+                  "sourceModuleId": "module-card-state",
+                  "type": "uses",
+                  "description": "Use Sensitive Action Risk Controls for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "conn",
+                  "moduleId": "module-conn-api",
+                  "sourceModuleId": "module-card-state",
+                  "type": "uses",
+                  "description": "Use Banking System Connectivity for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-card-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "card-control-records",
+                  "moduleIds": [
+                    "module-card-state"
+                  ],
+                  "role": "own",
+                  "description": "Request card freezes, replacement and permitted limit changes with processor confirmation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "cash",
+              "name": "Business Cash Visibility",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Help a finance manager understand near-term cash needs from permissioned balances and payment commitments.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-cash-ui",
+                      "name": "Cash position dashboard",
+                      "type": "web-component",
+                      "description": "Help a finance manager understand near-term cash needs from permissioned balances and payment commitments. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cash-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-cash-api",
+                      "name": "Business Cash Visibility API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cash-orchestrator",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Stateless composition",
+                  "modules": [
+                    {
+                      "id": "module-cash-orchestrator",
+                      "name": "Business Cash Visibility Orchestration",
+                      "type": "stateless-service",
+                      "description": "Compose permitted service responses and route commands without owning durable business state. Persist progress only in the owning domain service."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acct",
+                  "moduleId": "module-acct-api",
+                  "sourceModuleId": "module-cash-orchestrator",
+                  "type": "uses",
+                  "description": "Use Account and Balance Visibility for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "txns",
+                  "moduleId": "module-txns-api",
+                  "sourceModuleId": "module-cash-orchestrator",
+                  "type": "uses",
+                  "description": "Use Transaction History and Enrichment for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "paym",
+                  "moduleId": "module-paym-api",
+                  "sourceModuleId": "module-cash-orchestrator",
+                  "type": "uses",
+                  "description": "Use Payment Initiation and Tracking for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-cash-orchestrator",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "account-projections",
+                  "moduleIds": [
+                    "module-cash-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Use source freshness and permission scope; a cash view is guidance, not an authoritative available-balance commitment."
+                },
+                {
+                  "assetId": "transaction-projections",
+                  "moduleIds": [
+                    "module-cash-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Use source freshness and permission scope; a cash view is guidance, not an authoritative available-balance commitment."
+                },
+                {
+                  "assetId": "payment-instructions",
+                  "moduleIds": [
+                    "module-cash-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Use source freshness and permission scope; a cash view is guidance, not an authoritative available-balance commitment."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bank Service and Engagement",
+      "description": "Resolve needs and deepen useful relationships.",
+      "subGroups": [
+        {
+          "name": "Casework and assistance",
+          "bricks": [
+            {
+              "id": "case",
+              "name": "Customer Case Resolution",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Preserve a request, evidence, responsible team and customer-visible resolution across channels.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Employee Workspaces",
+                      "link": "https://www.backbase.com/digital-banking/employee-workspaces",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-case-ui",
+                      "name": "Customer and employee case view",
+                      "type": "web-component",
+                      "description": "Preserve a request, evidence, responsible team and customer-visible resolution across channels. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-case-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-case-api",
+                      "name": "Customer Case Resolution API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-case-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-case-worker",
+                      "name": "Case deadline monitor",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Preserve a request, evidence, responsible team and customer-visible resolution across channels.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-case-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-case-state",
+                      "name": "Case lifecycle service",
+                      "type": "stateful-service",
+                      "description": "Preserve a request, evidence, responsible team and customer-visible resolution across channels. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prof",
+                  "moduleId": "module-prof-api",
+                  "sourceModuleId": "module-case-state",
+                  "type": "uses",
+                  "description": "Use Customer and Business Context for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "docs",
+                  "moduleId": "module-docs-api",
+                  "sourceModuleId": "module-case-state",
+                  "type": "uses",
+                  "description": "Use Document and Evidence Handling for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "work",
+                  "moduleId": "module-work-api",
+                  "sourceModuleId": "module-case-state",
+                  "type": "uses",
+                  "description": "Use Employee Work Routing for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-case-state",
+                  "type": "uses",
+                  "description": "Use Customer Communications for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-case-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "case-files",
+                  "moduleIds": [
+                    "module-case-state"
+                  ],
+                  "role": "own",
+                  "description": "Preserve a request, evidence, responsible team and customer-visible resolution across channels."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "work",
+              "name": "Employee Work Routing",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Assign bounded work to qualified employees and retain accountable ownership through handoffs.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Employee Workspaces",
+                      "link": "https://www.backbase.com/digital-banking/employee-workspaces",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-work-ui",
+                      "name": "Team work queue",
+                      "type": "web-component",
+                      "description": "Assign bounded work to qualified employees and retain accountable ownership through handoffs. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-work-api",
+                      "name": "Employee Work Routing API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-work-worker",
+                      "name": "Work deadline consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Assign bounded work to qualified employees and retain accountable ownership through handoffs.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-work-state",
+                      "name": "Assignment and escalation service",
+                      "type": "stateful-service",
+                      "description": "Assign bounded work to qualified employees and retain accountable ownership through handoffs. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-work-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-work-state",
+                  "type": "uses",
+                  "description": "Use Customer Communications for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-work-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "case-files",
+                  "moduleIds": [
+                    "module-work-state"
+                  ],
+                  "role": "read-write",
+                  "description": "Assign bounded work to qualified employees and retain accountable ownership through handoffs."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "aigt",
+              "name": "Governed Banking Assistance",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Ground assistance in permitted context and route confirmed, bounded actions through existing authority checks.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Conversational Banking",
+                      "link": "https://www.backbase.com/agentic-banking/conversational-banking",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-aigt-ui",
+                      "name": "Banking assistant and handoff",
+                      "type": "web-component",
+                      "description": "Ground assistance in permitted context and route confirmed, bounded actions through existing authority checks. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-aigt-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-aigt-api",
+                      "name": "Governed Banking Assistance API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-aigt-orchestrator",
+                            "type": "uses",
+                            "description": "Route the requested workflow through stateless composition; durable progress remains in the domain state service."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Stateless composition",
+                  "modules": [
+                    {
+                      "id": "module-aigt-orchestrator",
+                      "name": "Governed Banking Assistance Orchestration",
+                      "type": "stateless-service",
+                      "description": "Compose permitted service responses and route commands without owning durable business state. Persist progress only in the owning domain service.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-aigt-state",
+                            "type": "uses",
+                            "description": "Read current workflow state and persist approved transitions with concurrency and idempotency checks; the orchestrator owns no durable state."
+                          },
+                          {
+                            "moduleId": "module-aigt-adapter",
+                            "type": "uses",
+                            "description": "Call the approved external provider through a constrained adapter and preserve rejected, unavailable and unknown outcomes."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-aigt-state",
+                      "name": "Assistant execution record service",
+                      "type": "stateful-service",
+                      "description": "Ground assistance in permitted context and route confirmed, bounded actions through existing authority checks. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-aigt-adapter",
+                      "name": "Bank-approved model gateway",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prof",
+                  "moduleId": "module-prof-api",
+                  "sourceModuleId": "module-aigt-orchestrator",
+                  "type": "uses",
+                  "description": "Use Customer and Business Context for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-aigt-orchestrator",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "risk",
+                  "moduleId": "module-risk-api",
+                  "sourceModuleId": "module-aigt-orchestrator",
+                  "type": "uses",
+                  "description": "Use Sensitive Action Risk Controls for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "case",
+                  "moduleId": "module-case-api",
+                  "sourceModuleId": "module-aigt-orchestrator",
+                  "type": "uses",
+                  "description": "Use Customer Case Resolution for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-aigt-orchestrator",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "assistant-execution-records",
+                  "moduleIds": [
+                    "module-aigt-state"
+                  ],
+                  "role": "own",
+                  "description": "Ground assistance in permitted context and route confirmed, bounded actions through existing authority checks."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Bank-approved language-model runtime",
+                  "type": "integration",
+                  "interface": "Policy-controlled inference API",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-aigt-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Engagement and journeys",
+          "bricks": [
+            {
+              "id": "comm",
+              "name": "Customer Communications",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Deliver consent-aware messages with minimal sensitive content and observable delivery state.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-comm-ui",
+                      "name": "Secure inbox and preferences",
+                      "type": "web-component",
+                      "description": "Deliver consent-aware messages with minimal sensitive content and observable delivery state. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-comm-api",
+                      "name": "Customer Communications API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-comm-worker",
+                      "name": "Notification dispatch worker",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Deliver consent-aware messages with minimal sensitive content and observable delivery state.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          },
+                          {
+                            "moduleId": "module-comm-adapter",
+                            "type": "uses",
+                            "description": "Invoke the delivery or evidence-processing provider asynchronously; reconcile its result before updating the owning state service."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-comm-state",
+                      "name": "Communication delivery service",
+                      "type": "stateful-service",
+                      "description": "Deliver consent-aware messages with minimal sensitive content and observable delivery state. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-comm-adapter",
+                      "name": "Message channel adapters",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cons",
+                  "moduleId": "module-cons-api",
+                  "sourceModuleId": "module-comm-state",
+                  "type": "uses",
+                  "description": "Use Consent and Preference Management for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "evnt",
+                  "moduleId": "module-evnt-api",
+                  "sourceModuleId": "module-comm-state",
+                  "type": "uses",
+                  "description": "Use Reliable Event Delivery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "communication-records",
+                  "moduleIds": [
+                    "module-comm-state"
+                  ],
+                  "role": "own",
+                  "description": "Deliver consent-aware messages with minimal sensitive content and observable delivery state."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Email, SMS and push delivery providers",
+                  "type": "integration",
+                  "interface": "Delivery API and status callback",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-comm-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "rela",
+              "name": "Relationship Opportunities",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Identify a useful next conversation with an evidence trail and consent-aware suppression.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-rela-ui",
+                      "name": "Relationship opportunity worklist",
+                      "type": "web-component",
+                      "description": "Identify a useful next conversation with an evidence trail and consent-aware suppression. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-rela-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-rela-api",
+                      "name": "Relationship Opportunities API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-rela-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-rela-worker",
+                      "name": "Relationship signal consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Identify a useful next conversation with an evidence trail and consent-aware suppression.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-rela-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-rela-state",
+                      "name": "Opportunity lifecycle service",
+                      "type": "stateful-service",
+                      "description": "Identify a useful next conversation with an evidence trail and consent-aware suppression. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prof",
+                  "moduleId": "module-prof-api",
+                  "sourceModuleId": "module-rela-state",
+                  "type": "uses",
+                  "description": "Use Customer and Business Context for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "cons",
+                  "moduleId": "module-cons-api",
+                  "sourceModuleId": "module-rela-state",
+                  "type": "uses",
+                  "description": "Use Consent and Preference Management for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "txns",
+                  "moduleId": "module-txns-api",
+                  "sourceModuleId": "module-rela-state",
+                  "type": "uses",
+                  "description": "Use Transaction History and Enrichment for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "work",
+                  "moduleId": "module-work-api",
+                  "sourceModuleId": "module-rela-state",
+                  "type": "uses",
+                  "description": "Use Employee Work Routing for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "relationship-opportunities",
+                  "moduleIds": [
+                    "module-rela-state"
+                  ],
+                  "role": "own",
+                  "description": "Identify a useful next conversation with an evidence trail and consent-aware suppression."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "jour",
+              "name": "Journey Composition and Accessibility",
+              "type": "development",
+              "status": "invest",
+              "description": "Compose accessible web and mobile journeys using versioned contracts and recoverable progress.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-jour-ui",
+                      "name": "Reusable journey components",
+                      "type": "web-component",
+                      "description": "Compose accessible web and mobile journeys using versioned contracts and recoverable progress. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-jour-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-jour-mobile",
+                      "name": "Reusable journey components for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-jour-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-jour-api",
+                      "name": "Journey Composition and Accessibility API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-jour-orchestrator",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Stateless composition",
+                  "modules": [
+                    {
+                      "id": "module-jour-orchestrator",
+                      "name": "Journey Composition and Accessibility Orchestration",
+                      "type": "stateless-service",
+                      "description": "Compose permitted service responses and route commands without owning durable business state. Persist progress only in the owning domain service."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "conf",
+                  "moduleId": "module-conf-api",
+                  "sourceModuleId": "module-jour-orchestrator",
+                  "type": "uses",
+                  "description": "Use Tenant Configuration and Release Control for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-jour-orchestrator",
+                  "type": "uses",
+                  "description": "Use Digital Identity and Session Access for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "journey-release-config",
+                  "moduleIds": [
+                    "module-jour-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Proposed ownership of local records; authoritative customer, account and posting data remains in bank systems. Shared mandates/configuration are read at the current effective version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trust and Delivery Foundation",
+      "description": "Control authority, evidence, integration and change.",
+      "subGroups": [
+        {
+          "name": "Identity, consent and decisions",
+          "bricks": [
+            {
+              "id": "iden",
+              "name": "Digital Identity and Session Access",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Establish a customer or employee session and recover access without weakening verification.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-iden-ui",
+                      "name": "Sign-in and recovery forms",
+                      "type": "web-component",
+                      "description": "Establish a customer or employee session and recover access without weakening verification. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-iden-mobile",
+                      "name": "Sign-in and recovery forms for mobile",
+                      "type": "mobile-component",
+                      "description": "Equivalent accessible mobile interaction with resumable session state and no locally authoritative financial balance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-iden-api",
+                      "name": "Digital Identity and Session Access API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-iden-state",
+                      "name": "Identity and device registrations",
+                      "type": "stateful-service",
+                      "description": "Establish a customer or employee session and recover access without weakening verification. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-adapter",
+                            "type": "uses",
+                            "description": "Use the external adapter for provider interaction; persist local correlation and lifecycle state without claiming authority over provider records."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-iden-adapter",
+                      "name": "Federated identity adapter",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-iden-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "digital-identities",
+                  "moduleIds": [
+                    "module-iden-state"
+                  ],
+                  "role": "own",
+                  "description": "Establish a customer or employee session and recover access without weakening verification."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Bank-approved identity provider",
+                  "type": "integration",
+                  "interface": "OIDC authorization and token endpoints",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-iden-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "auth",
+              "name": "Entitlements and Delegated Authority",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Resolve tenant, account, role and mandate authority at the time an action is requested.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-auth-ui",
+                      "name": "Mandate administration",
+                      "type": "web-component",
+                      "description": "Resolve tenant, account, role and mandate authority at the time an action is requested. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-auth-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-auth-api",
+                      "name": "Entitlements and Delegated Authority API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-auth-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-auth-state",
+                      "name": "Authority policy and mandate service",
+                      "type": "stateful-service",
+                      "description": "Resolve tenant, account, role and mandate authority at the time an action is requested. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-auth-state",
+                  "type": "uses",
+                  "description": "Use Digital Identity and Session Access for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-auth-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "authority-mandates",
+                  "moduleIds": [
+                    "module-auth-state"
+                  ],
+                  "role": "own",
+                  "description": "Resolve tenant, account, role and mandate authority at the time an action is requested."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "cons",
+              "name": "Consent and Preference Management",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Record purpose, scope and withdrawal of optional data use and communications independently of mandatory bank processing.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-cons-ui",
+                      "name": "Consent and preference editor",
+                      "type": "web-component",
+                      "description": "Record purpose, scope and withdrawal of optional data use and communications independently of mandatory bank processing. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cons-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-cons-api",
+                      "name": "Consent and Preference Management API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cons-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-cons-state",
+                      "name": "Consent lifecycle service",
+                      "type": "stateful-service",
+                      "description": "Record purpose, scope and withdrawal of optional data use and communications independently of mandatory bank processing. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-cons-state",
+                  "type": "uses",
+                  "description": "Use Digital Identity and Session Access for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-cons-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "consent-preferences",
+                  "moduleIds": [
+                    "module-cons-state"
+                  ],
+                  "role": "own",
+                  "description": "Record purpose, scope and withdrawal of optional data use and communications independently of mandatory bank processing."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "risk",
+              "name": "Sensitive Action Risk Controls",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Obtain current risk signals and apply bank-approved escalation or step-up rules before consequential action.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-risk-ui",
+                      "name": "Risk review desk",
+                      "type": "web-component",
+                      "description": "Obtain current risk signals and apply bank-approved escalation or step-up rules before consequential action. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-risk-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-risk-api",
+                      "name": "Sensitive Action Risk Controls API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-risk-orchestrator",
+                            "type": "uses",
+                            "description": "Route the requested workflow through stateless composition; durable progress remains in the domain state service."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Stateless composition",
+                  "modules": [
+                    {
+                      "id": "module-risk-orchestrator",
+                      "name": "Sensitive Action Risk Controls Orchestration",
+                      "type": "stateless-service",
+                      "description": "Compose permitted service responses and route commands without owning durable business state. Persist progress only in the owning domain service.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-risk-state",
+                            "type": "uses",
+                            "description": "Read current workflow state and persist approved transitions with concurrency and idempotency checks; the orchestrator owns no durable state."
+                          },
+                          {
+                            "moduleId": "module-risk-adapter",
+                            "type": "uses",
+                            "description": "Call the approved external provider through a constrained adapter and preserve rejected, unavailable and unknown outcomes."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-risk-state",
+                      "name": "Decision and exception service",
+                      "type": "stateful-service",
+                      "description": "Obtain current risk signals and apply bank-approved escalation or step-up rules before consequential action. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-risk-adapter",
+                      "name": "Risk provider adapters",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-risk-orchestrator",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-risk-orchestrator",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "action-risk-decisions",
+                  "moduleIds": [
+                    "module-risk-state"
+                  ],
+                  "role": "own",
+                  "description": "Obtain current risk signals and apply bank-approved escalation or step-up rules before consequential action."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Bank fraud and identity screening systems",
+                  "type": "integration",
+                  "interface": "Risk decision and challenge APIs",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-risk-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "docs",
+              "name": "Document and Evidence Handling",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Receive, inspect and provide scoped access to evidence while preserving provenance and retention controls.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-docs-ui",
+                      "name": "Evidence upload and review",
+                      "type": "web-component",
+                      "description": "Receive, inspect and provide scoped access to evidence while preserving provenance and retention controls. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-docs-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-docs-api",
+                      "name": "Document and Evidence Handling API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-docs-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-docs-worker",
+                      "name": "Document inspection worker",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Receive, inspect and provide scoped access to evidence while preserving provenance and retention controls.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-docs-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          },
+                          {
+                            "moduleId": "module-docs-adapter",
+                            "type": "uses",
+                            "description": "Invoke the delivery or evidence-processing provider asynchronously; reconcile its result before updating the owning state service."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-docs-state",
+                      "name": "Document metadata service",
+                      "type": "stateful-service",
+                      "description": "Receive, inspect and provide scoped access to evidence while preserving provenance and retention controls. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-docs-adapter",
+                      "name": "Scanning and signing adapters",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "auth",
+                  "moduleId": "module-auth-api",
+                  "sourceModuleId": "module-docs-state",
+                  "type": "uses",
+                  "description": "Use Entitlements and Delegated Authority for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-docs-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "document-evidence",
+                  "moduleIds": [
+                    "module-docs-state"
+                  ],
+                  "role": "own",
+                  "description": "Receive, inspect and provide scoped access to evidence while preserving provenance and retention controls."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Document scanner and signature provider",
+                  "type": "integration",
+                  "interface": "Inspection and signature APIs",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-docs-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "audt",
+              "name": "Action Audit and Evidence",
+              "type": "service",
+              "status": "invest",
+              "description": "Retain attributable action records with policy version and outcome while restricting sensitive payloads.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-audt-ui",
+                      "name": "Audit investigation view",
+                      "type": "web-component",
+                      "description": "Retain attributable action records with policy version and outcome while restricting sensitive payloads. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-audt-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-audt-api",
+                      "name": "Action Audit and Evidence API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-audt-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-audt-worker",
+                      "name": "Audit ingestion consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Retain attributable action records with policy version and outcome while restricting sensitive payloads.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-audt-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-audt-state",
+                      "name": "Audit record service",
+                      "type": "stateful-service",
+                      "description": "Retain attributable action records with policy version and outcome while restricting sensitive payloads. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "audit-trail",
+                  "moduleIds": [
+                    "module-audt-state"
+                  ],
+                  "role": "own",
+                  "description": "Retain attributable action records with policy version and outcome while restricting sensitive payloads."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Integration and reliable change",
+          "bricks": [
+            {
+              "id": "conn",
+              "name": "Banking System Connectivity",
+              "type": "integration",
+              "status": "invest",
+              "description": "Translate contracts between channel services and existing bank systems, preserving source authority and correlation.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Marketplace",
+                      "link": "https://www.backbase.com/marketplace",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-conn-ui",
+                      "name": "Connector operations view",
+                      "type": "web-component",
+                      "description": "Translate contracts between channel services and existing bank systems, preserving source authority and correlation. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conn-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-conn-api",
+                      "name": "Banking System Connectivity API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conn-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-conn-worker",
+                      "name": "Integration reconciliation worker",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Translate contracts between channel services and existing bank systems, preserving source authority and correlation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conn-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-conn-state",
+                      "name": "Connector contract registry",
+                      "type": "stateful-service",
+                      "description": "Translate contracts between channel services and existing bank systems, preserving source authority and correlation. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conn-adapter",
+                            "type": "uses",
+                            "description": "Use the external adapter for provider interaction; persist local correlation and lifecycle state without claiming authority over provider records."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "External system adaptation",
+                  "modules": [
+                    {
+                      "id": "module-conn-adapter",
+                      "name": "Banking system adapters",
+                      "type": "integration",
+                      "description": "Authenticate the integration, translate versioned payloads, propagate correlation and distinguish rejection from unknown outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "evnt",
+                  "moduleId": "module-evnt-api",
+                  "sourceModuleId": "module-conn-state",
+                  "type": "uses",
+                  "description": "Use Reliable Event Delivery for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "obsv",
+                  "moduleId": "module-obsv-api",
+                  "sourceModuleId": "module-conn-state",
+                  "type": "uses",
+                  "description": "Use Service Reliability and Recovery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "integration-contracts",
+                  "moduleIds": [
+                    "module-conn-state"
+                  ],
+                  "role": "own",
+                  "description": "Translate contracts between channel services and existing bank systems, preserving source authority and correlation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Core banking, payment hub, card processor and CRM",
+                  "type": "integration",
+                  "interface": "Versioned APIs, events and bank-approved batch interfaces",
+                  "description": "External system remains responsible for its authoritative decisions and records; timeout and uncertainty are explicit states.",
+                  "sourceModuleId": "module-conn-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "evnt",
+              "name": "Reliable Event Delivery",
+              "type": "service",
+              "status": "invest",
+              "description": "Deliver domain events with replay boundaries, deduplication, ordering metadata and visible failed delivery.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-evnt-ui",
+                      "name": "Event operations view",
+                      "type": "web-component",
+                      "description": "Deliver domain events with replay boundaries, deduplication, ordering metadata and visible failed delivery. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-evnt-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-evnt-api",
+                      "name": "Reliable Event Delivery API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-evnt-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-evnt-worker",
+                      "name": "Durable event consumer",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Deliver domain events with replay boundaries, deduplication, ordering metadata and visible failed delivery.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-evnt-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-evnt-state",
+                      "name": "Delivery checkpoint service",
+                      "type": "stateful-service",
+                      "description": "Deliver domain events with replay boundaries, deduplication, ordering metadata and visible failed delivery. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "event-delivery-records",
+                  "moduleIds": [
+                    "module-evnt-state"
+                  ],
+                  "role": "own",
+                  "description": "Deliver domain events with replay boundaries, deduplication, ordering metadata and visible failed delivery."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "obsv",
+              "name": "Service Reliability and Recovery",
+              "type": "service",
+              "status": "invest",
+              "description": "Detect failing customer outcomes and coordinate tested degradation, recovery and reconciliation.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-obsv-ui",
+                      "name": "Service operations dashboard",
+                      "type": "web-component",
+                      "description": "Detect failing customer outcomes and coordinate tested degradation, recovery and reconciliation. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-obsv-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-obsv-api",
+                      "name": "Service Reliability and Recovery API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-obsv-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-obsv-worker",
+                      "name": "Health and journey probe worker",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Detect failing customer outcomes and coordinate tested degradation, recovery and reconciliation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-obsv-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-obsv-state",
+                      "name": "Incident and recovery service",
+                      "type": "stateful-service",
+                      "description": "Detect failing customer outcomes and coordinate tested degradation, recovery and reconciliation. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "service-health-records",
+                  "moduleIds": [
+                    "module-obsv-state"
+                  ],
+                  "role": "own",
+                  "description": "Detect failing customer outcomes and coordinate tested degradation, recovery and reconciliation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "conf",
+              "name": "Tenant Configuration and Release Control",
+              "type": "development",
+              "status": "invest",
+              "description": "Version bank-specific configuration and release journeys through review, isolated rollout and rollback.",
+              "links": [
+                {
+                  "group": "Public capability context",
+                  "description": "Scope reference; the detailed architecture here is proposed.",
+                  "links": [
+                    {
+                      "label": "Backbase Engagement Banking Platform Tech Stack",
+                      "link": "https://engineering.backbase.com/2025/02/18/backbase-engagement-banking-platform-tech-stack/",
+                      "description": "Official public source; not implementation evidence for the proposed modules."
+                    }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Customer or operator interaction",
+                  "modules": [
+                    {
+                      "id": "module-conf-ui",
+                      "name": "Release and tenant settings console",
+                      "type": "web-component",
+                      "description": "Version bank-specific configuration and release journeys through review, isolated rollout and rollback. The screen exposes pending, failed and unavailable states explicitly.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conf-api",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Explicit service contracts",
+                  "modules": [
+                    {
+                      "id": "module-conf-api",
+                      "name": "Tenant Configuration and Release Control API",
+                      "type": "api",
+                      "description": "Tenant-scoped contract with explicit authorization, versioning, error semantics and correlation identifiers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conf-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing",
+                  "modules": [
+                    {
+                      "id": "module-conf-worker",
+                      "name": "Release verification worker",
+                      "type": "message-consumer",
+                      "description": "Process correlated events with bounded retries, deduplication and an operator-visible failure route. Version bank-specific configuration and release journeys through review, isolated rollout and rollback.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conf-state",
+                            "type": "uses",
+                            "description": "Use the owning boundary instead of bypassing lifecycle and authorization checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Durable domain state",
+                  "modules": [
+                    {
+                      "id": "module-conf-state",
+                      "name": "Configuration version service",
+                      "type": "stateful-service",
+                      "description": "Version bank-specific configuration and release journeys through review, isolated rollout and rollback. Own the local lifecycle and concurrency controls; preserve external systems of record where applicable."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "audt",
+                  "moduleId": "module-audt-api",
+                  "sourceModuleId": "module-conf-state",
+                  "type": "uses",
+                  "description": "Use Action Audit and Evidence for its owned capability and preserve the returned authority, freshness or outcome."
+                },
+                {
+                  "targetBrickId": "obsv",
+                  "moduleId": "module-obsv-api",
+                  "sourceModuleId": "module-conf-state",
+                  "type": "uses",
+                  "description": "Use Service Reliability and Recovery for its owned capability and preserve the returned authority, freshness or outcome."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "journey-release-config",
+                  "moduleIds": [
+                    "module-conf-state"
+                  ],
+                  "role": "own",
+                  "description": "Version bank-specific configuration and release journeys through review, isolated rollout and rollback."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

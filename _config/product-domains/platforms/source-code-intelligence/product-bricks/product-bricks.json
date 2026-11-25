@@ -1,0 +1,2051 @@
+{
+  "metadata": {
+    "domainId": "source-code-intelligence",
+    "title": "Sokrates Product Bricks",
+    "description": "Inferred logical responsibilities, grounded in documented capabilities. Status means sustain the modeled capability, not a published vendor roadmap. Modules may be in-process code; file and command contracts are not network services."
+  },
+  "rootGroups": [
+    {
+      "name": "Evidence Preparation",
+      "description": "Logical responsibilities for evidence preparation.",
+      "subGroups": [
+        {
+          "name": "Source Access",
+          "bricks": [
+            {
+              "id": "acqu",
+              "name": "Repository Acquisition",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Bring an explicitly selected revision into an approved analysis workspace.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-acqu-command",
+                      "name": "Repository selection contract",
+                      "type": "api",
+                      "description": "Accept a folder or repository selection and make the intended revision visible.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-acqu-git",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "modules": [
+                    {
+                      "id": "module-acqu-git",
+                      "name": "Git source adapter",
+                      "type": "integration",
+                      "description": "Read local Git data or acquire an authorized remote repository."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "repository-snapshot",
+                  "moduleIds": [
+                    "module-acqu-git"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical repository snapshot asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates product and installation guide",
+                      "link": "https://www.sokrates.dev/",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Authorized Git repository host or local checkout",
+                  "type": "integration",
+                  "interface": "Git repository access",
+                  "description": "Repository credentials and permissions remain with the adopting organization.",
+                  "sourceModuleId": "module-acqu-git"
+                }
+              ]
+            },
+            {
+              "id": "hist",
+              "name": "Change History Preparation",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Prepare available change history and expose the limits of the history window.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-hist-normalize",
+                      "name": "History normalization",
+                      "type": "service",
+                      "description": "Normalize recorded changes into an analysis input.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-hist-history",
+                            "type": "uses",
+                            "description": "Obtain external input through the explicit integration adapter."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "modules": [
+                    {
+                      "id": "module-hist-history",
+                      "name": "Version-control history reader",
+                      "type": "integration",
+                      "description": "Read the available commit history without assuming a shallow clone is complete."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acqu",
+                  "moduleId": "module-acqu-git",
+                  "sourceModuleId": "module-hist-normalize",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Repository Acquisition within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "repository-snapshot",
+                  "moduleIds": [
+                    "module-hist-normalize"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical repository snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "git-history",
+                  "moduleIds": [
+                    "module-hist-normalize"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical git history asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "File-level measurements: file age analysis",
+                      "link": "https://www.sokrates.dev/book/history",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Local Git history",
+                  "type": "integration",
+                  "interface": "Version-control history",
+                  "description": "The available clone depth determines which historical questions can be answered.",
+                  "sourceModuleId": "module-hist-history"
+                }
+              ]
+            },
+            {
+              "id": "iden",
+              "name": "Contributor Identity Configuration",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Apply reviewed identity mappings so aliases do not inflate the people view.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-iden-mapping",
+                      "name": "Identity mapping contract",
+                      "type": "api",
+                      "description": "Accept explicit identity and bot rules from an authorized operator.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-resolve",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-iden-resolve",
+                      "name": "Contributor resolution",
+                      "type": "service",
+                      "description": "Resolve observed commit identities through those mappings."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "hist",
+                  "moduleId": "module-hist-normalize",
+                  "sourceModuleId": "module-iden-resolve",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Change History Preparation within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "git-history",
+                  "moduleIds": [
+                    "module-iden-resolve"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical git history asset for this responsibility."
+                },
+                {
+                  "assetId": "contributor-identities",
+                  "moduleIds": [
+                    "module-iden-resolve"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical contributor identities asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates configuration manual",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates/blob/master/docs/configuration.md",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Analysis Boundary",
+          "bricks": [
+            {
+              "id": "scop",
+              "name": "Scope and Classification",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Separate relevant source from test, build, generated and other material so totals remain interpretable.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-scop-config",
+                      "name": "Scope configuration contract",
+                      "type": "api",
+                      "description": "Accept file extensions and ordered classification rules as local configuration.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-scop-rules",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-scop-rules",
+                      "name": "File classification rules",
+                      "type": "service",
+                      "description": "Apply the reviewed inclusion and classification policy to a source inventory."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acqu",
+                  "moduleId": "module-acqu-git",
+                  "sourceModuleId": "module-scop-rules",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Repository Acquisition within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "repository-snapshot",
+                  "moduleIds": [
+                    "module-scop-rules"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical repository snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "analysis-configuration",
+                  "moduleIds": [
+                    "module-scop-rules"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical analysis configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-scop-rules"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical file inventory asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Scoping",
+                      "link": "https://www.sokrates.dev/book/scoping",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "comp",
+              "name": "Logical Component Views",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Group files into explicit views that support the team's architectural question.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-comp-grouping",
+                      "name": "Component grouping",
+                      "type": "service",
+                      "description": "Assign source files to configured logical components and explain the matching rules."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-comp-grouping",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-configuration",
+                  "moduleIds": [
+                    "module-comp-grouping"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-comp-grouping"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "component-map",
+                  "moduleIds": [
+                    "module-comp-grouping"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical component map asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Logical decompositions",
+                      "link": "https://www.sokrates.dev/book/logical-decomposition",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "feat",
+              "name": "Features of Interest",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Track named concerns across source without claiming that a text match proves behavior.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-feat-patterns",
+                      "name": "Concern pattern contract",
+                      "type": "api",
+                      "description": "Accept named path or content patterns.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-feat-matching",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-feat-matching",
+                      "name": "Concern matching",
+                      "type": "service",
+                      "description": "Associate matching files and snippets with explicitly named concerns."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-feat-matching",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-configuration",
+                  "moduleIds": [
+                    "module-feat-matching"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-feat-matching"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "feature-map",
+                  "moduleIds": [
+                    "module-feat-matching"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical feature map asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates configuration manual",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates/blob/master/docs/configuration.md",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Code Evidence",
+      "description": "Logical responsibilities for code evidence.",
+      "subGroups": [
+        {
+          "name": "Structural Signals",
+          "bricks": [
+            {
+              "id": "size",
+              "name": "File Size and Scope Measures",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Measure the size of relevant files and scopes as a navigational aid.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-size-measure",
+                      "name": "File measurements",
+                      "type": "service",
+                      "description": "Produce file-size measures for the chosen source boundary."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-size-measure",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-size-measure"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "file-measurements",
+                  "moduleIds": [
+                    "module-size-measure"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical file measurements asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "File-level measurements: file size",
+                      "link": "https://www.sokrates.dev/book/file-size",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "unit",
+              "name": "Unit Size and Complexity",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Locate long or complex functions where the analyzer supports unit extraction.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-unit-measure",
+                      "name": "Unit measurements",
+                      "type": "service",
+                      "description": "Identify supported units and compute their measurement records."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-unit-measure",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-unit-measure"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "unit-measurements",
+                  "moduleIds": [
+                    "module-unit-measure"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical unit measurements asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Unit-level measurements",
+                      "link": "https://www.sokrates.dev/book/units",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "dupl",
+              "name": "Duplicate Code Analysis",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Expose repeated source blocks that may increase coordinated change effort.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-dupl-compare",
+                      "name": "Duplicate block comparison",
+                      "type": "service",
+                      "description": "Compare eligible source blocks and retain locations for reviewer inspection."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-dupl-compare",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-dupl-compare"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "duplicate-blocks",
+                  "moduleIds": [
+                    "module-dupl-compare"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical duplicate blocks asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Duplication analysis",
+                      "link": "https://www.sokrates.dev/book/duplication",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "depn",
+              "name": "Structural Dependency Views",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Represent detected relationships between configured source components.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-depn-extract",
+                      "name": "Dependency extraction",
+                      "type": "service",
+                      "description": "Derive supported pattern-based relationships and aggregate them into component views."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "comp",
+                  "moduleId": "module-comp-grouping",
+                  "sourceModuleId": "module-depn-extract",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Logical Component Views within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "component-map",
+                  "moduleIds": [
+                    "module-depn-extract"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical component map asset for this responsibility."
+                },
+                {
+                  "assetId": "dependency-edges",
+                  "moduleIds": [
+                    "module-depn-extract"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical dependency edges asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates analysis overview",
+                      "link": "https://www.sokrates.dev/book/processing",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Change and People Signals",
+          "bricks": [
+            {
+              "id": "coup",
+              "name": "Temporal Coupling",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Surface parts that change together so teams can investigate hidden coordination costs.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-coup-cochange",
+                      "name": "Co-change analysis",
+                      "type": "service",
+                      "description": "Associate eligible historical changes across files and configured components."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "hist",
+                  "moduleId": "module-hist-normalize",
+                  "sourceModuleId": "module-coup-cochange",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Change History Preparation within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "comp",
+                  "moduleId": "module-comp-grouping",
+                  "sourceModuleId": "module-coup-cochange",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Logical Component Views within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "git-history",
+                  "moduleIds": [
+                    "module-coup-cochange"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical git history asset for this responsibility."
+                },
+                {
+                  "assetId": "component-map",
+                  "moduleIds": [
+                    "module-coup-cochange"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical component map asset for this responsibility."
+                },
+                {
+                  "assetId": "dependency-edges",
+                  "moduleIds": [
+                    "module-coup-cochange"
+                  ],
+                  "role": "write",
+                  "description": "Write the logical dependency edges asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Finding dependencies through duplication and change history",
+                      "link": "https://www.sokrates.dev/book/dependencies-alt",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cont",
+              "name": "Contributor Context",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Provide historical contribution context for knowledge-transfer conversations.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-cont-aggregate",
+                      "name": "Contributor context aggregation",
+                      "type": "service",
+                      "description": "Relate reviewed identities to source activity without equating activity with performance."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-resolve",
+                  "sourceModuleId": "module-cont-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Contributor Identity Configuration within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "hist",
+                  "moduleId": "module-hist-normalize",
+                  "sourceModuleId": "module-cont-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Change History Preparation within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "scop",
+                  "moduleId": "module-scop-rules",
+                  "sourceModuleId": "module-cont-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Scope and Classification within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "contributor-identities",
+                  "moduleIds": [
+                    "module-cont-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical contributor identities asset for this responsibility."
+                },
+                {
+                  "assetId": "git-history",
+                  "moduleIds": [
+                    "module-cont-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical git history asset for this responsibility."
+                },
+                {
+                  "assetId": "contributor-context",
+                  "moduleIds": [
+                    "module-cont-aggregate"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical contributor context asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "File-level measurements: file age analysis",
+                      "link": "https://www.sokrates.dev/book/history",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Review Baselines",
+          "bricks": [
+            {
+              "id": "metr",
+              "name": "Metric Aggregation",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Assemble comparable repository and component measures for review.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-metr-aggregate",
+                      "name": "Analysis metric aggregation",
+                      "type": "service",
+                      "description": "Combine supported measurements with their analysis boundary."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "size",
+                  "moduleId": "module-size-measure",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of File Size and Scope Measures within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "unit",
+                  "moduleId": "module-unit-measure",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Unit Size and Complexity within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "dupl",
+                  "moduleId": "module-dupl-compare",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Duplicate Code Analysis within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "depn",
+                  "moduleId": "module-depn-extract",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Structural Dependency Views within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "coup",
+                  "moduleId": "module-coup-cochange",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Temporal Coupling within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "cont",
+                  "moduleId": "module-cont-aggregate",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Contributor Context within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "feat",
+                  "moduleId": "module-feat-matching",
+                  "sourceModuleId": "module-metr-aggregate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Features of Interest within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "file-measurements",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file measurements asset for this responsibility."
+                },
+                {
+                  "assetId": "unit-measurements",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical unit measurements asset for this responsibility."
+                },
+                {
+                  "assetId": "duplicate-blocks",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical duplicate blocks asset for this responsibility."
+                },
+                {
+                  "assetId": "dependency-edges",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical dependency edges asset for this responsibility."
+                },
+                {
+                  "assetId": "contributor-context",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical contributor context asset for this responsibility."
+                },
+                {
+                  "assetId": "feature-map",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical feature map asset for this responsibility."
+                },
+                {
+                  "assetId": "metric-snapshot",
+                  "moduleIds": [
+                    "module-metr-aggregate"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical metric snapshot asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates analysis overview",
+                      "link": "https://www.sokrates.dev/book/processing",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ctrl",
+              "name": "Goals and Controls",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Compare explicit measurement goals with tolerances to guide review.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-ctrl-thresholds",
+                      "name": "Control configuration contract",
+                      "type": "api",
+                      "description": "Read configured measures, thresholds and tolerance policies.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ctrl-evaluate",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-ctrl-evaluate",
+                      "name": "Control evaluation",
+                      "type": "service",
+                      "description": "Report results for the declared policy; an indicator is not an automatic business decision."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "metr",
+                  "moduleId": "module-metr-aggregate",
+                  "sourceModuleId": "module-ctrl-evaluate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Metric Aggregation within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-configuration",
+                  "moduleIds": [
+                    "module-ctrl-evaluate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "metric-snapshot",
+                  "moduleIds": [
+                    "module-ctrl-evaluate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical metric snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "control-results",
+                  "moduleIds": [
+                    "module-ctrl-evaluate"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical control results asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Controls",
+                      "link": "https://www.sokrates.dev/book/controls",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "tren",
+              "name": "Trend Comparison",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Help reviewers distinguish improvement from changes in the measurement boundary.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-tren-compare",
+                      "name": "Snapshot trend comparison",
+                      "type": "service",
+                      "description": "Compare retained measurements while preserving their context."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "metr",
+                  "moduleId": "module-metr-aggregate",
+                  "sourceModuleId": "module-tren-compare",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Metric Aggregation within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "metric-snapshot",
+                  "moduleIds": [
+                    "module-tren-compare"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical metric snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "trend-series",
+                  "moduleIds": [
+                    "module-tren-compare"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical trend series asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Using Sokrates",
+                      "link": "https://www.sokrates.dev/book/usage",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Evidence Delivery",
+      "description": "Logical responsibilities for evidence delivery.",
+      "subGroups": [
+        {
+          "name": "Artifacts and Exploration",
+          "bricks": [
+            {
+              "id": "arch",
+              "name": "Portable Analysis Archive",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Package reusable analysis data for landscape aggregation and downstream consumers.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-arch-archive",
+                      "name": "Archive file contract",
+                      "type": "api",
+                      "description": "Expose analysis data as files rather than require a hosted network API.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-arch-package",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-arch-package",
+                      "name": "Archive packaging",
+                      "type": "stateful-service",
+                      "description": "Write the portable analysis artifact to operator-controlled storage."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "metr",
+                  "moduleId": "module-metr-aggregate",
+                  "sourceModuleId": "module-arch-package",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Metric Aggregation within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "ctrl",
+                  "moduleId": "module-ctrl-evaluate",
+                  "sourceModuleId": "module-arch-package",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Goals and Controls within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "tren",
+                  "moduleId": "module-tren-compare",
+                  "sourceModuleId": "module-arch-package",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Trend Comparison within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "metric-snapshot",
+                  "moduleIds": [
+                    "module-arch-package"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical metric snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "control-results",
+                  "moduleIds": [
+                    "module-arch-package"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical control results asset for this responsibility."
+                },
+                {
+                  "assetId": "trend-series",
+                  "moduleIds": [
+                    "module-arch-package"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical trend series asset for this responsibility."
+                },
+                {
+                  "assetId": "analysis-archive",
+                  "moduleIds": [
+                    "module-arch-package"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical analysis archive asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates product and installation guide",
+                      "link": "https://www.sokrates.dev/",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Organization-owned portal or analytical tooling",
+                  "type": "data-consumer",
+                  "interface": "Analysis archive files",
+                  "description": "A proposed consumer integration reads the documented export; a shipped Backstage plugin is not assumed.",
+                  "moduleId": "module-arch-archive"
+                }
+              ]
+            },
+            {
+              "id": "rprt",
+              "name": "Repository Report Publishing",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Present source evidence in a report that can be inspected and shared with an approved audience.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "modules": [
+                    {
+                      "id": "module-rprt-pages",
+                      "name": "Repository report pages",
+                      "type": "web-component",
+                      "description": "Render the review overview and detail views in a browser.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-rprt-render",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-rprt-render",
+                      "name": "Report generation",
+                      "type": "service",
+                      "description": "Generate HTML and bundled analysis assets from accepted results."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "arch",
+                  "moduleId": "module-arch-package",
+                  "sourceModuleId": "module-rprt-render",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Portable Analysis Archive within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-archive",
+                  "moduleIds": [
+                    "module-rprt-render"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis archive asset for this responsibility."
+                },
+                {
+                  "assetId": "report-bundle",
+                  "moduleIds": [
+                    "module-rprt-render"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical report bundle asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates README: licensing, distribution and reporting",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates/blob/master/README.md",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Browser rendering libraries",
+                  "type": "integration",
+                  "interface": "CDN-hosted JavaScript libraries",
+                  "description": "The documented report runtime may require internet access for rendering libraries.",
+                  "sourceModuleId": "module-rprt-pages"
+                }
+              ]
+            },
+            {
+              "id": "expl",
+              "name": "Source and Evidence Exploration",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Let a reviewer move from an aggregate signal to a concrete source location.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "modules": [
+                    {
+                      "id": "module-expl-tables",
+                      "name": "Evidence explorers",
+                      "type": "web-component",
+                      "description": "Support search and inspection of files, units and source evidence.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-expl-data",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-expl-data",
+                      "name": "Embedded report data interface",
+                      "type": "api",
+                      "description": "Read bundled report data inside the browser; no server endpoint is implied."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rprt",
+                  "moduleId": "module-rprt-render",
+                  "sourceModuleId": "module-expl-data",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Repository Report Publishing within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "report-bundle",
+                  "moduleIds": [
+                    "module-expl-data"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical report bundle asset for this responsibility."
+                },
+                {
+                  "assetId": "file-inventory",
+                  "moduleIds": [
+                    "module-expl-data"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical file inventory asset for this responsibility."
+                },
+                {
+                  "assetId": "unit-measurements",
+                  "moduleIds": [
+                    "module-expl-data"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical unit measurements asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates analysis overview",
+                      "link": "https://www.sokrates.dev/book/processing",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Portfolio Context",
+          "bricks": [
+            {
+              "id": "land",
+              "name": "Portfolio Landscape Assembly",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Combine repository analyses into a portfolio review surface.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "modules": [
+                    {
+                      "id": "module-land-overview",
+                      "name": "Landscape views",
+                      "type": "web-component",
+                      "description": "Expose repository comparisons and the selected portfolio boundary.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-land-assemble",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "modules": [
+                    {
+                      "id": "module-land-assemble",
+                      "name": "Landscape assembly",
+                      "type": "stateless-service",
+                      "description": "Compose accepted repository archives under the chosen landscape configuration."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "arch",
+                  "moduleId": "module-arch-package",
+                  "sourceModuleId": "module-land-assemble",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Portable Analysis Archive within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "team",
+                  "moduleId": "module-team-group",
+                  "sourceModuleId": "module-land-assemble",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Portfolio Grouping and Team Context within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-archive",
+                  "moduleIds": [
+                    "module-land-assemble"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis archive asset for this responsibility."
+                },
+                {
+                  "assetId": "landscape-configuration",
+                  "moduleIds": [
+                    "module-land-assemble"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical landscape configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "landscape-snapshot",
+                  "moduleIds": [
+                    "module-land-assemble"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical landscape snapshot asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates configuration manual",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates/blob/master/docs/configuration.md",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "team",
+              "name": "Portfolio Grouping and Team Context",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Organize repository views by explicit tags, teams and virtual landscapes.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-team-config",
+                      "name": "Landscape grouping contract",
+                      "type": "api",
+                      "description": "Accept reviewed repository patterns, tags and identity-to-team mappings.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-team-group",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-team-group",
+                      "name": "Grouping resolution",
+                      "type": "service",
+                      "description": "Apply chosen groupings while retaining unmatched repositories for review."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-resolve",
+                  "sourceModuleId": "module-team-group",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Contributor Identity Configuration within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "contributor-identities",
+                  "moduleIds": [
+                    "module-team-group"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical contributor identities asset for this responsibility."
+                },
+                {
+                  "assetId": "landscape-configuration",
+                  "moduleIds": [
+                    "module-team-group"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical landscape configuration asset for this responsibility."
+                },
+                {
+                  "assetId": "contributor-context",
+                  "moduleIds": [
+                    "module-team-group"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical contributor context asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates configuration manual",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates/blob/master/docs/configuration.md",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reviewed Interpretation",
+          "bricks": [
+            {
+              "id": "ains",
+              "name": "Optional AI Analysis",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Add semantic observations through a separately configured agent with evidence requirements.",
+              "layers": [
+                {
+                  "layer": "stateless-service",
+                  "modules": [
+                    {
+                      "id": "module-ains-workflow",
+                      "name": "Scanner workflow",
+                      "type": "stateless-service",
+                      "description": "Select a bounded scanner question and consume existing measurements.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ains-agent",
+                            "type": "uses",
+                            "description": "Obtain external input through the explicit integration adapter."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "modules": [
+                    {
+                      "id": "module-ains-agent",
+                      "name": "Installed agent adapter",
+                      "type": "integration",
+                      "description": "Use an explicitly selected AI coding tool and its approved source-access settings."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "arch",
+                  "moduleId": "module-arch-package",
+                  "sourceModuleId": "module-ains-workflow",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Portable Analysis Archive within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-archive",
+                  "moduleIds": [
+                    "module-ains-workflow"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis archive asset for this responsibility."
+                },
+                {
+                  "assetId": "repository-snapshot",
+                  "moduleIds": [
+                    "module-ains-workflow"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical repository snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "ai-findings",
+                  "moduleIds": [
+                    "module-ains-workflow"
+                  ],
+                  "role": "write",
+                  "description": "Write the logical ai findings asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates skills: scanners, validation and improvement",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates-skills",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Separately installed AI coding agent and its selected provider",
+                  "type": "integration",
+                  "interface": "Agent invocation",
+                  "description": "Optional; approved settings determine external data transfer, cost and authentication.",
+                  "sourceModuleId": "module-ains-agent"
+                }
+              ]
+            },
+            {
+              "id": "aval",
+              "name": "Finding Evidence Validation",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Check that cited source evidence exists before a finding is accepted for human review.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-aval-contract",
+                      "name": "Finding evidence contract",
+                      "type": "api",
+                      "description": "Read structured finding records with source references.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-aval-validate",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-aval-validate",
+                      "name": "Evidence validator",
+                      "type": "service",
+                      "description": "Compare cited snippets and locations with the assessed tree; semantic correctness still needs review."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ains",
+                  "moduleId": "module-ains-workflow",
+                  "sourceModuleId": "module-aval-validate",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Optional AI Analysis within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "repository-snapshot",
+                  "moduleIds": [
+                    "module-aval-validate"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical repository snapshot asset for this responsibility."
+                },
+                {
+                  "assetId": "ai-findings",
+                  "moduleIds": [
+                    "module-aval-validate"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical ai findings asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates skills: scanners, validation and improvement",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates-skills",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "diff",
+              "name": "Finding Lifecycle Comparison",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Make successive finding sets understandable without confusing an unrun scanner with a resolved concern.",
+              "layers": [
+                {
+                  "layer": "service",
+                  "modules": [
+                    {
+                      "id": "module-diff-compare",
+                      "name": "Finding comparison",
+                      "type": "service",
+                      "description": "Compare stable finding identities and retain new, persisting and resolved states for review."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "aval",
+                  "moduleId": "module-aval-validate",
+                  "sourceModuleId": "module-diff-compare",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Finding Evidence Validation within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "ai-findings",
+                  "moduleIds": [
+                    "module-diff-compare"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical ai findings asset for this responsibility."
+                },
+                {
+                  "assetId": "finding-diff",
+                  "moduleIds": [
+                    "module-diff-compare"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical finding diff asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates skills: scanners, validation and improvement",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates-skills",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reme",
+              "name": "Improvement Remeasurement",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Retain an improvement baseline and compare the same measures after a reviewed intervention.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "modules": [
+                    {
+                      "id": "module-reme-baseline",
+                      "name": "Improvement baseline contract",
+                      "type": "api",
+                      "description": "Associate a bounded change with retained analysis inputs and results.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-reme-recheck",
+                            "type": "uses",
+                            "description": "Connect the exposed surface or adapter to this brick's core responsibility."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "modules": [
+                    {
+                      "id": "module-reme-recheck",
+                      "name": "Measurement recheck",
+                      "type": "stateless-service",
+                      "description": "Compose analysis and finding comparison around an externally reviewed code change."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "arch",
+                  "moduleId": "module-arch-package",
+                  "sourceModuleId": "module-reme-recheck",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Portable Analysis Archive within the selected analysis run."
+                },
+                {
+                  "targetBrickId": "diff",
+                  "moduleId": "module-diff-compare",
+                  "sourceModuleId": "module-reme-recheck",
+                  "type": "uses",
+                  "description": "Consumes the modeled output of Finding Lifecycle Comparison within the selected analysis run."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "analysis-archive",
+                  "moduleIds": [
+                    "module-reme-recheck"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical analysis archive asset for this responsibility."
+                },
+                {
+                  "assetId": "finding-diff",
+                  "moduleIds": [
+                    "module-reme-recheck"
+                  ],
+                  "role": "read",
+                  "description": "Read the logical finding diff asset for this responsibility."
+                },
+                {
+                  "assetId": "improvement-baseline",
+                  "moduleIds": [
+                    "module-reme-recheck"
+                  ],
+                  "role": "own",
+                  "description": "Own the logical improvement baseline asset for this responsibility."
+                }
+              ],
+              "links": [
+                {
+                  "group": "Capability basis",
+                  "description": "Official documentation supports the capability; modules and edges are an inferred responsibility model.",
+                  "links": [
+                    {
+                      "label": "Sokrates skills: scanners, validation and improvement",
+                      "link": "https://github.com/zeljkoobrenovic/sokrates-skills",
+                      "description": "Review the source and its scope before treating a modeled responsibility as implemented internals."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

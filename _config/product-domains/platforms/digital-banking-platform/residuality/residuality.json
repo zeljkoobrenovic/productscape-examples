@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "domainId": "digital-banking-platform",
+    "title": "Digital Banking Platform Stress Scenarios",
+    "description": "Candidate design exercises for changing banking conditions. These are hypotheses, not recorded incidents or evidence of implemented resilience.",
+    "modelVersion": "1.0",
+    "naiveArchitecture": "Independent digital channels synchronously invoke bank systems; employee teams resolve failures through separate queues and action authority is checked only at login.",
+    "residualArchitecture": "Shared context, current action authority, durable workflow state, explicit uncertainty, dependency isolation and recoverable integrations combine across digital and employee channels.",
+    "note": "All stressors remain candidate. No survival score is reported because no implementation or exercise has been tested."
+  },
+  "stressors": [
+    {
+      "id": "uncertain-payment-result",
+      "name": "Payment accepted upstream but the response is lost",
+      "group": "Transaction continuity",
+      "detection": "A submitted instruction lacks a terminal processor result and exceeds the bank-agreed pending interval.",
+      "attractor": "Retries and channel switching create pressure to submit a second instruction.",
+      "businessReaction": "Show an uncertain status; reconcile against the processor using the original reference before another authorized submission.",
+      "residue": "A durable instruction state machine, stable idempotency identifiers, reconciliation ownership and a customer-visible uncertainty state.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "paym",
+          "effect": "Keep accepted/unknown/confirmed separate and reconcile before resubmission."
+        },
+        {
+          "targetType": "stream",
+          "targetId": "approve-business-payments",
+          "effect": "Preserve approval scope and original instruction identity across retries."
+        },
+        {
+          "targetType": "product",
+          "targetId": "business",
+          "effect": "Display pending outcomes without suggesting a second payment."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-uncertain-payment-result.jpg",
+          "title": "Residuality stressor illustration: Payment accepted upstream but the response is lost",
+          "alt": "Illustration of the residuality stressor 'Payment accepted upstream but the response is lost', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    },
+    {
+      "id": "core-outage-payday",
+      "name": "Core banking becomes unavailable during peak customer demand",
+      "group": "Operational continuity",
+      "detection": "Dependency timeouts and freshness markers cross agreed service thresholds.",
+      "attractor": "Customers retry and contact employees while queue growth threatens healthy services.",
+      "businessReaction": "Offer timestamped read-only projections when appropriate; suspend affected writes and publish service status with an owned recovery plan.",
+      "residue": "Dependency isolation, freshness-aware read models, bounded queues and bank-rehearsed recovery procedures.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "acct",
+          "effect": "Expose last authoritative update and prevent stale data being presented as current funds."
+        },
+        {
+          "targetType": "brick",
+          "targetId": "obsv",
+          "effect": "Isolate failed dependencies and pace controlled recovery."
+        },
+        {
+          "targetType": "stream",
+          "targetId": "recover-banking-service",
+          "effect": "Recover queued work without creating duplicate financial actions."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-core-outage-payday.jpg",
+          "title": "Residuality stressor illustration: Core banking becomes unavailable during peak customer demand",
+          "alt": "Illustration of the residuality stressor 'Core banking becomes unavailable during peak customer demand', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    },
+    {
+      "id": "business-mandate-revoked",
+      "name": "A business signatory loses authority while payments await approval",
+      "group": "Authority and trust",
+      "detection": "An entitlement or mandate update invalidates an approver on a pending instruction.",
+      "attractor": "Previously captured approvals appear sufficient although authority has changed.",
+      "businessReaction": "Re-evaluate authority immediately before submission and return affected instructions for approval under the new mandate.",
+      "residue": "Versioned mandates, approval invalidation, separation of duties and explicit reauthorization evidence.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "auth",
+          "effect": "Version authority and propagate revocation."
+        },
+        {
+          "targetType": "brick",
+          "targetId": "appr",
+          "effect": "Bind approvals to instruction details and valid mandate versions."
+        },
+        {
+          "targetType": "stream",
+          "targetId": "govern-sensitive-action",
+          "effect": "Reject stale authority despite a valid authenticated session."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-business-mandate-revoked.jpg",
+          "title": "Residuality stressor illustration: A business signatory loses authority while payments await approval",
+          "alt": "Illustration of the residuality stressor 'A business signatory loses authority while payments await approval', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    },
+    {
+      "id": "assistant-exceeds-authority",
+      "name": "An assistant proposes an unsupported or unauthorized action",
+      "group": "Automation boundaries",
+      "detection": "Action evaluation detects missing authority, evidence, confirmation or allowed tool scope.",
+      "attractor": "A fluent answer is mistaken for an approved instruction and staff may over-trust it.",
+      "businessReaction": "Block execution, retain minimal review evidence and route to an authorized employee; offer a safe explanation to the customer.",
+      "residue": "A shared action gateway, restricted tool scopes, human escalation and reviewable decision records.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "aigt",
+          "effect": "Treat generated content as a proposal; require independent policy enforcement."
+        },
+        {
+          "targetType": "brick",
+          "targetId": "risk",
+          "effect": "Evaluate sensitive actions regardless of the originating channel."
+        },
+        {
+          "targetType": "product",
+          "targetId": "frontline",
+          "effect": "Support accountable review with provenance and customer context."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-assistant-exceeds-authority.jpg",
+          "title": "Residuality stressor illustration: An assistant proposes an unsupported or unauthorized action",
+          "alt": "Illustration of the residuality stressor 'An assistant proposes an unsupported or unauthorized action', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    },
+    {
+      "id": "regional-residency-change",
+      "name": "A bank changes residency or support-access constraints",
+      "group": "Bank and market change",
+      "detection": "A bank-approved policy revision narrows permitted data locations or operator access.",
+      "attractor": "A shared deployment or support workflow no longer fits the bank contract.",
+      "businessReaction": "Map affected stores and access paths; migrate or isolate services with verified exports and bank-approved cutover.",
+      "residue": "Tenant-aware placement, configurable retention and access policies, portable integration contracts and a tested exit plan.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "conf",
+          "effect": "Bind releases and placement to approved bank configurations."
+        },
+        {
+          "targetType": "brick",
+          "targetId": "docs",
+          "effect": "Apply location and retention policy to documents and derived copies."
+        },
+        {
+          "targetType": "product",
+          "targetId": "platform",
+          "effect": "Make bank-specific deployment constraints reviewable before change."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-regional-residency-change.jpg",
+          "title": "Residuality stressor illustration: A bank changes residency or support-access constraints",
+          "alt": "Illustration of the residuality stressor 'A bank changes residency or support-access constraints', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    },
+    {
+      "id": "onboarding-provider-outage",
+      "name": "Identity verification stalls during a customer acquisition campaign",
+      "group": "Acquisition continuity",
+      "detection": "Provider errors and aging verification cases rise while applications remain incomplete.",
+      "attractor": "Applicants repeat document submission and employees resort to untracked workarounds.",
+      "businessReaction": "Save the application, communicate the pending decision and route eligible cases through a bank-approved manual process without bypassing checks.",
+      "residue": "Resumable onboarding, explicit waiting states, bounded retries and reviewed exception routing.",
+      "status": "candidate",
+      "impacts": [
+        {
+          "targetType": "brick",
+          "targetId": "onbd",
+          "effect": "Resume the existing application and avoid duplicate core-account creation."
+        },
+        {
+          "targetType": "brick",
+          "targetId": "work",
+          "effect": "Assign verification exceptions with evidence and an accountable owner."
+        },
+        {
+          "targetType": "stream",
+          "targetId": "open-and-activate-account",
+          "effect": "Activate only after required checks and confirmed core creation."
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "media/stressor-onboarding-provider-outage.jpg",
+          "title": "Residuality stressor illustration: Identity verification stalls during a customer acquisition campaign",
+          "alt": "Illustration of the residuality stressor 'Identity verification stalls during a customer acquisition campaign', showing its signal, attractor, business response, and surviving residue."
+        }
+      ]
+    }
+  ]
+}

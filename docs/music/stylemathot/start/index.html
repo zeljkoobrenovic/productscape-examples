@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>StyleMathôt</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>StyleMathôt</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>StyleMathôt</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">StyleMathôt is the Artone group's printing company in Haarlem: it prints the centre labels, sleeves, inserts and special-edition packaging for the sister pressing plant Record Industry, and serves Dutch businesses, agencies and food brands with commercial and promotional print, personalised mailings, design and custom packaging such as chocolate wrappers, gift boxes and advent calendars.</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Overview of StyleMathôt. customers: Commercial and Packaging Customers, Music Packaging Customers. products: Record Sleeve and Label Printing, Special-Edition Music Packaging, Commercial and Promotional Print, Custom and Food-Safe Packaging, Personalised Print and Direct Mail. building blocks: Print Production, Order Intake and Customer Collaboration, Delivery, Quality and Business Control. external systems: Cloud infrastructure, Supply, Regulatory Like, Shipping and logistics, Financial."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Music Packaging Customers", "items": [{"name": "Record Industry Production Planner", "link": "../customers/landing_pages/rimp.html", "icon": "../customers/icons/customer-rimp-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Planner or order coordinator at Record Industry, the Artone group's vinyl pressing plant in Haarlem (44 presses, up to 15 million records a year). Orders the ce"}, {"name": "Label Production Manager", "link": "../customers/landing_pages/lbpm.html", "icon": "../customers/icons/customer-lbpm-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Production or product manager at an independent or major label (or an artist's team) who specifies and approves the sleeves, gatefolds, boxes and inserts for vi"}]}, {"name": "Commercial and Packaging Customers", "items": [{"name": "SME Marketing Manager", "link": "../customers/landing_pages/bmkt.html", "icon": "../customers/icons/customer-bmkt-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Marketing or communications manager at a Dutch small or medium business who buys folders, brochures, direct mail, corporate identity print, banners and promotio"}, {"name": "Confectionery Packaging Buyer", "link": "../customers/landing_pages/fpkg.html", "icon": "../customers/icons/customer-fpkg-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Purchasing or packaging manager at a chocolate, confectionery or bakery brand that buys printed wrappers, gift boxes, seasonal packaging (Easter, Christmas, adv"}, {"name": "Agency and Promotional-Gift Producer", "link": "../customers/landing_pages/agcy.html", "icon": "../customers/icons/customer-agcy-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Account manager at a creative agency or promotional-gift (relatiegeschenken) company who produces branded mailings, gift boxes, displays and seasonal gifts for "}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "global leader", "items": [{"name": "GZ Media", "link": "../competition/landing_pages/gz-media.html", "icon": "../competition/logos/gz-media.png", "fallback": "../competition/icons/logo.png", "description": "The world's largest vinyl manufacturer, which also runs high-end printing and premium paper packaging for brands across industries (book printing via PBtisk sin"}]}, {"name": "regional", "items": [{"name": "optimal media", "link": "../competition/landing_pages/optimal-media.html", "icon": "../competition/logos/optimal-media.png", "fallback": "../competition/icons/logo.png", "description": "Independent media service provider in the edel group with a full-service print plant (books, magazines, booklets, media packaging), bookbindery and a vinyl/CD p"}]}, {"name": "niche", "items": [{"name": "Stoughton Printing Co.", "link": "../competition/landing_pages/stoughton-printing.html", "icon": "../competition/logos/stoughton-printing.png", "fallback": "../competition/icons/logo.png", "description": "Specialist record-jacket printer since 1964 known for 'Old Style' hand-tipped and gatefold jackets, also doing commercial print (P.O.P. displays, folding carton"}, {"name": "RAD Printing", "link": "../competition/landing_pages/rad-printing.html", "icon": "../competition/logos/rad-printing.png", "fallback": "../competition/icons/logo.png", "description": "UK printer and manufacturer of vinyl record sleeves, centre labels and other record parts using litho and digital print, including slipcases, wide-spine cases, "}]}, {"name": "challenger", "items": [{"name": "Print.com", "link": "../competition/landing_pages/print-com.html", "icon": "../competition/logos/print-com.png", "fallback": "../competition/icons/logo.png", "description": "Online print-management platform for agencies, brands, resellers and creatives with 1,000+ products including bags and packaging, routing orders to a network of"}]}, {"name": "substitute", "items": [{"name": "Helloprint", "link": "../competition/landing_pages/helloprint.html", "icon": "../competition/logos/helloprint.png", "fallback": "../competition/icons/logo.png", "description": "Online printer for businesses offering promotional print, corporate identity items, promotional gifts and packaging (gift boxes, shipping boxes, wine packaging)"}, {"name": "Drukbedrijf", "link": "../competition/landing_pages/drukbedrijf.html", "icon": "../competition/logos/drukbedrijf.png", "fallback": "../competition/icons/logo.png", "description": "Dutch online printer with a wide printed-packaging range: shipping boxes, gift and wine boxes, food packaging, bags, labels and tape. Substitutes for custom pac"}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 4, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 12, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "Order Intake and Customer Collaboration", "items": [{"name": "Estimating and Quotation", "link": "../product-bricks/landing_pages/qote.html", "icon": "../product-bricks/icons/qote.png", "fallback": "../product-bricks/icons/brick.png", "description": "Calculates realistic quotes for commercial print and packaging: paper and board, sheet layout on standard sizes to limit cutting waste, plates, press and finish"}, {"name": "Record Industry Print Job Intake", "link": "../product-bricks/landing_pages/rijb.html", "icon": "../product-bricks/icons/rijb.png", "fallback": "../product-bricks/icons/brick.png", "description": "Receives print requirements for every pressing job from the sister company Record Industry: title and catalogue number, format (7\", 10\", 12\"), sleeve type (disc"}, {"name": "Mijn StyleMath\u00f4t Customer Portal", "link": "../product-bricks/landing_pages/port.html", "icon": "../product-bricks/icons/port.png", "fallback": "../product-bricks/icons/brick.png", "description": "The customer login 'Mijn StyleMath\u00f4t', powered by the Prodist ERP software, with a shopping cart for reorders of standard items (business stationery, folders, r"}, {"name": "StyleTransfer File Delivery", "link": "../product-bricks/landing_pages/ftrn.html", "icon": "../product-bricks/icons/ftrn.png", "fallback": "../product-bricks/icons/brick.png", "description": "Secure upload service (styletransfer.nl) where customers send one or more files directly to their contact person, supported by published delivery specifications"}, {"name": "Preflight and Template Checking", "link": "../product-bricks/landing_pages/pflt.html", "icon": "../product-bricks/icons/pflt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Automated and manual checks of incoming PDFs against delivery specifications and product templates: bleed, resolution, fonts, colour space (CMYK recommended for"}, {"name": "Proofing and Approval", "link": "../product-bricks/landing_pages/prof.html", "icon": "../product-bricks/icons/prof.png", "fallback": "../product-bricks/icons/brick.png", "description": "Digital soft proofs and, where colour is critical, hard-copy proofs against ISO 12647-2, with customer approval or rejection recorded per version. For Record In"}, {"name": "Personalisation and Variable Data", "link": "../product-bricks/landing_pages/vdat.html", "icon": "../product-bricks/icons/vdat.png", "fallback": "../product-bricks/icons/brick.png", "description": "Merges customer address lists and variable content into direct mail, cards and numbered items (for example uniquely numbered download cards and limited-edition "}, {"name": "Design, DTP and Corporate Identity Studio", "link": "../product-bricks/landing_pages/dsgn.html", "icon": "../product-bricks/icons/dsgn.png", "fallback": "../product-bricks/icons/brick.png", "description": "The 'more than a printer' service: concept, layout, DTP and corporate identities (huisstijlen), plus structural design of custom packaging such as gift boxes, a"}]}, {"name": "Print Production", "items": [{"name": "Production Planning and Shift Scheduling", "link": "../product-bricks/landing_pages/plan.html", "icon": "../product-bricks/icons/plan.png", "fallback": "../product-bricks/icons/brick.png", "description": "Schedules jobs across offset, digital, finishing and converting in a two-shift operation (Mon\u2013Thu 06:30\u201322:15, Fri 06:00\u201319:00), combining many small sleeve and"}, {"name": "Paper, Board and Consumables", "link": "../product-bricks/landing_pages/mats.html", "icon": "../product-bricks/icons/mats.png", "fallback": "../product-bricks/icons/brick.png", "description": "Purchasing and stock of paper and board (GC1 sleeve board, heat-resistant label paper, packaging board, FSC-certified stock), bio-based inks and consumables, wi"}, {"name": "Offset Printing and Colour Management", "link": "../product-bricks/landing_pages/ofst.html", "icon": "../product-bricks/icons/ofst.png", "fallback": "../product-bricks/icons/brick.png", "description": "Sheet-fed offset production (a five-colour Heidelberg Speedmaster XL 75 with coating unit and a Speedmaster 52, per a c. 2018 Heidelberg customer story) with co"}, {"name": "Digital and Short-Run Printing", "link": "../product-bricks/landing_pages/dgtl.html", "icon": "../product-bricks/icons/dgtl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Digital toner printing for short runs, personalised items and proofs, from a single copy upwards (a Heidelberg Versafire EV per the c. 2018 customer story). Use"}, {"name": "Large-Format Print", "link": "../product-bricks/landing_pages/lfmt.html", "icon": "../product-bricks/icons/lfmt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Large-format printing for roll-up banners, posters, construction drawings and displays."}, {"name": "Print Finishing (Veredeling)", "link": "../product-bricks/landing_pages/fini.html", "icon": "../product-bricks/icons/fini.png", "fallback": "../product-bricks/icons/brick.png", "description": "Finishing that adds 'emotion' to print: UV spot varnish, matt or soft-touch laminate, hot foil (gold, silver, holographic), embossing and digital foil personali"}, {"name": "Die-Cutting, Folding and Gluing", "link": "../product-bricks/landing_pages/conv.html", "icon": "../product-bricks/icons/conv.png", "fallback": "../product-bricks/icons/brick.png", "description": "Converts printed sheets into record sleeves and gatefolds (folded and glued by machine), tip-on sleeves (printed sheet glued onto 1 mm board), slipcases, boxes,"}, {"name": "Record Label Production", "link": "../product-bricks/landing_pages/labl.html", "icon": "../product-bricks/icons/labl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Specialist production of centre labels for vinyl on heat-resistant paper, which is pressed into the record and must survive the heat of the press. Standard 100 "}, {"name": "Die and Tooling Register", "link": "../product-bricks/landing_pages/tool.html", "icon": "../product-bricks/icons/tool.png", "fallback": "../product-bricks/icons/brick.png", "description": "Register of cutting, creasing, embossing and foil dies with dimensions, condition and storage location, so repeat packaging and sleeve styles reuse tooling."}]}, {"name": "Delivery, Quality and Business Control", "items": [{"name": "Delivery and Plant Hand-over", "link": "../product-bricks/landing_pages/dlvr.html", "icon": "../product-bricks/icons/dlvr.png", "fallback": "../product-bricks/icons/brick.png", "description": "Packs and delivers finished goods: sleeves, labels and inserts to Record Industry's sleeving and packing line in Haarlem (inferred short-haul shuttle since the "}, {"name": "Quality Control and Claims", "link": "../product-bricks/landing_pages/qual.html", "icon": "../product-bricks/icons/qual.png", "fallback": "../product-bricks/icons/brick.png", "description": "In-process checks, sample retention and handling of quality claims, including claims raised by Record Industry when a sleeve or label fails in assembly or in th"}, {"name": "Food-Safety Packaging Compliance", "link": "../product-bricks/landing_pages/food.html", "icon": "../product-bricks/icons/food.png", "fallback": "../product-bricks/icons/brick.png", "description": "Operates the FSSC 22000 food-safety system that applies to producers of packaging materials: approved materials and inks for food packaging such as chocolate wr"}, {"name": "FSC Chain of Custody", "link": "../product-bricks/landing_pages/fsc.html", "icon": "../product-bricks/icons/fsc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Keeps the FSC chain of custody from paper purchase to invoice so FSC claims can be printed on sleeves, packaging and commercial print."}, {"name": "Environmental and Climate-Neutral Reporting", "link": "../product-bricks/landing_pages/envr.html", "icon": "../product-bricks/icons/envr.png", "fallback": "../product-bricks/icons/brick.png", "description": "ISO 14001 environmental management and climate-neutral printing: energy, waste, bio-ink and alcohol reduction, footprint per job and compensation certificates; "}, {"name": "Print MIS and Job Management", "link": "../product-bricks/landing_pages/mis.html", "icon": "../product-bricks/icons/mis.png", "fallback": "../product-bricks/icons/brick.png", "description": "The system of record for customers, job tickets, costing after calculation and order status, inferred to be the Prodist ERP that powers the customer portal. Eve"}, {"name": "Invoicing and Accounts", "link": "../product-bricks/landing_pages/fnce.html", "icon": "../product-bricks/icons/fnce.png", "fallback": "../product-bricks/icons/brick.png", "description": "Invoicing per job or per period, intercompany invoicing to Record Industry, credit control and credits for claims."}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Music Packaging Journeys", "items": [{"name": "Print Sleeves and Labels for a Pressing Job", "link": "../product-bricks/stream_pages/print-parts-for-a-pressing-job.html", "icon": "../product-bricks/icons/print-parts-for-a-pressing-job.png", "fallback": "../product-bricks/icons/stream.png", "description": "Every Record Industry pressing job gets the right centre labels, sleeves and inserts, printed and converted to specification, at the plant before pressing and a"}, {"name": "Produce a Special-Edition Package", "link": "../product-bricks/stream_pages/produce-a-special-edition-package.html", "icon": "../product-bricks/icons/produce-a-special-edition-package.png", "fallback": "../product-bricks/icons/stream.png", "description": "A label or artist gets a premium package \u2014 gatefold, tip-on, slipcase, box set, posters, booklets, numbered inserts and finishes \u2014 that looks as designed and is"}]}, {"name": "Commercial and Packaging Journeys", "items": [{"name": "Get Files Print-Ready and Approved", "link": "../product-bricks/stream_pages/get-files-print-ready-and-approved.html", "icon": "../product-bricks/icons/get-files-print-ready-and-approved.png", "fallback": "../product-bricks/icons/stream.png", "description": "Any customer can send files easily and securely, learns quickly what is wrong with them, and approves a proof that matches the result."}, {"name": "Run a Promotional Print Campaign", "link": "../product-bricks/stream_pages/run-a-promotional-print-campaign.html", "icon": "../product-bricks/icons/run-a-promotional-print-campaign.png", "fallback": "../product-bricks/icons/stream.png", "description": "A brand or agency gets folders, brochures, personalised direct mail, banners and promotional items on time for a campaign, at the quoted price."}, {"name": "Produce Food-Safe Confectionery Packaging", "link": "../product-bricks/stream_pages/produce-food-safe-confectionery-packaging.html", "icon": "../product-bricks/icons/produce-food-safe-confectionery-packaging.png", "fallback": "../product-bricks/icons/stream.png", "description": "A chocolate or confectionery brand gets wrappers, boxes and seasonal packaging that are food-safe, traceable and ready for its packing line and season."}, {"name": "Create Branded Gift and Display Packaging", "link": "../product-bricks/stream_pages/create-branded-gift-and-display-packaging.html", "icon": "../product-bricks/icons/create-branded-gift-and-display-packaging.png", "fallback": "../product-bricks/icons/stream.png", "description": "An agency or brand turns an idea \u2014 advent calendar, gift box, counter display, mailing with a gadget \u2014 into a produced, branded object."}]}, {"name": "Ongoing Relationship", "items": [{"name": "Reorder and Follow Orders", "link": "../product-bricks/stream_pages/reorder-and-follow-orders.html", "icon": "../product-bricks/icons/reorder-and-follow-orders.png", "fallback": "../product-bricks/icons/stream.png", "description": "Repeat customers reorder standard items and follow order status and invoices without calling, while keeping their fixed contact person for anything new."}, {"name": "Print Responsibly and Prove It", "link": "../product-bricks/stream_pages/print-responsibly-and-prove-it.html", "icon": "../product-bricks/icons/print-responsibly-and-prove-it.png", "fallback": "../product-bricks/icons/stream.png", "description": "Customers, and the Artone group, can show that their print and packaging is FSC-certified, produced under ISO 14001 and climate-neutral, with colour quality and"}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Customer and Order Data", "items": [{"name": "Customer Account", "link": "../product-bricks/data_pages/customer-account.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Companies, contacts, assigned contact person, terms and portal users."}, {"name": "Quote and Estimate", "link": "../product-bricks/data_pages/quote-estimate.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Calculations, variants and accepted quotes."}, {"name": "Print Job Ticket", "link": "../product-bricks/data_pages/print-job.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Job specification, status, costs and history for every order."}, {"name": "Invoice and Credit Note", "link": "../product-bricks/data_pages/invoice.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Invoices, intercompany charges and credits."}, {"name": "Pressing Job Reference", "link": "../product-bricks/data_pages/pressing-job-reference.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Record Industry pressing job: title, catalogue number, formats, quantities and parts-needed date."}, {"name": "Music Packaging Specification", "link": "../product-bricks/data_pages/music-packaging-spec.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Sleeve type, board, finish, label size and sides, inserts and assembly instructions per pressing job."}]}, {"name": "Artwork and Design Data", "items": [{"name": "Artwork File", "link": "../product-bricks/data_pages/artwork-file.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Print files received or designed, per version."}, {"name": "Preflight Report", "link": "../product-bricks/data_pages/preflight-report.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Findings per file version against specifications and templates."}, {"name": "Proof and Approval", "link": "../product-bricks/data_pages/proof-and-approval.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proof versions, comments and approval evidence."}, {"name": "Brand Identity Asset", "link": "../product-bricks/data_pages/brand-identity-asset.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Corporate identity elements and studio source files."}, {"name": "Variable Data Set", "link": "../product-bricks/data_pages/variable-data-set.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Address lists and variable or numbering content for personalised jobs."}]}, {"name": "Production Data", "items": [{"name": "Production Schedule", "link": "../product-bricks/data_pages/production-schedule.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Planned and actual dates per job and machine."}, {"name": "Material Stock", "link": "../product-bricks/data_pages/material-stock.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Paper, board, label paper and ink stock per batch with FSC claim."}, {"name": "Colour Measurement Record", "link": "../product-bricks/data_pages/colour-measurement-record.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Measured colour values against ISO 12647-2 targets per job."}, {"name": "Die and Tooling Register", "link": "../product-bricks/data_pages/die-and-tooling-register.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Cutting, creasing, embossing and foil dies with dimensions and condition."}, {"name": "Delivery Note and Shipment", "link": "../product-bricks/data_pages/delivery-note.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Deliveries, carriers and proof of delivery."}]}, {"name": "Quality and Compliance Data", "items": [{"name": "Quality Claim", "link": "../product-bricks/data_pages/quality-claim.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Claims, root causes and corrective actions."}, {"name": "Food-Safety Traceability Record", "link": "../product-bricks/data_pages/food-safety-traceability-record.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Materials, inks and coatings per food-packaging job with declarations."}, {"name": "FSC Chain of Custody Record", "link": "../product-bricks/data_pages/fsc-chain-of-custody-record.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Input and output FSC claims and volume accounts."}, {"name": "Environmental Footprint Record", "link": "../product-bricks/data_pages/environmental-footprint-record.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Energy, waste and CO2 per job and compensation certificates."}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "B2B Manufacturing Service (intercompany)", "items": [{"name": "Record Sleeve and Label Printing", "link": "../product-deployments/landing_pages/smrs.html", "icon": "../product-deployments/icons/smrs.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Manufacturing Service", "items": [{"name": "Special-Edition Music Packaging", "link": "../product-deployments/landing_pages/smsp.html", "icon": "../product-deployments/icons/smsp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Print Service", "items": [{"name": "Commercial and Promotional Print", "link": "../product-deployments/landing_pages/smcp.html", "icon": "../product-deployments/icons/smcp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}, {"name": "Personalised Print and Direct Mail", "link": "../product-deployments/landing_pages/smpd.html", "icon": "../product-deployments/icons/smpd.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Packaging Service", "items": [{"name": "Custom and Food-Safe Packaging", "link": "../product-deployments/landing_pages/smpk.html", "icon": "../product-deployments/icons/smpk.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Professional Service", "items": [{"name": "Design, DTP and Corporate Identity Studio", "link": "../product-deployments/landing_pages/smds.html", "icon": "../product-deployments/icons/smds.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Customer Self-service Portal", "items": [{"name": "Mijn StyleMath\u00f4t Customer Portal", "link": "../product-deployments/landing_pages/smpo.html", "icon": "../product-deployments/icons/smpo.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Customer Self-service Tool", "items": [{"name": "StyleTransfer and Online Proofing", "link": "../product-deployments/landing_pages/smst.html", "icon": "../product-deployments/icons/smst.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Haarlem Print Plant", "items": [{"name": "Prepress and Press Room", "link": "../product-deployments/deployment/site-prepress-and-press.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Preflight, offset, digital and large-format production."}, {"name": "Finishing, Converting and Dispatch", "link": "../product-deployments/deployment/site-finishing-and-dispatch.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Finishing, converting, label production, tooling, materials and dispatch."}]}, {"name": "Business Systems", "items": [{"name": "Print ERP Core", "link": "../product-deployments/deployment/erp-core.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Jobs, quotes, accounts and invoicing in the Prodist ERP (inferred)."}, {"name": "Studio and Compliance Applications", "link": "../product-deployments/deployment/studio-and-compliance.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Design studio, proofing and compliance records."}]}, {"name": "Customer Web Channels", "items": [{"name": "Mijn StyleMath\u00f4t, StyleTransfer and Proofs", "link": "../product-deployments/deployment/web-portal-and-transfer.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Login portal, file transfer, proof viewer, quote and claim forms."}]}, {"name": "Group and Partner Integrations", "items": [{"name": "Record Industry Job and Parts Link", "link": "../product-deployments/deployment/int-record-industry.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Pressing-job feed, parts readiness and delivery confirmation."}, {"name": "Carrier and Compensation Links", "link": "../product-deployments/deployment/int-partners.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Carrier bookings and climate-compensation registration."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

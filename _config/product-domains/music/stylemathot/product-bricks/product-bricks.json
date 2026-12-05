@@ -1,0 +1,2121 @@
+{
+  "metadata": {
+    "domainId": "stylemathot",
+    "title": "Product Bricks",
+    "description": "Hierarchical product brick map for StyleMathôt, the Artone group's Haarlem printing house: order intake (including the Record Industry pressing-job feed), artwork and prepress, offset/digital/large-format printing, finishing and converting into record sleeves, labels and packaging, and delivery, quality, food-safety and sustainability control. Products, certifications and production facts are from stylemathot.nl, recordindustry.com/print, artone.com and a c. 2018 Heidelberg customer story; the internal architecture is inferred."
+  },
+  "rootGroups": [
+    {
+      "name": "Order Intake and Customer Collaboration",
+      "description": "How a print or packaging request reaches StyleMathôt and becomes an agreed, print-ready job: quotes, the Record Industry job feed, the Mijn StyleMathôt portal, file transfer, preflight, proofing, personalisation data and the design studio.",
+      "subGroups": [
+        {
+          "name": "Quoting and Ordering",
+          "description": "Turning a request into a priced, confirmed job, whether it arrives from the sibling pressing plant, a portal reorder or a quote form.",
+          "bricks": [
+            {
+              "id": "qote",
+              "name": "Estimating and Quotation",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Calculates realistic quotes for commercial print and packaging: paper and board, sheet layout on standard sizes to limit cutting waste, plates, press and finishing time, die tooling and delivery. Reflects the site's promise of a 'sharp, complete quote' with no surprises and a fixed contact person.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-quote-request-form",
+                      "name": "Quote Request Form",
+                      "type": "web-component",
+                      "description": "Public web form for specification, run length and delivery wishes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-estimator-desk",
+                      "name": "Estimator Desk",
+                      "type": "backoffice-interface",
+                      "description": "Workspace where the contact person builds and revises calculations and variants (run lengths, finishes)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-cost-calculator",
+                      "name": "Print Cost Calculator",
+                      "type": "stateless-service",
+                      "description": "Calculates material, make-ready, run, finishing and tooling costs from the specification and imposition."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-quote-service",
+                      "name": "Quote Service",
+                      "type": "stateful-service",
+                      "description": "Stores quotes, versions and acceptance, and converts accepted quotes to jobs."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-quote-service",
+                  "type": "composition",
+                  "description": "Accepted quotes become job tickets in the MIS."
+                },
+                {
+                  "targetBrickId": "mats",
+                  "moduleId": "module-material-availability-api",
+                  "sourceModuleId": "module-cost-calculator",
+                  "type": "context",
+                  "description": "Uses current paper and board prices and availability."
+                },
+                {
+                  "targetBrickId": "tool",
+                  "moduleId": "module-die-register-api",
+                  "sourceModuleId": "module-cost-calculator",
+                  "type": "context",
+                  "description": "Reuses existing cutting dies to avoid new tooling cost."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "quote-estimate",
+                  "moduleIds": [
+                    "module-quote-service",
+                    "module-estimator-desk"
+                  ],
+                  "role": "own",
+                  "description": "System of record for quotes and their versions."
+                },
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-estimator-desk"
+                  ],
+                  "role": "read",
+                  "description": "Customer terms and contact person."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Brand, agency and packaging buyers",
+                  "type": "channel-consumer",
+                  "interface": "Quote request form",
+                  "moduleId": "module-quote-request-form",
+                  "description": "Customers ask for a complete quote online, by e-mail or by phone."
+                }
+              ]
+            },
+            {
+              "id": "rijb",
+              "name": "Record Industry Print Job Intake",
+              "type": "integration",
+              "status": "invest",
+              "description": "Receives print requirements for every pressing job from the sister company Record Industry: title and catalogue number, format (7\", 10\", 12\"), sleeve type (discosleeve, printed jacket, gatefold, tip-on), label size (100 mm, 85 mm or 75 mm), inserts and the date the parts are needed for assembly. Inferred integration; the scale (about 5,000 sleeve designs and 8,000+ labels a year, c. 2018) makes manual re-keying a real cost.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-parts-readiness-api",
+                      "name": "Parts Readiness API",
+                      "type": "api",
+                      "description": "Reports to the plant when sleeves, labels and inserts are printed, converted and delivered."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-pressing-job-consumer",
+                      "name": "Pressing Job Consumer",
+                      "type": "message-consumer",
+                      "description": "Turns new or changed pressing jobs into draft print jobs and flags date changes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-music-spec-mapper",
+                      "name": "Music Packaging Spec Mapper",
+                      "type": "stateless-service",
+                      "description": "Maps pressing-plant product codes to sleeve, label and insert specifications and templates."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-pressing-job-connector",
+                      "name": "Pressing Job Connector",
+                      "type": "integration",
+                      "description": "Receives print requirements and changes from Record Industry's order and planning systems (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-pressing-job-consumer",
+                  "type": "composition",
+                  "description": "Creates and updates job tickets for sleeves, labels and inserts."
+                },
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-schedule-api",
+                  "sourceModuleId": "module-parts-readiness-api",
+                  "type": "context",
+                  "description": "Reads planned and completed print dates for each pressing job."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "pressing-job-reference",
+                  "moduleIds": [
+                    "module-pressing-job-connector",
+                    "module-pressing-job-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Mirror of the pressing jobs that need print."
+                },
+                {
+                  "assetId": "music-packaging-spec",
+                  "moduleIds": [
+                    "module-music-spec-mapper"
+                  ],
+                  "role": "write",
+                  "description": "Creates the sleeve/label/insert specification per job."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Record Industry order and planning systems",
+                  "type": "partner",
+                  "interface": "Pressing job feed (inferred)",
+                  "sourceModuleId": "module-pressing-job-connector",
+                  "description": "Source of pressing jobs and their required-by dates."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Record Industry production planning",
+                  "type": "partner",
+                  "interface": "Parts readiness API",
+                  "moduleId": "module-parts-readiness-api",
+                  "description": "The plant checks whether print parts are ready before scheduling presses and assembly."
+                }
+              ]
+            },
+            {
+              "id": "port",
+              "name": "Mijn StyleMathôt Customer Portal",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "The customer login 'Mijn StyleMathôt', powered by the Prodist ERP software, with a shopping cart for reorders of standard items (business stationery, folders, repeat packaging), order status and documents. Feature depth is inferred from the login page and the existence of a user manual.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-portal-ui",
+                      "name": "Portal UI",
+                      "type": "web-component",
+                      "description": "Login, catalogue of the customer's own repeat items, cart and order history."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-portal-bff",
+                      "name": "Portal Backend for Frontend",
+                      "type": "bff",
+                      "description": "Aggregates customer items, prices, order status and documents for the portal."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-customer-item-catalogue",
+                      "name": "Customer Item Catalogue",
+                      "type": "stateful-service",
+                      "description": "Customer-specific repeat items with fixed specifications and prices."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-erp-portal-link",
+                      "name": "ERP Portal Link",
+                      "type": "integration",
+                      "description": "Provided by the Prodist ERP that powers the portal."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-portal-bff",
+                  "type": "composition",
+                  "description": "Portal orders create job tickets."
+                },
+                {
+                  "targetBrickId": "fnce",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-portal-bff",
+                  "type": "context",
+                  "description": "Shows invoices and checks account status."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-portal-bff"
+                  ],
+                  "role": "read",
+                  "description": "Portal users and their company."
+                },
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-portal-bff"
+                  ],
+                  "role": "read",
+                  "description": "Order status shown to the customer."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Prodist ERP software",
+                  "type": "infrastructure",
+                  "interface": "Vendor-hosted portal module (inferred)",
+                  "sourceModuleId": "module-erp-portal-link",
+                  "description": "The portal is powered by Prodist."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Business customers (web)",
+                  "type": "channel-consumer",
+                  "interface": "Mijn StyleMathôt",
+                  "moduleId": "module-portal-ui",
+                  "description": "Customers log in to reorder and follow orders."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Artwork, Prepress and Data",
+          "description": "Getting files in, checked, proofed and approved; handling personalisation data and studio work.",
+          "bricks": [
+            {
+              "id": "ftrn",
+              "name": "StyleTransfer File Delivery",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Secure upload service (styletransfer.nl) where customers send one or more files directly to their contact person, supported by published delivery specifications: short and extended specs, a personalisation spec and a Canva spec.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-transfer-upload",
+                      "name": "StyleTransfer Upload",
+                      "type": "web-component",
+                      "description": "Upload page that sends files to a chosen contact person."
+                    },
+                    {
+                      "id": "module-delivery-spec-library",
+                      "name": "Delivery Specification Library",
+                      "type": "web-component",
+                      "description": "Published file specifications (short, extended, personalisation, Canva)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-file-received-events",
+                      "name": "File Received Events",
+                      "type": "message-queue",
+                      "description": "Notifies the contact person and prepress when files arrive."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-transfer-store-service",
+                      "name": "Transfer Store Service",
+                      "type": "stateful-service",
+                      "description": "Holds uploaded files until they are attached to a job."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pflt",
+                  "moduleId": "module-preflight-api",
+                  "sourceModuleId": "module-file-received-events",
+                  "type": "composition",
+                  "description": "Arriving files are queued for preflight."
+                },
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-transfer-store-service",
+                  "type": "context",
+                  "description": "Files are linked to the right job ticket."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-transfer-store-service",
+                    "module-transfer-upload"
+                  ],
+                  "role": "write",
+                  "description": "Uploaded artwork enters the artwork store."
+                },
+                {
+                  "assetId": "variable-data-set",
+                  "moduleIds": [
+                    "module-transfer-upload"
+                  ],
+                  "role": "write",
+                  "description": "Personalisation lists are sent the same way."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Customers and designers",
+                  "type": "channel-consumer",
+                  "interface": "styletransfer.nl",
+                  "moduleId": "module-transfer-upload",
+                  "description": "Customers upload print files."
+                }
+              ]
+            },
+            {
+              "id": "pflt",
+              "name": "Preflight and Template Checking",
+              "type": "service",
+              "status": "invest",
+              "description": "Automated and manual checks of incoming PDFs against delivery specifications and product templates: bleed, resolution, fonts, colour space (CMYK recommended for record labels because Pantone colours shift under pressing heat), dielines for sleeves, gatefolds and packaging, and barcode presence.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-preflight-api",
+                      "name": "Preflight API",
+                      "type": "api",
+                      "description": "Accepts a file and a product template and returns findings."
+                    },
+                    {
+                      "id": "module-prepress-desk",
+                      "name": "Prepress Desk",
+                      "type": "backoffice-interface",
+                      "description": "Operator view to fix files, impose and release plates."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-preflight-engine",
+                      "name": "Preflight Engine",
+                      "type": "stateless-service",
+                      "description": "Runs PDF checks (bleed, resolution, fonts, colour space, ink coverage)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-template-library",
+                      "name": "Product Template Library",
+                      "type": "stateful-service",
+                      "description": "Dielines and templates for 7\", 10\", 12\" sleeves, gatefolds, labels and packaging styles."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rijb",
+                  "moduleId": "module-music-spec-mapper",
+                  "sourceModuleId": "module-template-library",
+                  "type": "context",
+                  "description": "Music templates follow the pressing-plant specification."
+                },
+                {
+                  "targetBrickId": "tool",
+                  "moduleId": "module-die-register-api",
+                  "sourceModuleId": "module-template-library",
+                  "type": "context",
+                  "description": "Packaging dielines come from the die register."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "preflight-report",
+                  "moduleIds": [
+                    "module-preflight-engine",
+                    "module-preflight-api"
+                  ],
+                  "role": "own",
+                  "description": "Findings per file version."
+                },
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-prepress-desk"
+                  ],
+                  "role": "read",
+                  "description": "Files under check."
+                },
+                {
+                  "assetId": "music-packaging-spec",
+                  "moduleIds": [
+                    "module-template-library"
+                  ],
+                  "role": "read",
+                  "description": "Specification determines the template."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "PDF preflight toolkit",
+                  "type": "infrastructure",
+                  "interface": "Library",
+                  "sourceModuleId": "module-preflight-engine",
+                  "description": "Commercial preflight engine (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prof",
+              "name": "Proofing and Approval",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Digital soft proofs and, where colour is critical, hard-copy proofs against ISO 12647-2, with customer approval or rejection recorded per version. For Record Industry jobs the label or artist approves sleeve and label proofs before the run, which affects the pressing date.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-proof-viewer",
+                      "name": "Online Proof Viewer",
+                      "type": "web-component",
+                      "description": "Customer views the proof, comments and approves."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-approval-api",
+                      "name": "Approval API",
+                      "type": "api",
+                      "description": "Records approvals and exposes approval state to planning and to Record Industry."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-proof-version-service",
+                      "name": "Proof Version Service",
+                      "type": "stateful-service",
+                      "description": "Keeps proof versions, comments and approval evidence."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pflt",
+                  "moduleId": "module-preflight-api",
+                  "sourceModuleId": "module-proof-version-service",
+                  "type": "context",
+                  "description": "Only preflighted files are proofed."
+                },
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-schedule-api",
+                  "sourceModuleId": "module-approval-api",
+                  "type": "context",
+                  "description": "Approved jobs become schedulable."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "proof-and-approval",
+                  "moduleIds": [
+                    "module-proof-version-service",
+                    "module-approval-api"
+                  ],
+                  "role": "own",
+                  "description": "Proof versions and approvals."
+                },
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-proof-viewer"
+                  ],
+                  "role": "read",
+                  "description": "Proof is rendered from the file."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels, artists, brand owners and agencies",
+                  "type": "channel-consumer",
+                  "interface": "Proof link",
+                  "moduleId": "module-proof-viewer",
+                  "description": "Customers approve proofs online."
+                }
+              ]
+            },
+            {
+              "id": "vdat",
+              "name": "Personalisation and Variable Data",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Merges customer address lists and variable content into direct mail, cards and numbered items (for example uniquely numbered download cards and limited-edition inserts), following the personalisation delivery spec. Runs on the digital press workflow.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-merge-desk",
+                      "name": "Data Merge Desk",
+                      "type": "backoffice-interface",
+                      "description": "Operator maps fields, previews records and approves the merge."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-data-merge-engine",
+                      "name": "Variable Data Merge Engine",
+                      "type": "stateless-service",
+                      "description": "Generates personalised and numbered print streams."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-data-set-vault",
+                      "name": "Data Set Vault",
+                      "type": "stateful-service",
+                      "description": "Holds personal data sets with retention and deletion controls."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dgtl",
+                  "moduleId": "module-digital-print-queue",
+                  "sourceModuleId": "module-data-merge-engine",
+                  "type": "composition",
+                  "description": "Merged output goes to the digital press queue."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "variable-data-set",
+                  "moduleIds": [
+                    "module-data-set-vault",
+                    "module-data-merge-engine"
+                  ],
+                  "role": "own",
+                  "description": "Personal and numbering data for a job."
+                },
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-data-merge-engine"
+                  ],
+                  "role": "read",
+                  "description": "Template artwork."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dsgn",
+              "name": "Design, DTP and Corporate Identity Studio",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "The 'more than a printer' service: concept, layout, DTP and corporate identities (huisstijlen), plus structural design of custom packaging such as gift boxes, advent calendars and counter displays.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-studio-workspace",
+                      "name": "Studio Workspace",
+                      "type": "backoffice-interface",
+                      "description": "Designer workspace with briefs, versions and hours."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-structural-design-tool",
+                      "name": "Structural Packaging Design",
+                      "type": "stateless-service",
+                      "description": "Creates dielines and mock-ups for new packaging shapes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-brand-asset-library",
+                      "name": "Brand Asset Library",
+                      "type": "stateful-service",
+                      "description": "Customers' logos, colours, fonts and approved layouts."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "tool",
+                  "moduleId": "module-die-register-api",
+                  "sourceModuleId": "module-structural-design-tool",
+                  "type": "context",
+                  "description": "New shapes reuse or register cutting dies."
+                },
+                {
+                  "targetBrickId": "prof",
+                  "moduleId": "module-approval-api",
+                  "sourceModuleId": "module-studio-workspace",
+                  "type": "context",
+                  "description": "Design proofs follow the same approval path."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "brand-identity-asset",
+                  "moduleIds": [
+                    "module-brand-asset-library",
+                    "module-studio-workspace"
+                  ],
+                  "role": "own",
+                  "description": "Customer identity and source files."
+                },
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-studio-workspace"
+                  ],
+                  "role": "write",
+                  "description": "Finished designs become print-ready artwork."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Design software",
+                  "type": "infrastructure",
+                  "interface": "Desktop applications",
+                  "sourceModuleId": "module-studio-workspace",
+                  "description": "Industry-standard design tools (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Print Production",
+      "description": "Planning, materials, printing and finishing in the Haarlem plant: offset and digital presses run in two shifts, then finishing and converting into sleeves, labels, packaging and promotional items.",
+      "subGroups": [
+        {
+          "name": "Planning and Materials",
+          "description": "Sequencing jobs on presses and finishing lines and making sure paper and board are there.",
+          "bricks": [
+            {
+              "id": "plan",
+              "name": "Production Planning and Shift Scheduling",
+              "type": "service",
+              "status": "invest",
+              "description": "Schedules jobs across offset, digital, finishing and converting in a two-shift operation (Mon–Thu 06:30–22:15, Fri 06:00–19:00), combining many small sleeve and label jobs from Record Industry with commercial and packaging work. The c. 2018 order mix was about 55 orders a day on the main offset press.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-planning-board",
+                      "name": "Production Planning Board",
+                      "type": "backoffice-interface",
+                      "description": "Planner view of press, finishing and converting load per shift."
+                    },
+                    {
+                      "id": "module-schedule-api",
+                      "name": "Schedule API",
+                      "type": "api",
+                      "description": "Publishes planned and actual dates per job, including to Record Industry."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-shopfloor-feedback-consumer",
+                      "name": "Shop-Floor Feedback Consumer",
+                      "type": "message-consumer",
+                      "description": "Consumes press and finishing completion and waste counts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-job-sequencer",
+                      "name": "Job Sequencer",
+                      "type": "stateful-service",
+                      "description": "Sequences jobs by paper, colours, coating and due date to minimise make-ready."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-job-sequencer",
+                  "type": "context",
+                  "description": "Job tickets are the planning input."
+                },
+                {
+                  "targetBrickId": "mats",
+                  "moduleId": "module-material-availability-api",
+                  "sourceModuleId": "module-job-sequencer",
+                  "type": "context",
+                  "description": "Jobs wait for paper and board."
+                },
+                {
+                  "targetBrickId": "ofst",
+                  "moduleId": "module-press-job-api",
+                  "sourceModuleId": "module-job-sequencer",
+                  "type": "composition",
+                  "description": "Releases jobs to offset presses."
+                },
+                {
+                  "targetBrickId": "dgtl",
+                  "moduleId": "module-digital-print-queue",
+                  "sourceModuleId": "module-job-sequencer",
+                  "type": "composition",
+                  "description": "Releases jobs to the digital press."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "production-schedule",
+                  "moduleIds": [
+                    "module-job-sequencer",
+                    "module-schedule-api"
+                  ],
+                  "role": "own",
+                  "description": "Planned and actual production dates."
+                },
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-planning-board"
+                  ],
+                  "role": "read",
+                  "description": "Job specifications."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "mats",
+              "name": "Paper, Board and Consumables",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Purchasing and stock of paper and board (GC1 sleeve board, heat-resistant label paper, packaging board, FSC-certified stock), bio-based inks and consumables, with FSC claims carried on each batch. Standard sheet sizes are used to reduce cutting waste.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-purchasing-desk",
+                      "name": "Purchasing Desk",
+                      "type": "backoffice-interface",
+                      "description": "Buyer view of demand, suppliers and orders."
+                    },
+                    {
+                      "id": "module-material-availability-api",
+                      "name": "Material Availability API",
+                      "type": "api",
+                      "description": "Available stock and expected deliveries per material."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-material-stock-service",
+                      "name": "Material Stock Service",
+                      "type": "stateful-service",
+                      "description": "Stock per material, batch and FSC claim."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "fsc",
+                  "moduleId": "module-coc-api",
+                  "sourceModuleId": "module-material-stock-service",
+                  "type": "data",
+                  "description": "Records FSC claim and supplier certificate per batch."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "material-stock",
+                  "moduleIds": [
+                    "module-material-stock-service",
+                    "module-material-availability-api"
+                  ],
+                  "role": "own",
+                  "description": "Paper, board and ink stock."
+                },
+                {
+                  "assetId": "fsc-chain-of-custody-record",
+                  "moduleIds": [
+                    "module-material-stock-service"
+                  ],
+                  "role": "write",
+                  "description": "Batch-level FSC input claims."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Paper and board merchants",
+                  "type": "supply",
+                  "interface": "Purchase orders and delivery notes",
+                  "sourceModuleId": "module-purchasing-desk",
+                  "description": "Source of paper, board and FSC certificates."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Printing",
+          "description": "Offset, digital and large-format printing under ISO 12647-2 colour control.",
+          "bricks": [
+            {
+              "id": "ofst",
+              "name": "Offset Printing and Colour Management",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Sheet-fed offset production (a five-colour Heidelberg Speedmaster XL 75 with coating unit and a Speedmaster 52, per a c. 2018 Heidelberg customer story) with computer-to-plate prepress and colour measurement against ISO 12647-2. Prints sleeves, gatefolds, inserts, packaging sheets, folders and brochures.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-press-console-link",
+                      "name": "Press Console Link",
+                      "type": "backoffice-interface",
+                      "description": "Operator access to job data and colour targets at the press."
+                    },
+                    {
+                      "id": "module-press-job-api",
+                      "name": "Press Job API",
+                      "type": "api",
+                      "description": "Receives job releases and returns status and counts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-colour-qc-service",
+                      "name": "Colour QC Service",
+                      "type": "stateful-service",
+                      "description": "Stores colour measurements and ISO 12647-2 tolerances per job."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-press-workflow-integration",
+                      "name": "Press Workflow Integration",
+                      "type": "integration",
+                      "description": "Connects to the press manufacturer workflow and CtP (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-shopfloor-feedback-consumer",
+                  "sourceModuleId": "module-press-job-api",
+                  "type": "data",
+                  "description": "Reports completion and waste."
+                },
+                {
+                  "targetBrickId": "qual",
+                  "moduleId": "module-qc-api",
+                  "sourceModuleId": "module-colour-qc-service",
+                  "type": "data",
+                  "description": "Colour deviations raise quality records."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "colour-measurement-record",
+                  "moduleIds": [
+                    "module-colour-qc-service"
+                  ],
+                  "role": "own",
+                  "description": "Measured colour per job and sheet."
+                },
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-press-job-api"
+                  ],
+                  "role": "read",
+                  "description": "Job and plate data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Press manufacturer workflow and CtP",
+                  "type": "operational",
+                  "interface": "Job ticket / JDF (inferred)",
+                  "sourceModuleId": "module-press-workflow-integration",
+                  "description": "Plates, presets and counts."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dgtl",
+              "name": "Digital and Short-Run Printing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Digital toner printing for short runs, personalised items and proofs, from a single copy upwards (a Heidelberg Versafire EV per the c. 2018 customer story). Used for numbered inserts, small promotional runs and personalised mailings.",
+              "layers": [
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-digital-print-queue",
+                      "name": "Digital Print Queue",
+                      "type": "message-queue",
+                      "description": "Queue of digital jobs and merged print streams."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-short-run-router",
+                      "name": "Short-Run Router",
+                      "type": "stateless-service",
+                      "description": "Routes small runs to digital when cheaper than offset make-ready."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-digital-frontend-link",
+                      "name": "Digital Front-End Link",
+                      "type": "integration",
+                      "description": "Connection to the digital press front end."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-shopfloor-feedback-consumer",
+                  "sourceModuleId": "module-digital-print-queue",
+                  "type": "data",
+                  "description": "Reports completion."
+                },
+                {
+                  "targetBrickId": "vdat",
+                  "moduleId": "module-data-merge-engine",
+                  "sourceModuleId": "module-digital-print-queue",
+                  "type": "context",
+                  "description": "Receives personalised streams."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-digital-print-queue"
+                  ],
+                  "role": "read",
+                  "description": "Job data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Digital press front end",
+                  "type": "operational",
+                  "interface": "Print stream interface",
+                  "sourceModuleId": "module-digital-frontend-link",
+                  "description": "Executes digital jobs."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "lfmt",
+              "name": "Large-Format Print",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Large-format printing for roll-up banners, posters, construction drawings and displays.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-lf-queue",
+                      "name": "Large-Format Queue",
+                      "type": "backoffice-interface",
+                      "description": "Operator queue for wide-format jobs."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-lf-rip-link",
+                      "name": "RIP Link",
+                      "type": "integration",
+                      "description": "Connection to the wide-format RIP (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-shopfloor-feedback-consumer",
+                  "sourceModuleId": "module-lf-queue",
+                  "type": "data",
+                  "description": "Reports completion."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-lf-queue"
+                  ],
+                  "role": "read",
+                  "description": "Job data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Wide-format RIP",
+                  "type": "operational",
+                  "interface": "Print queue",
+                  "sourceModuleId": "module-lf-rip-link",
+                  "description": "Executes wide-format jobs."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Finishing and Converting",
+          "description": "What turns printed sheets into sleeves, labels, boxes and promotional products.",
+          "bricks": [
+            {
+              "id": "fini",
+              "name": "Print Finishing (Veredeling)",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Finishing that adds 'emotion' to print: UV spot varnish, matt or soft-touch laminate, hot foil (gold, silver, holographic), embossing and digital foil personalisation. The c. 2018 customer story mentions 10–15 finished orders a day.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-finishing-queue",
+                      "name": "Finishing Queue",
+                      "type": "backoffice-interface",
+                      "description": "Operator queue for coating, lamination, foil and embossing."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-finishing-spec-service",
+                      "name": "Finishing Specification Service",
+                      "type": "stateful-service",
+                      "description": "Finishing recipes per product (for example food-safe coatings)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-shopfloor-feedback-consumer",
+                  "sourceModuleId": "module-finishing-queue",
+                  "type": "data",
+                  "description": "Reports completion."
+                },
+                {
+                  "targetBrickId": "tool",
+                  "moduleId": "module-die-register-api",
+                  "sourceModuleId": "module-finishing-spec-service",
+                  "type": "context",
+                  "description": "Embossing and foil dies."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-finishing-queue"
+                  ],
+                  "role": "read",
+                  "description": "Finishing specification."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "conv",
+              "name": "Die-Cutting, Folding and Gluing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Converts printed sheets into record sleeves and gatefolds (folded and glued by machine), tip-on sleeves (printed sheet glued onto 1 mm board), slipcases, boxes, wrappers, advent calendars and displays, and hand assembly where needed.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-converting-queue",
+                      "name": "Converting Queue",
+                      "type": "backoffice-interface",
+                      "description": "Operator queue for die-cutting, folder-gluer and hand assembly."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-converting-counts-consumer",
+                      "name": "Converting Counts Consumer",
+                      "type": "message-consumer",
+                      "description": "Records good and waste counts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-converting-route-planner",
+                      "name": "Converting Route Planner",
+                      "type": "stateless-service",
+                      "description": "Chooses machine or hand route per packaging style."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "tool",
+                  "moduleId": "module-die-register-api",
+                  "sourceModuleId": "module-converting-route-planner",
+                  "type": "context",
+                  "description": "Needs the right cutting die."
+                },
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-shopfloor-feedback-consumer",
+                  "sourceModuleId": "module-converting-counts-consumer",
+                  "type": "data",
+                  "description": "Reports completion."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-converting-queue"
+                  ],
+                  "role": "read",
+                  "description": "Converting specification."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "labl",
+              "name": "Record Label Production",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Specialist production of centre labels for vinyl on heat-resistant paper, which is pressed into the record and must survive the heat of the press. Standard 100 mm (12\", 10\") and 85 mm (7\") labels, 75 mm as an option; more than 8,000 label jobs a year c. 2018.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-label-cutting-desk",
+                      "name": "Label Punching and Packing Desk",
+                      "type": "backoffice-interface",
+                      "description": "Punching, counting and packing label sets per side."
+                    },
+                    {
+                      "id": "module-label-set-api",
+                      "name": "Label Set API",
+                      "type": "api",
+                      "description": "Reports finished label sets per pressing job."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-label-imposition",
+                      "name": "Label Imposition",
+                      "type": "stateless-service",
+                      "description": "Gangs A/B-side labels of many titles on one sheet with traceable positions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rijb",
+                  "moduleId": "module-parts-readiness-api",
+                  "sourceModuleId": "module-label-set-api",
+                  "type": "composition",
+                  "description": "Label sets are reported to the plant."
+                },
+                {
+                  "targetBrickId": "mats",
+                  "moduleId": "module-material-availability-api",
+                  "sourceModuleId": "module-label-imposition",
+                  "type": "context",
+                  "description": "Requires heat-resistant label paper."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "music-packaging-spec",
+                  "moduleIds": [
+                    "module-label-imposition"
+                  ],
+                  "role": "read",
+                  "description": "Label size and sides per job."
+                },
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-label-cutting-desk"
+                  ],
+                  "role": "read",
+                  "description": "Job data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "tool",
+              "name": "Die and Tooling Register",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Register of cutting, creasing, embossing and foil dies with dimensions, condition and storage location, so repeat packaging and sleeve styles reuse tooling.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-die-register-api",
+                      "name": "Die Register API",
+                      "type": "api",
+                      "description": "Search dies by shape and dimensions."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-die-register-service",
+                      "name": "Die Register Service",
+                      "type": "stateful-service",
+                      "description": "Die records, usage and condition."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "die-and-tooling-register",
+                  "moduleIds": [
+                    "module-die-register-service",
+                    "module-die-register-api"
+                  ],
+                  "role": "own",
+                  "description": "Tooling master data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Die makers",
+                  "type": "supply",
+                  "interface": "Tooling orders",
+                  "sourceModuleId": "module-die-register-service",
+                  "description": "External die makers supply new tooling (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Delivery, Quality and Business Control",
+      "description": "Getting finished goods to the pressing plant and other customers, proving quality, food safety and sustainability, and running the order-to-cash core.",
+      "subGroups": [
+        {
+          "name": "Delivery",
+          "description": "Hand-over to Record Industry's assembly line and delivery to business customers.",
+          "bricks": [
+            {
+              "id": "dlvr",
+              "name": "Delivery and Plant Hand-over",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Packs and delivers finished goods: sleeves, labels and inserts to Record Industry's sleeving and packing line in Haarlem (inferred short-haul shuttle since the print shop moved off the plant campus in 2023), and packaging, mail and promotional print to business customers by van or carrier.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-dispatch-desk",
+                      "name": "Dispatch Desk",
+                      "type": "backoffice-interface",
+                      "description": "Prepares deliveries, labels and delivery notes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-shipment-service",
+                      "name": "Shipment Service",
+                      "type": "stateful-service",
+                      "description": "Deliveries, carriers and proof of delivery."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-carrier-link",
+                      "name": "Carrier Link",
+                      "type": "integration",
+                      "description": "Booking and tracking with parcel and pallet carriers."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rijb",
+                  "moduleId": "module-parts-readiness-api",
+                  "sourceModuleId": "module-shipment-service",
+                  "type": "composition",
+                  "description": "Confirms delivery of parts to the plant."
+                },
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-dispatch-desk",
+                  "type": "context",
+                  "description": "What to deliver for which job."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "delivery-note",
+                  "moduleIds": [
+                    "module-shipment-service",
+                    "module-dispatch-desk"
+                  ],
+                  "role": "own",
+                  "description": "Deliveries and proof of delivery."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Parcel and pallet carriers",
+                  "type": "logistics",
+                  "interface": "Booking and tracking",
+                  "sourceModuleId": "module-carrier-link",
+                  "description": "External transport for non-local deliveries."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Record Industry goods receipt",
+                  "type": "partner",
+                  "interface": "Delivery notes",
+                  "moduleId": "module-shipment-service",
+                  "description": "Plant receives print parts for assembly."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Quality, Food Safety and Sustainability",
+          "description": "The certifications StyleMathôt publishes, made operational: ISO 12647-2, FSSC 22000, FSC, ISO 14001, climate-neutral printing and ARBO RI&E.",
+          "bricks": [
+            {
+              "id": "qual",
+              "name": "Quality Control and Claims",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "In-process checks, sample retention and handling of quality claims, including claims raised by Record Industry when a sleeve or label fails in assembly or in the press.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-claim-form",
+                      "name": "Claim Form",
+                      "type": "web-component",
+                      "description": "Customers and the plant report quality issues."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-qc-api",
+                      "name": "Quality API",
+                      "type": "api",
+                      "description": "Records inspections and deviations."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-claim-service",
+                      "name": "Claim Service",
+                      "type": "stateful-service",
+                      "description": "Claims, root causes, corrective actions and credits."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "fnce",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-claim-service",
+                  "type": "context",
+                  "description": "Credits are booked to the account."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "quality-claim",
+                  "moduleIds": [
+                    "module-claim-service",
+                    "module-claim-form"
+                  ],
+                  "role": "own",
+                  "description": "Claims and corrective actions."
+                },
+                {
+                  "assetId": "colour-measurement-record",
+                  "moduleIds": [
+                    "module-qc-api"
+                  ],
+                  "role": "read",
+                  "description": "Colour evidence in claims."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Record Industry and other customers",
+                  "type": "channel-consumer",
+                  "interface": "Claim form",
+                  "moduleId": "module-claim-form",
+                  "description": "Quality complaints."
+                }
+              ]
+            },
+            {
+              "id": "food",
+              "name": "Food-Safety Packaging Compliance",
+              "type": "service",
+              "status": "invest",
+              "description": "Operates the FSSC 22000 food-safety system that applies to producers of packaging materials: approved materials and inks for food packaging such as chocolate wrappers and confectionery boxes, hygiene, batch traceability and recall readiness.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-food-safety-desk",
+                      "name": "Food-Safety Desk",
+                      "type": "backoffice-interface",
+                      "description": "Quality manager view of approvals, audits and batch traces."
+                    },
+                    {
+                      "id": "module-declaration-api",
+                      "name": "Declaration API",
+                      "type": "api",
+                      "description": "Produces compliance declarations per job for customers."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-batch-trace-service",
+                      "name": "Batch Trace Service",
+                      "type": "stateful-service",
+                      "description": "Links materials, inks and coatings to each food-packaging job."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mats",
+                  "moduleId": "module-material-availability-api",
+                  "sourceModuleId": "module-batch-trace-service",
+                  "type": "data",
+                  "description": "Material batches per job."
+                },
+                {
+                  "targetBrickId": "qual",
+                  "moduleId": "module-qc-api",
+                  "sourceModuleId": "module-food-safety-desk",
+                  "type": "context",
+                  "description": "Deviations feed the food-safety system."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "food-safety-traceability-record",
+                  "moduleIds": [
+                    "module-batch-trace-service",
+                    "module-declaration-api"
+                  ],
+                  "role": "own",
+                  "description": "Batch traceability and declarations."
+                },
+                {
+                  "assetId": "material-stock",
+                  "moduleIds": [
+                    "module-batch-trace-service"
+                  ],
+                  "role": "read",
+                  "description": "Material batches."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "FSSC 22000 certification body",
+                  "type": "regulatory-like",
+                  "interface": "Audits",
+                  "sourceModuleId": "module-food-safety-desk",
+                  "description": "External audits of the food-safety system."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Food and confectionery brands",
+                  "type": "channel-consumer",
+                  "interface": "Compliance declarations",
+                  "moduleId": "module-declaration-api",
+                  "description": "Brands require evidence for their own audits."
+                }
+              ]
+            },
+            {
+              "id": "fsc",
+              "name": "FSC Chain of Custody",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Keeps the FSC chain of custody from paper purchase to invoice so FSC claims can be printed on sleeves, packaging and commercial print.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-coc-api",
+                      "name": "Chain of Custody API",
+                      "type": "api",
+                      "description": "Records input claims and output claims per job."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-coc-ledger",
+                      "name": "Chain of Custody Ledger",
+                      "type": "stateful-service",
+                      "description": "Volume accounts and claim checks."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "fsc-chain-of-custody-record",
+                  "moduleIds": [
+                    "module-coc-ledger",
+                    "module-coc-api"
+                  ],
+                  "role": "own",
+                  "description": "FSC claims in and out."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "FSC certification body",
+                  "type": "regulatory-like",
+                  "interface": "Audits",
+                  "sourceModuleId": "module-coc-ledger",
+                  "description": "Annual chain-of-custody audits."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "envr",
+              "name": "Environmental and Climate-Neutral Reporting",
+              "type": "service",
+              "status": "invest",
+              "description": "ISO 14001 environmental management and climate-neutral printing: energy, waste, bio-ink and alcohol reduction, footprint per job and compensation certificates; supplies footprint data to Record Industry's zero-CO2 goal.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-environment-desk",
+                      "name": "Environment Desk",
+                      "type": "backoffice-interface",
+                      "description": "Environmental KPIs, waste and energy records."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-job-footprint-calculator",
+                      "name": "Job Footprint Calculator",
+                      "type": "stateless-service",
+                      "description": "Calculates CO2 per job from materials, energy and transport."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-compensation-link",
+                      "name": "Compensation Link",
+                      "type": "integration",
+                      "description": "Registers compensation for climate-neutral print (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mats",
+                  "moduleId": "module-material-availability-api",
+                  "sourceModuleId": "module-job-footprint-calculator",
+                  "type": "data",
+                  "description": "Material quantities per job."
+                },
+                {
+                  "targetBrickId": "mis",
+                  "moduleId": "module-job-ticket-api",
+                  "sourceModuleId": "module-job-footprint-calculator",
+                  "type": "context",
+                  "description": "Job volumes."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "environmental-footprint-record",
+                  "moduleIds": [
+                    "module-job-footprint-calculator",
+                    "module-environment-desk"
+                  ],
+                  "role": "own",
+                  "description": "Footprint and compensation per job."
+                },
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-job-footprint-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Job quantities."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Climate compensation scheme",
+                  "type": "partner",
+                  "interface": "Certificate registration",
+                  "sourceModuleId": "module-compensation-link",
+                  "description": "Issues climate-neutral print certificates."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Record Industry sustainability reporting",
+                  "type": "partner",
+                  "interface": "Footprint data",
+                  "moduleId": "module-job-footprint-calculator",
+                  "description": "Plant-level zero-CO2 reporting (inferred)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Order-to-Cash Core",
+          "description": "The print MIS/ERP that holds customers, jobs and money.",
+          "bricks": [
+            {
+              "id": "mis",
+              "name": "Print MIS and Job Management",
+              "type": "service",
+              "status": "sustaining",
+              "description": "The system of record for customers, job tickets, costing after calculation and order status, inferred to be the Prodist ERP that powers the customer portal. Every channel — quote, portal, Record Industry feed — creates the same job ticket.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-job-ticket-api",
+                      "name": "Job Ticket API",
+                      "type": "api",
+                      "description": "Create, update and query job tickets."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-job-events",
+                      "name": "Job Events",
+                      "type": "message-queue",
+                      "description": "Job created, approved, printed, delivered and invoiced events."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-job-ticket-service",
+                      "name": "Job Ticket Service",
+                      "type": "stateful-service",
+                      "description": "Job specifications, status, costs and history."
+                    },
+                    {
+                      "id": "module-customer-service",
+                      "name": "Customer Account Service",
+                      "type": "stateful-service",
+                      "description": "Companies, contacts, contact person and terms."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "fnce",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-job-events",
+                  "type": "composition",
+                  "description": "Delivered jobs are invoiced."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-job-ticket-service",
+                    "module-job-ticket-api"
+                  ],
+                  "role": "own",
+                  "description": "System of record for jobs."
+                },
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-customer-service"
+                  ],
+                  "role": "own",
+                  "description": "System of record for customers."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Prodist ERP software",
+                  "type": "infrastructure",
+                  "interface": "Vendor software",
+                  "sourceModuleId": "module-job-ticket-service",
+                  "description": "Packaged print ERP (inferred from portal footer)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "fnce",
+              "name": "Invoicing and Accounts",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Invoicing per job or per period, intercompany invoicing to Record Industry, credit control and credits for claims.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-account-api",
+                      "name": "Account API",
+                      "type": "api",
+                      "description": "Account status, invoices and credits."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-invoicing-service",
+                      "name": "Invoicing Service",
+                      "type": "stateful-service",
+                      "description": "Creates invoices, intercompany charges and credit notes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-ledger-link",
+                      "name": "General Ledger Link",
+                      "type": "integration",
+                      "description": "Posts to the finance ledger (inferred group finance)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "invoice",
+                  "moduleIds": [
+                    "module-invoicing-service",
+                    "module-account-api"
+                  ],
+                  "role": "own",
+                  "description": "Invoices and credit notes."
+                },
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-account-api"
+                  ],
+                  "role": "read",
+                  "description": "Billing details."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Group finance ledger",
+                  "type": "financial",
+                  "interface": "Postings",
+                  "sourceModuleId": "module-ledger-link",
+                  "description": "Group-level accounting (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

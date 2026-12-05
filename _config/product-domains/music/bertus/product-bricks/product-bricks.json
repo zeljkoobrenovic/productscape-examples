@@ -1,0 +1,2379 @@
+{
+  "metadata": {
+    "domainId": "bertus",
+    "title": "Product Bricks",
+    "description": "Hierarchical product brick map for Bertus, Artone's European physical music sales and distribution company: label and catalogue management, sales and customer channels, and supply chain and logistics from Capelle aan den IJssel. Services, scale figures and channels are from bertus.com and artone.com; the internal architecture is inferred."
+  },
+  "rootGroups": [
+    {
+      "name": "Label and Catalogue Management",
+      "description": "Everything Bertus does for the labels and suppliers whose products it sells: signing and onboarding them, keeping a clean product catalogue of about 400,000 products, delivering digitally, and reporting and settling sales.",
+      "subGroups": [
+        {
+          "name": "Supplier Onboarding and Product Data",
+          "description": "How a label or supplier becomes part of the one-stop catalogue and how its releases are described to retail.",
+          "bricks": [
+            {
+              "id": "lonb",
+              "name": "Label Onboarding and Distribution Agreements",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Signs and onboards exclusive and non-exclusive suppliers: distribution agreements with territories, formats, fee and consignment terms, supplier master data and the label manager assignment. Starts from the 'Become supplier' contact form on bertus.com.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-supplier-application",
+                      "name": "Supplier Application Form",
+                      "type": "web-component",
+                      "description": "Public form where labels, catalogue owners and independent artists apply for sales and distribution."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-label-deal-desk",
+                      "name": "Label Deal Desk",
+                      "type": "backoffice-interface",
+                      "description": "Label management workspace for evaluating applicants, drafting terms and assigning a label manager."
+                    },
+                    {
+                      "id": "module-supplier-api",
+                      "name": "Supplier Master API",
+                      "type": "api",
+                      "description": "Publishes supplier identities, agreement status and territories to catalogue, purchasing and settlement."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-register",
+                      "name": "Distribution Agreement Register",
+                      "type": "stateful-service",
+                      "description": "System of record for supplier agreements, territories, exclusivity and commercial terms."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "tacc",
+                  "moduleId": "module-trade-account-api",
+                  "sourceModuleId": "module-label-deal-desk",
+                  "type": "context",
+                  "description": "Creates the supplier's financial account and contacts."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "distribution-agreement",
+                  "moduleIds": [
+                    "module-agreement-register",
+                    "module-supplier-api"
+                  ],
+                  "role": "own",
+                  "description": "Agreements, territories, exclusivity and fee terms."
+                },
+                {
+                  "assetId": "supplier-account",
+                  "moduleIds": [
+                    "module-agreement-register",
+                    "module-supplier-api"
+                  ],
+                  "role": "own",
+                  "description": "Supplier master data and label manager assignment."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "E-signature service",
+                  "type": "partner",
+                  "interface": "Document signing API",
+                  "sourceModuleId": "module-label-deal-desk",
+                  "description": "Agreements are signed electronically (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels, catalogue owners and artists (web)",
+                  "type": "channel-consumer",
+                  "interface": "Become supplier form",
+                  "moduleId": "module-supplier-application",
+                  "description": "Prospective suppliers apply online."
+                }
+              ]
+            },
+            {
+              "id": "pinf",
+              "name": "Product Information and Catalogue Master",
+              "type": "service",
+              "status": "invest",
+              "description": "Product master for the one-stop catalogue: barcodes, formats (LP, CD, box set, cassette), variants, release dates, genres, dealer price classes and territory restrictions for about 400,000 products from exclusive labels, in-house labels and other suppliers. Feeds every ordering channel.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-catalogue-editor",
+                      "name": "Catalogue Editor",
+                      "type": "backoffice-interface",
+                      "description": "Product team workspace for creating, enriching and correcting product records."
+                    },
+                    {
+                      "id": "module-product-api",
+                      "name": "Product API",
+                      "type": "api",
+                      "description": "Read API for product data used by portal, integrations, marketplaces and solicitation."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-product-change-events",
+                      "name": "Product Change Events",
+                      "type": "message-queue",
+                      "description": "Publishes product creations and changes to downstream channels."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-metadata-quality-check",
+                      "name": "Metadata Quality Check",
+                      "type": "stateless-service",
+                      "description": "Validates barcodes, mandatory attributes, duplicate variants and territory rights before a product is published."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-product-master",
+                      "name": "Product Master Store",
+                      "type": "stateful-service",
+                      "description": "System of record for physical products and their attributes."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "lonb",
+                  "moduleId": "module-supplier-api",
+                  "sourceModuleId": "module-metadata-quality-check",
+                  "type": "context",
+                  "description": "Checks that the supplier holds rights for the territories set on the product."
+                },
+                {
+                  "targetBrickId": "mass",
+                  "moduleId": "module-asset-api",
+                  "sourceModuleId": "module-product-api",
+                  "type": "context",
+                  "description": "Links artwork and audio sample references to product records."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-product-master",
+                    "module-product-api"
+                  ],
+                  "role": "own",
+                  "description": "The one-stop catalogue record."
+                },
+                {
+                  "assetId": "distribution-agreement",
+                  "moduleIds": [
+                    "module-metadata-quality-check"
+                  ],
+                  "role": "read",
+                  "description": "Territory rights per supplier."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Supplier product feeds",
+                  "type": "supply",
+                  "interface": "Spreadsheet / XML product data",
+                  "sourceModuleId": "module-catalogue-editor",
+                  "description": "Suppliers deliver new-release data in their own formats (inferred)."
+                },
+                {
+                  "system": "Barcode registry (GS1)",
+                  "type": "data",
+                  "interface": "Barcode lookup",
+                  "sourceModuleId": "module-metadata-quality-check",
+                  "description": "Validates EAN/UPC barcodes (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "mass",
+              "name": "Artwork and Sample Asset Service",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Stores and serves cover images, product shots and audio samples that retailers, e-tailers and marketplaces need to list a product, in the resolutions each channel requires.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-asset-api",
+                      "name": "Asset API",
+                      "type": "api",
+                      "description": "Serves images and samples by product and rendition."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-rendition-generator",
+                      "name": "Rendition Generator",
+                      "type": "stateless-service",
+                      "description": "Creates channel-specific image sizes and sample clips."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-asset-library",
+                      "name": "Asset Library",
+                      "type": "stateful-service",
+                      "description": "Stores artwork and samples with their product links."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "product-media-asset",
+                  "moduleIds": [
+                    "module-asset-library",
+                    "module-asset-api"
+                  ],
+                  "role": "own",
+                  "description": "Artwork and audio samples per product."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Content delivery network",
+                  "type": "infrastructure",
+                  "interface": "CDN",
+                  "sourceModuleId": "module-asset-api",
+                  "description": "Serves images to portal and partner sites (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "E-tailers and marketplaces",
+                  "type": "channel",
+                  "interface": "Image and sample URLs",
+                  "moduleId": "module-asset-api",
+                  "description": "Partners hot-link or download images."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Label Accounting and Insight",
+          "description": "Telling labels how their products sell and paying them for it, plus digital delivery for labels that want it.",
+          "bricks": [
+            {
+              "id": "lstm",
+              "name": "Label Sales Reporting and Settlement",
+              "type": "service",
+              "status": "invest",
+              "description": "Calculates what each supplier is owed: net sales per product and territory, returns reserves, distribution fees, consignment and purchase settlements, and produces periodic statements and payments.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-statement-api",
+                      "name": "Statement API",
+                      "type": "api",
+                      "description": "Exposes statements and balances to the label portal."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-statement-run",
+                      "name": "Statement Run",
+                      "type": "daemon",
+                      "description": "Scheduled period close producing statements and payment files."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-settlement-calculator",
+                      "name": "Settlement Calculator",
+                      "type": "stateless-service",
+                      "description": "Applies agreement terms (fees, reserves, chargebacks) to sales and returns."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-label-ledger",
+                      "name": "Label Ledger",
+                      "type": "stateful-service",
+                      "description": "Ledger of sales, returns, fees and balances per supplier."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-settlement-calculator",
+                  "type": "context",
+                  "description": "Reads invoiced sales lines."
+                },
+                {
+                  "targetBrickId": "rtrn",
+                  "moduleId": "module-returns-api",
+                  "sourceModuleId": "module-settlement-calculator",
+                  "type": "context",
+                  "description": "Reads credited returns to apply to supplier balances."
+                },
+                {
+                  "targetBrickId": "lonb",
+                  "moduleId": "module-supplier-api",
+                  "sourceModuleId": "module-settlement-calculator",
+                  "type": "context",
+                  "description": "Reads fee and settlement terms."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "label-sales-statement",
+                  "moduleIds": [
+                    "module-label-ledger",
+                    "module-statement-api",
+                    "module-statement-run"
+                  ],
+                  "role": "own",
+                  "description": "Statements and balances."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-settlement-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Invoiced sales."
+                },
+                {
+                  "assetId": "return-and-claim",
+                  "moduleIds": [
+                    "module-settlement-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Credited returns."
+                },
+                {
+                  "assetId": "distribution-agreement",
+                  "moduleIds": [
+                    "module-settlement-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Settlement terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Bank payment network",
+                  "type": "financial",
+                  "interface": "SEPA payment files",
+                  "sourceModuleId": "module-statement-run",
+                  "description": "Pays supplier balances."
+                },
+                {
+                  "system": "Group finance ERP",
+                  "type": "financial",
+                  "interface": "General ledger postings",
+                  "sourceModuleId": "module-label-ledger",
+                  "description": "Posts settlements to Artone group finance (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "lprt",
+              "name": "Label Partner Portal",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Self-service web portal where suppliers see sales, stock, pre-orders, open purchase orders and statements per territory and account type, and download reports, instead of asking their label manager.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-label-dashboard",
+                      "name": "Label Dashboard",
+                      "type": "web-component",
+                      "description": "Sales, stock cover and pre-order views per product and territory."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-label-portal-bff",
+                      "name": "Label Portal BFF",
+                      "type": "bff",
+                      "description": "Aggregates sales, stock, pre-order and statement data for the portal."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-report-scheduler",
+                      "name": "Scheduled Report Sender",
+                      "type": "daemon",
+                      "description": "Emails periodic sales and stock reports to labels."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "anly",
+                  "moduleId": "module-metrics-api",
+                  "sourceModuleId": "module-label-portal-bff",
+                  "type": "context",
+                  "description": "Reads aggregated sales and stock metrics."
+                },
+                {
+                  "targetBrickId": "lstm",
+                  "moduleId": "module-statement-api",
+                  "sourceModuleId": "module-label-portal-bff",
+                  "type": "context",
+                  "description": "Shows statements and balances."
+                },
+                {
+                  "targetBrickId": "prbk",
+                  "moduleId": "module-preorder-api",
+                  "sourceModuleId": "module-label-portal-bff",
+                  "type": "context",
+                  "description": "Shows pre-order totals for upcoming releases."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "sales-performance-dataset",
+                  "moduleIds": [
+                    "module-label-portal-bff"
+                  ],
+                  "role": "read",
+                  "description": "Aggregated performance."
+                },
+                {
+                  "assetId": "label-sales-statement",
+                  "moduleIds": [
+                    "module-label-portal-bff"
+                  ],
+                  "role": "read",
+                  "description": "Statements."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels and suppliers (web)",
+                  "type": "channel-consumer",
+                  "interface": "Label portal",
+                  "moduleId": "module-label-dashboard",
+                  "description": "Suppliers log in to see their business."
+                }
+              ]
+            },
+            {
+              "id": "dgdl",
+              "name": "Digital Distribution Delivery",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Delivers audio, artwork and metadata of label releases to digital services and imports usage reports, for labels that take digital distribution alongside physical (Artone states 600+ labels).",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-digital-release-console",
+                      "name": "Digital Release Console",
+                      "type": "backoffice-interface",
+                      "description": "Prepares and schedules digital deliveries per release."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-usage-report-importer",
+                      "name": "Usage Report Importer",
+                      "type": "message-consumer",
+                      "description": "Imports sales and streaming reports for settlement."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-dsp-delivery-connector",
+                      "name": "DSP Delivery Connector",
+                      "type": "integration",
+                      "description": "Builds delivery packages and sends them to digital services."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pinf",
+                  "moduleId": "module-product-api",
+                  "sourceModuleId": "module-digital-release-console",
+                  "type": "context",
+                  "description": "Reuses release metadata from the product master."
+                },
+                {
+                  "targetBrickId": "lstm",
+                  "moduleId": "module-statement-api",
+                  "sourceModuleId": "module-usage-report-importer",
+                  "type": "composition",
+                  "description": "Usage income flows into label statements."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "digital-delivery-record",
+                  "moduleIds": [
+                    "module-dsp-delivery-connector",
+                    "module-digital-release-console"
+                  ],
+                  "role": "own",
+                  "description": "Deliveries and their status."
+                },
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-digital-release-console"
+                  ],
+                  "role": "read",
+                  "description": "Release metadata."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Digital service providers (DSPs)",
+                  "type": "partner",
+                  "interface": "DDEX delivery and sales reports",
+                  "sourceModuleId": "module-dsp-delivery-connector",
+                  "description": "Streaming and download services."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "anly",
+              "name": "Sales Analytics and Demand Insight",
+              "type": "service",
+              "status": "invest",
+              "description": "Aggregates orders, pre-orders, stock and returns into sales performance per product, label, account and territory, and produces demand signals for purchasing and pressing decisions.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-metrics-api",
+                      "name": "Metrics API",
+                      "type": "api",
+                      "description": "Serves metrics to portals, sales and purchasing."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-sales-event-ingest",
+                      "name": "Sales Event Ingest",
+                      "type": "message-consumer",
+                      "description": "Consumes order, shipment and return events."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-demand-signal",
+                      "name": "Demand Signal Model",
+                      "type": "stateless-service",
+                      "description": "Projects demand from pre-orders, sell-in velocity and returns."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-metrics-store",
+                      "name": "Sales Metrics Store",
+                      "type": "stateful-service",
+                      "description": "Aggregated, query-ready sales and stock metrics."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-events",
+                  "sourceModuleId": "module-sales-event-ingest",
+                  "type": "context",
+                  "description": "Order lifecycle events."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-stock-events",
+                  "sourceModuleId": "module-sales-event-ingest",
+                  "type": "context",
+                  "description": "Stock movements."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "sales-performance-dataset",
+                  "moduleIds": [
+                    "module-metrics-store",
+                    "module-metrics-api"
+                  ],
+                  "role": "own",
+                  "description": "Aggregated sales and stock metrics."
+                },
+                {
+                  "assetId": "demand-forecast",
+                  "moduleIds": [
+                    "module-demand-signal"
+                  ],
+                  "role": "own",
+                  "description": "Projected demand per product."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-sales-event-ingest"
+                  ],
+                  "role": "read",
+                  "description": "Order history."
+                },
+                {
+                  "assetId": "inventory-position",
+                  "moduleIds": [
+                    "module-sales-event-ingest"
+                  ],
+                  "role": "read",
+                  "description": "Stock history."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sales and Customer Channels",
+      "description": "How Bertus sells to independent shops, chains, e-tailers, export customers and marketplace buyers: new-release sell-in through local sales offices, the MyBertus B2B platform, integrations and marketplaces, on agreed terms and with customer care.",
+      "subGroups": [
+        {
+          "name": "Sell-in and Pre-orders",
+          "description": "Presenting new releases to retail before release day and turning interest into pre-orders and fair allocations.",
+          "bricks": [
+            {
+              "id": "solc",
+              "name": "New Release Solicitation",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Prepares new-release information (sell sheets, release lists, highlights per genre and territory) for the local sales offices and inside sales, and publishes them to MyBertus and customer feeds ahead of release.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-rep-release-view",
+                      "name": "Sales Rep Release View",
+                      "type": "web-component",
+                      "description": "Mobile-friendly view for field reps presenting releases to shops."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-release-planner",
+                      "name": "Release Solicitation Planner",
+                      "type": "backoffice-interface",
+                      "description": "Label managers schedule releases, key selling points and priority per territory."
+                    },
+                    {
+                      "id": "module-solicitation-api",
+                      "name": "Solicitation API",
+                      "type": "api",
+                      "description": "Publishes upcoming releases to portal, feeds and sales reps."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-sell-sheet-builder",
+                      "name": "Sell Sheet Builder",
+                      "type": "stateless-service",
+                      "description": "Generates release sheets and newsletters per territory and language."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pinf",
+                  "moduleId": "module-product-api",
+                  "sourceModuleId": "module-sell-sheet-builder",
+                  "type": "context",
+                  "description": "Product data and artwork for sheets."
+                },
+                {
+                  "targetBrickId": "prmo",
+                  "moduleId": "module-promo-api",
+                  "sourceModuleId": "module-release-planner",
+                  "type": "context",
+                  "description": "Attaches trade promotions to priority releases."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "release-solicitation",
+                  "moduleIds": [
+                    "module-release-planner",
+                    "module-solicitation-api"
+                  ],
+                  "role": "own",
+                  "description": "Upcoming releases with priorities and territories."
+                },
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-sell-sheet-builder"
+                  ],
+                  "role": "read",
+                  "description": "Product data."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Email marketing service",
+                  "type": "marketing",
+                  "interface": "Newsletter API",
+                  "sourceModuleId": "module-sell-sheet-builder",
+                  "description": "Sends release newsletters to trade customers (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prbk",
+              "name": "Pre-order Book and Allocation",
+              "type": "service",
+              "status": "invest",
+              "description": "Collects pre-orders from shops, chains, e-tailers and export accounts per release, shares the totals with labels to set quantities, and allocates scarce stock (limited variants, short pressings) across accounts by agreed rules.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-preorder-api",
+                      "name": "Pre-order API",
+                      "type": "api",
+                      "description": "Accepts and reports pre-orders from all channels."
+                    },
+                    {
+                      "id": "module-allocation-desk",
+                      "name": "Allocation Desk",
+                      "type": "backoffice-interface",
+                      "description": "Order management reviews and overrides allocations."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-allocation-engine",
+                      "name": "Allocation Engine",
+                      "type": "stateless-service",
+                      "description": "Allocates limited stock by rules (account history, territory quota, order time)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-preorder-book",
+                      "name": "Pre-order Book",
+                      "type": "stateful-service",
+                      "description": "Pre-orders per release, account and territory."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-allocation-engine",
+                  "type": "context",
+                  "description": "Expected and actual stock to allocate."
+                },
+                {
+                  "targetBrickId": "tacc",
+                  "moduleId": "module-trade-account-api",
+                  "sourceModuleId": "module-allocation-engine",
+                  "type": "context",
+                  "description": "Account tier and history used in allocation rules."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "preorder-and-allocation",
+                  "moduleIds": [
+                    "module-preorder-book",
+                    "module-preorder-api",
+                    "module-allocation-engine"
+                  ],
+                  "role": "own",
+                  "description": "Pre-orders and allocations."
+                },
+                {
+                  "assetId": "inventory-position",
+                  "moduleIds": [
+                    "module-allocation-engine"
+                  ],
+                  "role": "read",
+                  "description": "Stock to allocate."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prmo",
+              "name": "Trade Promotions and Retail Marketing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Plans and runs trade promotions (price campaigns, mid-price catalogue actions, in-store displays, Record Store Day style events) with labels and retail partners, including co-funded marketing and its settlement.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-planner",
+                      "name": "Trade Campaign Planner",
+                      "type": "backoffice-interface",
+                      "description": "Plans promotions per territory, account and product set."
+                    },
+                    {
+                      "id": "module-promo-api",
+                      "name": "Promotion API",
+                      "type": "api",
+                      "description": "Publishes active promotions and promo prices to pricing and portal."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-promo-store",
+                      "name": "Promotion Store",
+                      "type": "stateful-service",
+                      "description": "Campaigns, budgets and co-funding agreements."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prce",
+                  "moduleId": "module-price-api",
+                  "sourceModuleId": "module-promo-api",
+                  "type": "composition",
+                  "description": "Promo prices are applied by the pricing engine."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "trade-promotion",
+                  "moduleIds": [
+                    "module-promo-store",
+                    "module-promo-api"
+                  ],
+                  "role": "own",
+                  "description": "Campaigns and co-funding."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Ordering Channels",
+          "description": "The ways retail customers order from the catalogue: MyBertus, system integrations, inside sales and marketplaces, all priced on the account's terms.",
+          "bricks": [
+            {
+              "id": "mybp",
+              "name": "MyBertus B2B Ordering Platform",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "The B2B e-commerce platform (shop.bertus.com, launched 2017) where customers search the catalogue, see real-time availability, place orders and pre-orders 24 hours a day, combine labels in one shipment, check order status and contact customer care.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-b2b-storefront",
+                      "name": "MyBertus Storefront",
+                      "type": "web-component",
+                      "description": "Search, product pages, new releases, basket, pre-order and order history."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-b2b-bff",
+                      "name": "MyBertus BFF",
+                      "type": "bff",
+                      "description": "Combines product, availability, price and order data per logged-in account."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-search-index",
+                      "name": "Catalogue Search",
+                      "type": "stateless-service",
+                      "description": "Search and filters over the catalogue by artist, title, label, genre and format."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-basket-service",
+                      "name": "Basket and Saved Lists",
+                      "type": "stateful-service",
+                      "description": "Baskets, wish lists and back-order preferences per account."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pinf",
+                  "moduleId": "module-product-api",
+                  "sourceModuleId": "module-search-index",
+                  "type": "context",
+                  "description": "Indexes product data."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-b2b-bff",
+                  "type": "context",
+                  "description": "Real-time availability."
+                },
+                {
+                  "targetBrickId": "prce",
+                  "moduleId": "module-price-api",
+                  "sourceModuleId": "module-b2b-bff",
+                  "type": "context",
+                  "description": "Account prices."
+                },
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-b2b-bff",
+                  "type": "composition",
+                  "description": "Places orders and reads status."
+                },
+                {
+                  "targetBrickId": "prbk",
+                  "moduleId": "module-preorder-api",
+                  "sourceModuleId": "module-b2b-bff",
+                  "type": "composition",
+                  "description": "Places pre-orders."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-search-index"
+                  ],
+                  "role": "read",
+                  "description": "Catalogue."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-b2b-bff"
+                  ],
+                  "role": "write",
+                  "description": "Orders placed."
+                },
+                {
+                  "assetId": "trade-account",
+                  "moduleIds": [
+                    "module-b2b-bff"
+                  ],
+                  "role": "read",
+                  "description": "Account context."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Independent shops and e-tailers (web)",
+                  "type": "channel-consumer",
+                  "interface": "shop.bertus.com",
+                  "moduleId": "module-b2b-storefront",
+                  "description": "Customers order online."
+                }
+              ]
+            },
+            {
+              "id": "intg",
+              "name": "Retail Integration Hub (API, Feeds and EDI)",
+              "type": "integration",
+              "status": "invest",
+              "description": "Connects customers' POS, webshop and stock systems: product and availability feeds, an ordering API, EDI order/confirmation/despatch/invoice messages, and dropship order intake for e-tailers. Artone lists 'API, feeds and EDI solutions'; Bertus lists 'various integration solutions'.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-partner-order-api",
+                      "name": "Partner Order API",
+                      "type": "api",
+                      "description": "REST ordering, order status and availability for integrated customers."
+                    },
+                    {
+                      "id": "module-integration-console",
+                      "name": "Integration Console",
+                      "type": "backoffice-interface",
+                      "description": "Onboards partners, maps formats and monitors message errors."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-feed-generator",
+                      "name": "Catalogue and Stock Feed Generator",
+                      "type": "daemon",
+                      "description": "Scheduled product, price and stock feeds per customer format."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-message-log",
+                      "name": "Message Log",
+                      "type": "stateful-service",
+                      "description": "Stores partner messages and their processing status."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-edi-gateway",
+                      "name": "EDI Gateway",
+                      "type": "integration",
+                      "description": "Translates EDI messages (orders, confirmations, despatch advice, invoices) to internal orders."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-edi-gateway",
+                  "type": "composition",
+                  "description": "Creates orders from EDI and API."
+                },
+                {
+                  "targetBrickId": "pinf",
+                  "moduleId": "module-product-api",
+                  "sourceModuleId": "module-feed-generator",
+                  "type": "context",
+                  "description": "Product data for feeds."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-feed-generator",
+                  "type": "context",
+                  "description": "Stock for feeds."
+                },
+                {
+                  "targetBrickId": "prce",
+                  "moduleId": "module-price-api",
+                  "sourceModuleId": "module-feed-generator",
+                  "type": "context",
+                  "description": "Account prices for feeds."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "integration-message",
+                  "moduleIds": [
+                    "module-message-log",
+                    "module-edi-gateway",
+                    "module-partner-order-api"
+                  ],
+                  "role": "own",
+                  "description": "Partner messages and processing status."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-edi-gateway",
+                    "module-partner-order-api"
+                  ],
+                  "role": "write",
+                  "description": "Orders created by integrations."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "EDI value-added network",
+                  "type": "integration",
+                  "interface": "EDIFACT / VAN",
+                  "sourceModuleId": "module-edi-gateway",
+                  "description": "Message exchange with chains (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Chains and e-tailers",
+                  "type": "channel",
+                  "interface": "API, feeds, EDI",
+                  "moduleId": "module-partner-order-api",
+                  "description": "Customer systems order and sync stock automatically."
+                },
+                {
+                  "system": "Retail POS and webshop systems",
+                  "type": "channel",
+                  "interface": "Feeds",
+                  "moduleId": "module-feed-generator",
+                  "description": "Stock and product feeds into shop systems."
+                }
+              ]
+            },
+            {
+              "id": "mkpl",
+              "name": "Marketplace Channel",
+              "type": "integration",
+              "status": "invest",
+              "description": "Lists catalogue on online marketplaces, keeps price and stock in sync, imports marketplace orders for fulfilment from the Capelle warehouse and handles marketplace performance metrics. Inferred from Bertus's open Head of Marketplaces role.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-marketplace-console",
+                      "name": "Marketplace Console",
+                      "type": "backoffice-interface",
+                      "description": "Marketplace team monitors listings, errors, ratings and margins."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-listing-optimizer",
+                      "name": "Listing and Price Optimizer",
+                      "type": "stateless-service",
+                      "description": "Chooses which products to list and at what price within channel and supplier rules."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-listing-store",
+                      "name": "Listing Store",
+                      "type": "stateful-service",
+                      "description": "Listing state per marketplace and product."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-marketplace-connector",
+                      "name": "Marketplace Connector",
+                      "type": "integration",
+                      "description": "Listing, offer, order and tracking sync per marketplace."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "pinf",
+                  "moduleId": "module-product-api",
+                  "sourceModuleId": "module-marketplace-connector",
+                  "type": "context",
+                  "description": "Product content."
+                },
+                {
+                  "targetBrickId": "mass",
+                  "moduleId": "module-asset-api",
+                  "sourceModuleId": "module-marketplace-connector",
+                  "type": "context",
+                  "description": "Images for listings."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-listing-optimizer",
+                  "type": "context",
+                  "description": "Sellable stock."
+                },
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-marketplace-connector",
+                  "type": "composition",
+                  "description": "Creates consumer orders for fulfilment."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "marketplace-listing",
+                  "moduleIds": [
+                    "module-listing-store",
+                    "module-marketplace-connector"
+                  ],
+                  "role": "own",
+                  "description": "Listing state and price."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-marketplace-connector"
+                  ],
+                  "role": "write",
+                  "description": "Marketplace orders."
+                },
+                {
+                  "assetId": "consumer-order-contact",
+                  "moduleIds": [
+                    "module-marketplace-connector"
+                  ],
+                  "role": "write",
+                  "description": "Consignee details for marketplace orders."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Online marketplaces",
+                  "type": "channel",
+                  "interface": "Seller APIs",
+                  "sourceModuleId": "module-marketplace-connector",
+                  "description": "Large marketplaces and music marketplaces (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "tacc",
+              "name": "Trade Account and Sales CRM",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Trade accounts for shops, chains, e-tailers, export customers and suppliers: onboarding via the 'Become customer' form, credit and payment terms, account manager and territory, visit and call notes of field and inside sales.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-customer-application",
+                      "name": "Customer Application Form",
+                      "type": "web-component",
+                      "description": "Shops and e-tailers apply for a trade account."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-sales-crm",
+                      "name": "Sales CRM",
+                      "type": "backoffice-interface",
+                      "description": "Account managers and inside sales log visits, calls, opportunities and targets."
+                    },
+                    {
+                      "id": "module-trade-account-api",
+                      "name": "Trade Account API",
+                      "type": "api",
+                      "description": "Account identity, tier, territory, credit and terms."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-account-store",
+                      "name": "Account Store",
+                      "type": "stateful-service",
+                      "description": "System of record for trade accounts and contacts."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "trade-account",
+                  "moduleIds": [
+                    "module-account-store",
+                    "module-trade-account-api"
+                  ],
+                  "role": "own",
+                  "description": "Accounts, terms and contacts."
+                },
+                {
+                  "assetId": "sales-activity",
+                  "moduleIds": [
+                    "module-sales-crm"
+                  ],
+                  "role": "own",
+                  "description": "Visits, calls and opportunities."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Credit insurance and rating agencies",
+                  "type": "financial",
+                  "interface": "Credit check API",
+                  "sourceModuleId": "module-trade-account-api",
+                  "description": "Credit limits for new accounts (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Shops and e-tailers (web)",
+                  "type": "channel-consumer",
+                  "interface": "Become customer form",
+                  "moduleId": "module-customer-application",
+                  "description": "Prospective customers apply."
+                }
+              ]
+            },
+            {
+              "id": "prce",
+              "name": "Pricing and Terms Engine",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Calculates the price a customer pays: dealer price class, account discounts, promotions, currency, export price lists and shipping charges, so the same order is priced identically across portal, integrations and inside sales.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-price-api",
+                      "name": "Price API",
+                      "type": "api",
+                      "description": "Returns account-specific prices and charges."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-price-calculator",
+                      "name": "Price Calculator",
+                      "type": "stateless-service",
+                      "description": "Combines price classes, discounts, promotions, currency and freight rules."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-price-book",
+                      "name": "Price Book",
+                      "type": "stateful-service",
+                      "description": "Price classes, discount agreements and export price lists."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "tacc",
+                  "moduleId": "module-trade-account-api",
+                  "sourceModuleId": "module-price-calculator",
+                  "type": "context",
+                  "description": "Account tier and terms."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "price-and-terms",
+                  "moduleIds": [
+                    "module-price-book",
+                    "module-price-calculator"
+                  ],
+                  "role": "own",
+                  "description": "Prices and terms."
+                },
+                {
+                  "assetId": "trade-promotion",
+                  "moduleIds": [
+                    "module-price-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Active promotions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "ordm",
+              "name": "Order Management and Orchestration",
+              "type": "service",
+              "status": "invest",
+              "description": "Single order pipeline for all channels: validation, credit check, allocation against stock, back-orders, street-date holds, combining labels in one shipment and one invoice, release to the warehouse, invoicing.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-order-api",
+                      "name": "Order API",
+                      "type": "api",
+                      "description": "Create, amend, cancel and query orders from any channel."
+                    },
+                    {
+                      "id": "module-order-desk",
+                      "name": "Order Desk",
+                      "type": "backoffice-interface",
+                      "description": "Order managers handle exceptions, back-orders and manual orders from inside sales."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-order-events",
+                      "name": "Order Events",
+                      "type": "message-queue",
+                      "description": "Order lifecycle events for analytics, care and settlement."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-order-orchestrator",
+                      "name": "Order Orchestrator",
+                      "type": "stateless-service",
+                      "description": "Validates, reserves stock, applies holds, splits or combines shipments and releases to the warehouse."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-order-store",
+                      "name": "Order Store",
+                      "type": "stateful-service",
+                      "description": "System of record for B2B and marketplace orders."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-order-orchestrator",
+                  "type": "context",
+                  "description": "Reserves stock."
+                },
+                {
+                  "targetBrickId": "tacc",
+                  "moduleId": "module-trade-account-api",
+                  "sourceModuleId": "module-order-orchestrator",
+                  "type": "context",
+                  "description": "Credit and terms."
+                },
+                {
+                  "targetBrickId": "prce",
+                  "moduleId": "module-price-api",
+                  "sourceModuleId": "module-order-orchestrator",
+                  "type": "context",
+                  "description": "Prices order lines."
+                },
+                {
+                  "targetBrickId": "whse",
+                  "moduleId": "module-warehouse-order-api",
+                  "sourceModuleId": "module-order-orchestrator",
+                  "type": "composition",
+                  "description": "Releases orders for picking."
+                },
+                {
+                  "targetBrickId": "expt",
+                  "moduleId": "module-export-check-api",
+                  "sourceModuleId": "module-order-orchestrator",
+                  "type": "context",
+                  "description": "Export documents and restrictions for non-EU orders."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-order-store",
+                    "module-order-api"
+                  ],
+                  "role": "own",
+                  "description": "Orders from all channels."
+                },
+                {
+                  "assetId": "inventory-position",
+                  "moduleIds": [
+                    "module-order-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Available stock."
+                },
+                {
+                  "assetId": "price-and-terms",
+                  "moduleIds": [
+                    "module-order-orchestrator"
+                  ],
+                  "role": "read",
+                  "description": "Pricing."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Group finance ERP",
+                  "type": "financial",
+                  "interface": "Invoice and receivables posting",
+                  "sourceModuleId": "module-order-store",
+                  "description": "Invoices and receivables (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Customer Care",
+          "description": "Support for trade customers and suppliers when orders, deliveries or invoices go wrong.",
+          "bricks": [
+            {
+              "id": "care",
+              "name": "Customer Care Desk",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Customer Care team tooling: cases from phone, email and MyBertus about order status, missing or damaged items, invoices and pre-orders, with order and shipment context and links to claims.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-care-contact",
+                      "name": "Care Contact Form",
+                      "type": "web-component",
+                      "description": "Customers raise questions from MyBertus."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-care-console",
+                      "name": "Care Console",
+                      "type": "backoffice-interface",
+                      "description": "Agents see the customer's orders, shipments and claims in one view."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-case-store",
+                      "name": "Case Store",
+                      "type": "stateful-service",
+                      "description": "Care cases and their resolution."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-care-console",
+                  "type": "context",
+                  "description": "Order context."
+                },
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-tracking-api",
+                  "sourceModuleId": "module-care-console",
+                  "type": "context",
+                  "description": "Shipment status."
+                },
+                {
+                  "targetBrickId": "rtrn",
+                  "moduleId": "module-returns-api",
+                  "sourceModuleId": "module-care-console",
+                  "type": "composition",
+                  "description": "Opens claims and return authorisations."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "care-case",
+                  "moduleIds": [
+                    "module-case-store",
+                    "module-care-console"
+                  ],
+                  "role": "own",
+                  "description": "Cases."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-care-console"
+                  ],
+                  "role": "read",
+                  "description": "Order context."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Telephony and email",
+                  "type": "operational",
+                  "interface": "Contact channels",
+                  "sourceModuleId": "module-care-console",
+                  "description": "Phone and email contacts (inferred integration)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Trade customers",
+                  "type": "channel-consumer",
+                  "interface": "Customer Care phone, email, portal",
+                  "moduleId": "module-care-contact",
+                  "description": "Customers contact Customer Care."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supply Chain and Logistics",
+      "description": "Buying, storing and moving physical products: supplier purchasing, inventory across the Capelle aan den IJssel warehouses, picking and packing, transport to 75+ territories, export compliance and returns.",
+      "subGroups": [
+        {
+          "name": "Inventory and Purchasing",
+          "description": "Having the right stock in Capelle to promise availability.",
+          "bricks": [
+            {
+              "id": "invt",
+              "name": "Inventory and Availability",
+              "type": "service",
+              "status": "invest",
+              "description": "Stock positions per product, owner (consignment or owned), location and status, with reservations and expected receipts; publishes the real-time availability that MyBertus, feeds and marketplaces show.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-availability-api",
+                      "name": "Availability API",
+                      "type": "api",
+                      "description": "Real-time available-to-promise per product."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-stock-events",
+                      "name": "Stock Events",
+                      "type": "message-queue",
+                      "description": "Stock movement events."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-stock-ledger",
+                      "name": "Stock Ledger",
+                      "type": "stateful-service",
+                      "description": "Stock, reservations and expected receipts per product and owner."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "whse",
+                  "moduleId": "module-warehouse-order-api",
+                  "sourceModuleId": "module-stock-ledger",
+                  "type": "context",
+                  "description": "Receives pick, receipt and count confirmations."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "inventory-position",
+                  "moduleIds": [
+                    "module-stock-ledger",
+                    "module-availability-api"
+                  ],
+                  "role": "own",
+                  "description": "Stock and reservations."
+                },
+                {
+                  "assetId": "purchase-order",
+                  "moduleIds": [
+                    "module-stock-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Expected receipts."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "purc",
+              "name": "Supplier Purchasing and Replenishment",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Decides what to buy or call off from labels, majors and other suppliers: initial quantities from pre-orders, replenishment of catalogue from sales velocity, back-order coverage, and purchase orders with expected delivery.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-buyer-workbench",
+                      "name": "Buyer Workbench",
+                      "type": "backoffice-interface",
+                      "description": "Buyers review suggestions, back-orders and supplier lead times."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-replenishment-advisor",
+                      "name": "Replenishment Advisor",
+                      "type": "stateless-service",
+                      "description": "Suggests order quantities from demand signals, stock cover and returns."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-purchase-order-store",
+                      "name": "Purchase Order Store",
+                      "type": "stateful-service",
+                      "description": "Purchase orders and their status."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-supplier-order-connector",
+                      "name": "Supplier Order Connector",
+                      "type": "integration",
+                      "description": "Sends purchase orders to suppliers and imports confirmations."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "anly",
+                  "moduleId": "module-metrics-api",
+                  "sourceModuleId": "module-replenishment-advisor",
+                  "type": "context",
+                  "description": "Demand signals."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-replenishment-advisor",
+                  "type": "context",
+                  "description": "Stock cover."
+                },
+                {
+                  "targetBrickId": "prbk",
+                  "moduleId": "module-preorder-api",
+                  "sourceModuleId": "module-replenishment-advisor",
+                  "type": "context",
+                  "description": "Pre-order totals."
+                },
+                {
+                  "targetBrickId": "lonb",
+                  "moduleId": "module-supplier-api",
+                  "sourceModuleId": "module-buyer-workbench",
+                  "type": "context",
+                  "description": "Supplier terms."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "purchase-order",
+                  "moduleIds": [
+                    "module-purchase-order-store",
+                    "module-supplier-order-connector"
+                  ],
+                  "role": "own",
+                  "description": "Purchase orders."
+                },
+                {
+                  "assetId": "demand-forecast",
+                  "moduleIds": [
+                    "module-replenishment-advisor"
+                  ],
+                  "role": "read",
+                  "description": "Demand."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Labels, majors and pressing plants",
+                  "type": "supply",
+                  "interface": "Purchase order / call-off",
+                  "sourceModuleId": "module-supplier-order-connector",
+                  "description": "Suppliers confirm and ship stock to Capelle."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Warehouse and Fulfilment",
+          "description": "Turning orders into delivered parcels and pallets from the Capelle aan den IJssel distribution centre.",
+          "bricks": [
+            {
+              "id": "whse",
+              "name": "Warehouse Management (Capelle aan den IJssel)",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Warehouse execution at the Capelle Trade Center site: goods receipt and quality checks, put-away, pick waves by carrier cut-off and street date, packing for fragile vinyl, cycle counts and despatch.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-scanner-app",
+                      "name": "Scanner App",
+                      "type": "mobile-component",
+                      "description": "Handheld app for receipt, put-away, picking and counting."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-warehouse-order-api",
+                      "name": "Warehouse Order API",
+                      "type": "api",
+                      "description": "Receives released orders and reports picks, receipts and counts."
+                    },
+                    {
+                      "id": "module-warehouse-console",
+                      "name": "Warehouse Console",
+                      "type": "backoffice-interface",
+                      "description": "Supervisors plan waves and labour and handle exceptions."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-wms-core",
+                      "name": "WMS Core",
+                      "type": "stateful-service",
+                      "description": "Locations, tasks, waves and handling units."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-shipping-api",
+                  "sourceModuleId": "module-wms-core",
+                  "type": "composition",
+                  "description": "Requests labels and manifests at packing."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "warehouse-task",
+                  "moduleIds": [
+                    "module-wms-core",
+                    "module-scanner-app"
+                  ],
+                  "role": "own",
+                  "description": "Receipt, pick and count tasks."
+                },
+                {
+                  "assetId": "inventory-position",
+                  "moduleIds": [
+                    "module-wms-core"
+                  ],
+                  "role": "write",
+                  "description": "Stock movements."
+                },
+                {
+                  "assetId": "sales-order",
+                  "moduleIds": [
+                    "module-warehouse-order-api"
+                  ],
+                  "role": "read",
+                  "description": "Released orders."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Warehouse automation and printers",
+                  "type": "operational",
+                  "interface": "Device integration",
+                  "sourceModuleId": "module-wms-core",
+                  "description": "Label printers and conveyors (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "ship",
+              "name": "Transport and Carrier Management",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Selects carriers and services among pan-European and local transport partners by destination, weight and service level, prints labels, consolidates pallets for chains, tracks shipments and settles freight costs.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-shipping-api",
+                      "name": "Shipping API",
+                      "type": "api",
+                      "description": "Carrier selection, labels and manifests."
+                    },
+                    {
+                      "id": "module-tracking-api",
+                      "name": "Tracking API",
+                      "type": "api",
+                      "description": "Shipment status for portal and care."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-freight-audit",
+                      "name": "Freight Audit",
+                      "type": "daemon",
+                      "description": "Matches carrier invoices against shipments."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-carrier-selector",
+                      "name": "Carrier Selector",
+                      "type": "stateless-service",
+                      "description": "Rules for carrier and service by destination, size and cut-off."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-carrier-connectors",
+                      "name": "Carrier Connectors",
+                      "type": "integration",
+                      "description": "Label, manifest and tracking integrations per carrier."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "shipment",
+                  "moduleIds": [
+                    "module-carrier-connectors",
+                    "module-tracking-api",
+                    "module-shipping-api"
+                  ],
+                  "role": "own",
+                  "description": "Shipments and tracking."
+                },
+                {
+                  "assetId": "consumer-order-contact",
+                  "moduleIds": [
+                    "module-carrier-connectors"
+                  ],
+                  "role": "read",
+                  "description": "Consignee details for marketplace parcels."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Pan-European and local carriers",
+                  "type": "logistics",
+                  "interface": "Carrier APIs",
+                  "sourceModuleId": "module-carrier-connectors",
+                  "description": "Parcel, pallet and freight partners."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "expt",
+              "name": "Export and Customs Compliance",
+              "type": "service",
+              "status": "invest",
+              "description": "Prepares export shipments outside the EU (UK, USA, Canada, Australia, New Zealand and other territories): customs declarations, commodity codes, origin, VAT treatment, licence restrictions and duty estimates for export price quotes.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-export-check-api",
+                      "name": "Export Check API",
+                      "type": "api",
+                      "description": "Validates whether an order line may ship to a destination and what documents it needs."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-customs-document-builder",
+                      "name": "Customs Document Builder",
+                      "type": "stateless-service",
+                      "description": "Creates commercial invoices and customs data."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-trade-compliance-rules",
+                      "name": "Trade Compliance Rules",
+                      "type": "stateful-service",
+                      "description": "Commodity codes, origin, restrictions and duty rules per destination."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "lonb",
+                  "moduleId": "module-supplier-api",
+                  "sourceModuleId": "module-export-check-api",
+                  "type": "context",
+                  "description": "Territory rights per supplier."
+                },
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-shipping-api",
+                  "sourceModuleId": "module-customs-document-builder",
+                  "type": "composition",
+                  "description": "Attaches documents to shipments."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "customs-declaration",
+                  "moduleIds": [
+                    "module-customs-document-builder",
+                    "module-trade-compliance-rules"
+                  ],
+                  "role": "own",
+                  "description": "Export documents and rules."
+                },
+                {
+                  "assetId": "distribution-agreement",
+                  "moduleIds": [
+                    "module-export-check-api"
+                  ],
+                  "role": "read",
+                  "description": "Territory rights."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Customs authorities and brokers",
+                  "type": "regulatory-like",
+                  "interface": "Customs declaration systems",
+                  "sourceModuleId": "module-customs-document-builder",
+                  "description": "Export declarations (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "rtrn",
+              "name": "Returns and Claims Processing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Return authorisations, damage and wrong-item claims, faulty-product claims back to suppliers, inspection on receipt, credits to customers and charge-backs to labels.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-returns-api",
+                      "name": "Returns API",
+                      "type": "api",
+                      "description": "Opens claims and return authorisations and reports credits."
+                    },
+                    {
+                      "id": "module-returns-desk",
+                      "name": "Returns Desk",
+                      "type": "backoffice-interface",
+                      "description": "Inspection and decision on returned goods."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-claim-store",
+                      "name": "Claim Store",
+                      "type": "stateful-service",
+                      "description": "Claims, returns and credits."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordm",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-returns-api",
+                  "type": "context",
+                  "description": "Validates against original orders."
+                },
+                {
+                  "targetBrickId": "invt",
+                  "moduleId": "module-availability-api",
+                  "sourceModuleId": "module-returns-desk",
+                  "type": "context",
+                  "description": "Restocks saleable returns."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "return-and-claim",
+                  "moduleIds": [
+                    "module-claim-store",
+                    "module-returns-api"
+                  ],
+                  "role": "own",
+                  "description": "Claims and credits."
+                },
+                {
+                  "assetId": "shipment",
+                  "moduleIds": [
+                    "module-returns-api"
+                  ],
+                  "role": "read",
+                  "description": "Delivery evidence."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

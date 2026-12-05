@@ -1,0 +1,2151 @@
+{
+  "metadata": {
+    "domainId": "record-industry",
+    "title": "Product Bricks",
+    "description": "Hierarchical brick map of Record Industry's vinyl plant in Haarlem: ordering and approvals, cutting and metalwork, pressing and quality, print and finishing, plant operations and logistics, Artone Studio and mastering. Capabilities and process facts are from recordindustry.com and artone.com; the internal architecture (modules, APIs, stores) is inferred."
+  },
+  "rootGroups": [
+    {
+      "name": "Ordering and Customer Collaboration",
+      "description": "Everything between a customer's first price check and an approved, paid production job: the Vinyl Calculator, order desk, advance payment, file intake, artwork checks, test-pressing approval and order status.",
+      "subGroups": [
+        {
+          "name": "Quote and Order Intake",
+          "description": "How a request becomes a confirmed, specified and paid order.",
+          "bricks": [
+            {
+              "id": "calc",
+              "name": "Vinyl Calculator and Quote",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Public step-by-step calculator on recordindustry.com: format (7\", 10\", 12\"), quantity tiers (200 to 1,000+), colour, packaging and extras with an instantly updating indicative price; ends in a quote request or a draft order that the order desk confirms. Inferred extension: indicative lead time from plant load.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-vinyl-calculator-ui",
+                      "name": "Vinyl Calculator UI",
+                      "type": "web-component",
+                      "description": "Multi-page configurator with info boxes per question, live price panel and remarks field."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-quote-api",
+                      "name": "Quote API",
+                      "type": "api",
+                      "description": "Prices a configuration and stores quote requests and draft orders."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-price-rules-engine",
+                      "name": "Price Rules Engine",
+                      "type": "stateless-service",
+                      "description": "Applies product bundles (Solo, Most Wanted, Gatefold, Colour), quantity tiers, colour and set-up surcharges; prices ex VAT, ex transport, ex copyright."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-price-book",
+                      "name": "Price Book",
+                      "type": "stateful-service",
+                      "description": "Versioned price lists per product bundle, component and tier."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-capacity-api",
+                  "sourceModuleId": "module-quote-api",
+                  "type": "context",
+                  "description": "Indicative lead time from free capacity (inferred future capability)."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-quote-api",
+                  "type": "composition",
+                  "description": "A submitted draft order becomes an order-desk case."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "quote-request",
+                  "moduleIds": [
+                    "module-quote-api",
+                    "module-price-book"
+                  ],
+                  "role": "own",
+                  "description": "Indicative quotes and draft orders from the calculator."
+                },
+                {
+                  "assetId": "price-list",
+                  "moduleIds": [
+                    "module-price-rules-engine",
+                    "module-price-book"
+                  ],
+                  "role": "own",
+                  "description": "Price bundles and surcharges."
+                },
+                {
+                  "assetId": "product-specification-catalogue",
+                  "moduleIds": [
+                    "module-vinyl-calculator-ui",
+                    "module-price-rules-engine"
+                  ],
+                  "role": "read",
+                  "description": "Allowed formats, weights, colours and packaging."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Artists and labels (web)",
+                  "type": "channel-consumer",
+                  "interface": "recordindustry.com/calculator",
+                  "moduleId": "module-vinyl-calculator-ui",
+                  "description": "Customers configure a release and request a quote or submit a draft order."
+                }
+              ]
+            },
+            {
+              "id": "ordr",
+              "name": "Order Desk and Job Specification",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Order department workflow: assigns a Record Industry number, confirms the final quote, records the full job specification (format, weight, colours and splits, paper parts, extras, delivery addresses, required date) and keeps specification versions until production starts.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-order-desk-console",
+                      "name": "Order Desk Console",
+                      "type": "backoffice-interface",
+                      "description": "Order staff review draft orders, issue Record Industry numbers, confirm specs and final quotes."
+                    },
+                    {
+                      "id": "module-order-api",
+                      "name": "Order API",
+                      "type": "api",
+                      "description": "Creates and updates orders and specifications; used by calculator, approvals and planning."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-order-events",
+                      "name": "Order Events",
+                      "type": "message-queue",
+                      "description": "Publishes order confirmed, specification changed and order released events."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-job-spec-service",
+                      "name": "Job Specification Service",
+                      "type": "stateful-service",
+                      "description": "System of record for orders, specification versions, quantities (+20 overrun units) and delivery addresses."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acct",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-order-api",
+                  "type": "context",
+                  "description": "Customer status, payment terms (new customers prepay 100%)."
+                },
+                {
+                  "targetBrickId": "pymt",
+                  "moduleId": "module-payment-status-api",
+                  "sourceModuleId": "module-job-spec-service",
+                  "type": "context",
+                  "description": "Production release waits for advance payment of new customers."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "pressing-order",
+                  "moduleIds": [
+                    "module-job-spec-service",
+                    "module-order-api"
+                  ],
+                  "role": "own",
+                  "description": "Confirmed order and specification."
+                },
+                {
+                  "assetId": "product-specification-catalogue",
+                  "moduleIds": [
+                    "module-job-spec-service",
+                    "module-order-desk-console"
+                  ],
+                  "role": "own",
+                  "description": "Catalogue of allowed formats, materials and paper parts with minimums."
+                },
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-order-desk-console"
+                  ],
+                  "role": "read",
+                  "description": "Who ordered and on what terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels and artists (email)",
+                  "type": "channel-consumer",
+                  "interface": "orders@ mailbox",
+                  "moduleId": "module-order-desk-console",
+                  "description": "Custom requests, complicated packaging and changes arrive by email."
+                }
+              ]
+            },
+            {
+              "id": "acct",
+              "name": "Customer Accounts and Terms",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Customer master for labels, majors, distributors and self-releasing artists: contacts, VAT and EORI numbers, payment terms (advance for new customers), price agreements and order history.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-account-admin",
+                      "name": "Account Admin",
+                      "type": "backoffice-interface",
+                      "description": "Sales and finance maintain accounts, terms and contacts."
+                    },
+                    {
+                      "id": "module-account-api",
+                      "name": "Account API",
+                      "type": "api",
+                      "description": "Account status, terms and agreed prices for ordering and invoicing."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-customer-master",
+                      "name": "Customer Master",
+                      "type": "stateful-service",
+                      "description": "System of record for customer accounts."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "customer-account",
+                  "moduleIds": [
+                    "module-customer-master",
+                    "module-account-api"
+                  ],
+                  "role": "own",
+                  "description": "Customer master data and terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "pymt",
+              "name": "Advance Payment and Invoicing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Issues advance-payment invoices (bank transfer or PayPal) for new customers, final invoices with freight and extra delivery addresses, credits for under-delivery within the agreed tolerance, and releases orders to production when paid.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-payment-status-api",
+                      "name": "Payment Status API",
+                      "type": "api",
+                      "description": "Tells the order desk and planning whether an order is cleared for production."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-invoice-ledger",
+                      "name": "Invoice Ledger",
+                      "type": "stateful-service",
+                      "description": "Advance, final and credit invoices per order."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-payment-connector",
+                      "name": "Payment and Bank Connector",
+                      "type": "integration",
+                      "description": "Matches bank transfers and PayPal payments to invoices."
+                    },
+                    {
+                      "id": "module-finance-connector",
+                      "name": "Finance Connector",
+                      "type": "integration",
+                      "description": "Posts invoices and payments to the general ledger."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "acct",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-invoice-ledger",
+                  "type": "context",
+                  "description": "Billing details, VAT and terms."
+                },
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-dispatch-api",
+                  "sourceModuleId": "module-invoice-ledger",
+                  "type": "context",
+                  "description": "Delivered quantities and freight for the final invoice."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "invoice-and-payment",
+                  "moduleIds": [
+                    "module-invoice-ledger",
+                    "module-payment-connector",
+                    "module-payment-status-api"
+                  ],
+                  "role": "own",
+                  "description": "Invoices, payments and credits."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Banks and PayPal",
+                  "type": "payment",
+                  "interface": "Bank statements / PayPal API",
+                  "sourceModuleId": "module-payment-connector",
+                  "description": "Advance payments by new customers."
+                },
+                {
+                  "system": "Group finance / ERP",
+                  "type": "financial",
+                  "interface": "Ledger postings",
+                  "sourceModuleId": "module-finance-connector",
+                  "description": "Revenue and receivables reporting to the Artone group (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "trck",
+              "name": "Order Status and Customer Updates",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Keeps customers informed from file receipt to dispatch: milestone status (files complete, cut, test pressings sent, approved, scheduled, pressed, packed, shipped), expected dates and proactive delay notices. Inferred target capability; today largely by email.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-order-status-page",
+                      "name": "Order Status Page",
+                      "type": "web-component",
+                      "description": "Customer view of milestones and expected dates per order."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-milestone-consumer",
+                      "name": "Milestone Consumer",
+                      "type": "message-consumer",
+                      "description": "Collects milestone events from order, cutting, approval, planning and dispatch."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-notification-service",
+                      "name": "Notification Service",
+                      "type": "stateless-service",
+                      "description": "Sends milestone and delay emails."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-events",
+                  "sourceModuleId": "module-milestone-consumer",
+                  "type": "context",
+                  "description": "Order lifecycle events."
+                },
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-schedule-events",
+                  "sourceModuleId": "module-milestone-consumer",
+                  "type": "context",
+                  "description": "Scheduled and changed press dates."
+                },
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-dispatch-api",
+                  "sourceModuleId": "module-order-status-page",
+                  "type": "context",
+                  "description": "Tracking per delivery address."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "pressing-order",
+                  "moduleIds": [
+                    "module-order-status-page",
+                    "module-milestone-consumer"
+                  ],
+                  "role": "read",
+                  "description": "Order context and milestones (milestones held as order status history)."
+                },
+                {
+                  "assetId": "production-schedule",
+                  "moduleIds": [
+                    "module-milestone-consumer"
+                  ],
+                  "role": "read",
+                  "description": "Expected press dates."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Artists and labels (web/email)",
+                  "type": "channel-consumer",
+                  "interface": "Status page and email",
+                  "moduleId": "module-order-status-page",
+                  "description": "Customers follow their order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Files and Approvals",
+          "description": "Audio, label copy and artwork intake, preflight against templates, and customer approval of test pressings.",
+          "bricks": [
+            {
+              "id": "afil",
+              "name": "Audio and Label Copy Intake",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Receives audio (download links, FTP, tapes, DAT, PCM1630, DDP, HDD; up to 384 kHz) and the label copy (format, titles, tracks per side, RPM, cutting instructions), checks completeness against the Record Industry number and hands files to mastering and cutting.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-file-delivery-ui",
+                      "name": "File Delivery Instructions",
+                      "type": "web-component",
+                      "description": "Upload/FTP instructions, label copy form and order form downloads."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-label-copy-check",
+                      "name": "Label Copy Check",
+                      "type": "stateless-service",
+                      "description": "Checks side lengths, track lists and RPM against format limits (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-file-intake-register",
+                      "name": "File Intake Register",
+                      "type": "stateful-service",
+                      "description": "Registers received audio, physical carriers and label copies per order."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-file-intake-register",
+                  "type": "context",
+                  "description": "Files are matched to a Record Industry number."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "audio-master",
+                  "moduleIds": [
+                    "module-file-intake-register",
+                    "module-label-copy-check"
+                  ],
+                  "role": "own",
+                  "description": "Received audio, physical carriers and label copy."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "WeTransfer, Dropbox and FTP",
+                  "type": "data",
+                  "interface": "File transfer",
+                  "sourceModuleId": "module-file-intake-register",
+                  "description": "Audio and artwork arrive via transfer services and FTP."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels, artists and mastering engineers",
+                  "type": "channel-consumer",
+                  "interface": "Download link / FTP",
+                  "moduleId": "module-file-delivery-ui",
+                  "description": "Deliver masters and label copy."
+                }
+              ]
+            },
+            {
+              "id": "artw",
+              "name": "Artwork Templates and Preflight",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Publishes templates (labels 100/85/75 mm, inner and outer sleeves, spined sleeves, gatefolds, slipcases, inserts, laser-etching and numbering areas) and the artwork manual, receives artwork by download link and checks size, bleed, safe zones, colour mode (CMYK advised for labels) and folding lines before print.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-template-library",
+                      "name": "Template Library",
+                      "type": "web-component",
+                      "description": "Downloadable templates, artwork manual and order forms."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-prepress-desk",
+                      "name": "Prepress Desk",
+                      "type": "backoffice-interface",
+                      "description": "Prepress staff check artwork, request corrections and prepare plates."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-artwork-preflight",
+                      "name": "Artwork Preflight",
+                      "type": "stateless-service",
+                      "description": "Automated checks on dimensions, bleed and colour profile (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-artwork-register",
+                      "name": "Artwork Register",
+                      "type": "stateful-service",
+                      "description": "Artwork versions and proof approvals per order."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-artwork-register",
+                  "type": "context",
+                  "description": "Artwork belongs to an order and paper-part specification."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-artwork-register",
+                    "module-artwork-preflight",
+                    "module-prepress-desk"
+                  ],
+                  "role": "own",
+                  "description": "Print-ready artwork and proofs."
+                },
+                {
+                  "assetId": "product-specification-catalogue",
+                  "moduleIds": [
+                    "module-template-library"
+                  ],
+                  "role": "read",
+                  "description": "Template per paper part."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "aprv",
+              "name": "Test Pressing Approval",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Sends 3 to 10 white-label test pressings (black, about 160 g) and captures the customer's approval or rejection of the cut's audio and the mirror inscription; approval starts the 9 to 11 week production window. Digital approval capture is an inferred improvement over email.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-approval-form",
+                      "name": "Approval Form",
+                      "type": "web-component",
+                      "description": "Customer approves or rejects test pressings with remarks per side."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-approval-api",
+                      "name": "Approval API",
+                      "type": "api",
+                      "description": "Approval state per order for planning and order status."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-approval-register",
+                      "name": "Approval Register",
+                      "type": "stateful-service",
+                      "description": "Test pressing dispatches, reminders, outcomes and re-cut requests."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cutr",
+                  "moduleId": "module-cutting-job-api",
+                  "sourceModuleId": "module-approval-register",
+                  "type": "context",
+                  "description": "Which cut the test pressings came from."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-events",
+                  "sourceModuleId": "module-approval-register",
+                  "type": "context",
+                  "description": "Order context and contact."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "test-pressing-approval",
+                  "moduleIds": [
+                    "module-approval-register",
+                    "module-approval-api",
+                    "module-approval-form"
+                  ],
+                  "role": "own",
+                  "description": "Approval outcomes and remarks."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Labels and artists",
+                  "type": "channel-consumer",
+                  "interface": "Approval link / email",
+                  "moduleId": "module-approval-form",
+                  "description": "Customers sign off test pressings."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vinyl Production",
+      "description": "The craft chain under one roof in Haarlem: cutting and metalwork, compound and colour, pressing and quality control, print coordination, finishing and specials.",
+      "subGroups": [
+        {
+          "name": "Cutting and Metalwork",
+          "description": "From audio to stampers: lacquer or DMM cutting and the galvanic process.",
+          "bricks": [
+            {
+              "id": "cutr",
+              "name": "Lacquer and DMM Cutting",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Three cutting and mastering rooms, each with a Neumann VMS80/70 (lacquer) and VMS82 (DMM) lathe. Schedules cuts, records cutting parameters per side, and supports clients attending their session. Two single-sided discs are cut per record.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-cutting-room-console",
+                      "name": "Cutting Room Console",
+                      "type": "backoffice-interface",
+                      "description": "Engineer view of the cutting queue, label copy and cutting notes."
+                    },
+                    {
+                      "id": "module-cutting-job-api",
+                      "name": "Cutting Job API",
+                      "type": "api",
+                      "description": "Cut status and parameters per order side."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-cutting-scheduler",
+                      "name": "Cutting Scheduler",
+                      "type": "stateful-service",
+                      "description": "Allocates cutting rooms and lathes to jobs and attended sessions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "afil",
+                  "moduleId": "module-file-intake-register",
+                  "sourceModuleId": "module-cutting-scheduler",
+                  "type": "context",
+                  "description": "Cutting waits for complete audio and label copy."
+                },
+                {
+                  "targetBrickId": "mstr",
+                  "moduleId": "module-mastering-job-service",
+                  "sourceModuleId": "module-cutting-room-console",
+                  "type": "context",
+                  "description": "Pre-mastered vinyl versions sent for approval before cutting."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cutting-record",
+                  "moduleIds": [
+                    "module-cutting-scheduler",
+                    "module-cutting-job-api",
+                    "module-cutting-room-console"
+                  ],
+                  "role": "own",
+                  "description": "Cut parameters and lacquer/DMM per side."
+                },
+                {
+                  "assetId": "audio-master",
+                  "moduleIds": [
+                    "module-cutting-room-console"
+                  ],
+                  "role": "read",
+                  "description": "Audio and label copy to cut."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "galv",
+              "name": "Galvanics and Stamper Library",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Electroforming of silver-sprayed lacquers into nickel fathers, mothers and stampers (chrome-free, stated REACH-compliant), stamper wear tracking (about 1,000-1,500 records per stamper set) and the archive of negatives that makes re-presses possible.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-galvanics-desk",
+                      "name": "Galvanics Desk",
+                      "type": "backoffice-interface",
+                      "description": "Operators log baths, plating runs and parts produced."
+                    },
+                    {
+                      "id": "module-stamper-status-api",
+                      "name": "Stamper Status API",
+                      "type": "api",
+                      "description": "Stamper availability and remaining life for planning and re-press quotes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-metalwork-library",
+                      "name": "Metalwork Library",
+                      "type": "stateful-service",
+                      "description": "Fathers, mothers, stampers and their location and condition per release side."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cutr",
+                  "moduleId": "module-cutting-job-api",
+                  "sourceModuleId": "module-metalwork-library",
+                  "type": "context",
+                  "description": "Each metal part descends from a cut."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "stamper-and-metalwork",
+                  "moduleIds": [
+                    "module-metalwork-library",
+                    "module-stamper-status-api",
+                    "module-galvanics-desk"
+                  ],
+                  "role": "own",
+                  "description": "Metal parts per release and plating runs."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Nickel and plating chemical suppliers",
+                  "type": "supply",
+                  "interface": "Purchase orders",
+                  "sourceModuleId": "module-galvanics-desk",
+                  "description": "Nickel and chemicals for electroforming."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Pressing and Quality",
+          "description": "Turning compound and stampers into records on the press floor, on schedule and to standard.",
+          "bricks": [
+            {
+              "id": "plan",
+              "name": "Capacity Planning and Press Scheduling",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Plans jobs across the plant's presses (44 per Artone, 43 per recordindustry.com) running 16 hours a day, 5 days a week; sequences by format, colour and stamper readiness; applies priority rules such as Record Store Day orders marked before the deadline; and commits ship dates.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-planning-board",
+                      "name": "Planning Board",
+                      "type": "backoffice-interface",
+                      "description": "Planners see press load, job queue, colour changeovers and blocked jobs."
+                    },
+                    {
+                      "id": "module-capacity-api",
+                      "name": "Capacity API",
+                      "type": "api",
+                      "description": "Free capacity and committed dates for quoting and the order desk."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-schedule-events",
+                      "name": "Schedule Events",
+                      "type": "message-queue",
+                      "description": "Publishes scheduled, moved and completed jobs."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-press-scheduler",
+                      "name": "Press Scheduler",
+                      "type": "stateful-service",
+                      "description": "Sequences jobs per press and shift with changeover, stamper and material constraints."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "aprv",
+                  "moduleId": "module-approval-api",
+                  "sourceModuleId": "module-press-scheduler",
+                  "type": "context",
+                  "description": "Only approved jobs are scheduled."
+                },
+                {
+                  "targetBrickId": "galv",
+                  "moduleId": "module-stamper-status-api",
+                  "sourceModuleId": "module-press-scheduler",
+                  "type": "context",
+                  "description": "Stampers must be ready."
+                },
+                {
+                  "targetBrickId": "colr",
+                  "moduleId": "module-compound-api",
+                  "sourceModuleId": "module-press-scheduler",
+                  "type": "context",
+                  "description": "Compound and colour availability."
+                },
+                {
+                  "targetBrickId": "pymt",
+                  "moduleId": "module-payment-status-api",
+                  "sourceModuleId": "module-press-scheduler",
+                  "type": "context",
+                  "description": "Prepaid orders are cleared for production."
+                },
+                {
+                  "targetBrickId": "prnt",
+                  "moduleId": "module-print-status-api",
+                  "sourceModuleId": "module-press-scheduler",
+                  "type": "context",
+                  "description": "Paper parts must arrive before packing."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "production-schedule",
+                  "moduleIds": [
+                    "module-press-scheduler",
+                    "module-capacity-api",
+                    "module-planning-board"
+                  ],
+                  "role": "own",
+                  "description": "Committed press slots."
+                },
+                {
+                  "assetId": "pressing-order",
+                  "moduleIds": [
+                    "module-press-scheduler"
+                  ],
+                  "role": "read",
+                  "description": "Job specifications."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prss",
+              "name": "Press Floor Execution",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Shop-floor execution on the presses: work orders, puck forming from pellets, steam-heated stampers (about 180 C, 150 bar, roughly 20-30 seconds per record), trimming, automatic sleeving into inners, counts, scrap and downtime per press.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-press-operator-terminal",
+                      "name": "Press Operator Terminal",
+                      "type": "backoffice-interface",
+                      "description": "Operators start jobs, mount stampers and log counts, scrap and stops."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-press-telemetry-consumer",
+                      "name": "Press Telemetry Consumer",
+                      "type": "message-consumer",
+                      "description": "Consumes cycle counts, temperatures and stops from press controllers."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-run-record-service",
+                      "name": "Run Record Service",
+                      "type": "stateful-service",
+                      "description": "Output, scrap and downtime per job and press."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-press-controller-integration",
+                      "name": "Press Controller Integration",
+                      "type": "integration",
+                      "description": "Connects to press PLCs and counters (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-schedule-events",
+                  "sourceModuleId": "module-run-record-service",
+                  "type": "context",
+                  "description": "Work orders come from the schedule."
+                },
+                {
+                  "targetBrickId": "galv",
+                  "moduleId": "module-stamper-status-api",
+                  "sourceModuleId": "module-press-operator-terminal",
+                  "type": "context",
+                  "description": "Stamper mounted and its remaining life."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "press-run-record",
+                  "moduleIds": [
+                    "module-run-record-service",
+                    "module-press-telemetry-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Counts, scrap, downtime."
+                },
+                {
+                  "assetId": "production-schedule",
+                  "moduleIds": [
+                    "module-press-operator-terminal"
+                  ],
+                  "role": "read",
+                  "description": "What to press next."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Press controllers and steam/cooling plant",
+                  "type": "operational",
+                  "interface": "PLC / counters",
+                  "sourceModuleId": "module-press-controller-integration",
+                  "description": "Machine signals from presses and utilities."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "colr",
+              "name": "Compound and Colour Management",
+              "type": "service",
+              "status": "invest",
+              "description": "Manages PVC compound stock (tin and calcium-zinc stabilised), the colour library (standard, transparent, dozens of named mixes, 100% recycled coloured vinyl at black-vinyl price, BioVinyl), colour recipes and splits per order, and in-house regrind of black and coloured waste.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-colour-library-admin",
+                      "name": "Colour Library Admin",
+                      "type": "backoffice-interface",
+                      "description": "Maintains colours, mixes, recipes and photos shown to customers."
+                    },
+                    {
+                      "id": "module-compound-api",
+                      "name": "Compound API",
+                      "type": "api",
+                      "description": "Availability of compound per colour and material for planning and the calculator."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-compound-inventory",
+                      "name": "Compound Inventory",
+                      "type": "stateful-service",
+                      "description": "Pellet and regrind stock per colour and material type."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "matl",
+                  "moduleId": "module-purchase-api",
+                  "sourceModuleId": "module-compound-inventory",
+                  "type": "context",
+                  "description": "Replenishment of pellets and BioVinyl compound."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "colour-and-compound-recipe",
+                  "moduleIds": [
+                    "module-colour-library-admin",
+                    "module-compound-api"
+                  ],
+                  "role": "own",
+                  "description": "Colours, mixes and recipes."
+                },
+                {
+                  "assetId": "material-stock",
+                  "moduleIds": [
+                    "module-compound-inventory"
+                  ],
+                  "role": "read",
+                  "description": "Compound stock."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "qual",
+              "name": "Quality Control and Inspection",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Inspection of test pressings, first-off and sample records (visual, listening, warp and centre-hole checks), hold-and-release of batches, and handling of quality claims; feeds root causes back to cutting, galvanics and pressing.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-qc-station",
+                      "name": "QC Station",
+                      "type": "backoffice-interface",
+                      "description": "Inspectors log checks, defects and release decisions per batch."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-defect-analysis",
+                      "name": "Defect Analysis",
+                      "type": "stateless-service",
+                      "description": "Links defects to press, stamper, compound and cut (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-quality-record-service",
+                      "name": "Quality Record Service",
+                      "type": "stateful-service",
+                      "description": "Inspection results, holds and claims."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prss",
+                  "moduleId": "module-run-record-service",
+                  "sourceModuleId": "module-quality-record-service",
+                  "type": "context",
+                  "description": "Batches to inspect."
+                },
+                {
+                  "targetBrickId": "galv",
+                  "moduleId": "module-stamper-status-api",
+                  "sourceModuleId": "module-defect-analysis",
+                  "type": "context",
+                  "description": "Stamper age as a defect factor."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "quality-inspection",
+                  "moduleIds": [
+                    "module-quality-record-service",
+                    "module-qc-station",
+                    "module-defect-analysis"
+                  ],
+                  "role": "own",
+                  "description": "Inspections, holds and claims."
+                },
+                {
+                  "assetId": "press-run-record",
+                  "moduleIds": [
+                    "module-defect-analysis"
+                  ],
+                  "role": "read",
+                  "description": "Run context for defects."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Print, Finishing and Specials",
+          "description": "Paper parts, folding and gluing, packing and special editions.",
+          "bricks": [
+            {
+              "id": "prnt",
+              "name": "Paper Parts and Print Partner Coordination",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Coordinates labels, sleeves, gatefolds, inserts, posters, stickers and boxes: offset print (Heidelberg) by the print partner StyleMathôt, in-house folding and gluing on four Winkler & Dunnebier machines, minimums (250 most print, 500 labels and stickers, 1,100 Pantone labels) and overs for waste.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-print-status-api",
+                      "name": "Print Status API",
+                      "type": "api",
+                      "description": "Readiness of paper parts per order for scheduling and packing."
+                    },
+                    {
+                      "id": "module-folding-line-console",
+                      "name": "Folding Line Console",
+                      "type": "backoffice-interface",
+                      "description": "Plans and logs folding and gluing runs."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-print-job-service",
+                      "name": "Print Job Service",
+                      "type": "stateful-service",
+                      "description": "Print and folding jobs, quantities with overs, and delivery to the press floor."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-print-partner-connector",
+                      "name": "Print Partner Connector",
+                      "type": "integration",
+                      "description": "Job tickets, proofs and delivery notes exchanged with StyleMathôt (inferred interface)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "artw",
+                  "moduleId": "module-artwork-register",
+                  "sourceModuleId": "module-print-job-service",
+                  "type": "context",
+                  "description": "Approved artwork."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-print-job-service",
+                  "type": "context",
+                  "description": "Paper-part specification and quantities."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "print-job",
+                  "moduleIds": [
+                    "module-print-job-service",
+                    "module-print-partner-connector",
+                    "module-print-status-api"
+                  ],
+                  "role": "own",
+                  "description": "Print and folding jobs."
+                },
+                {
+                  "assetId": "artwork-file",
+                  "moduleIds": [
+                    "module-print-partner-connector"
+                  ],
+                  "role": "read",
+                  "description": "Files sent to the printer."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "StyleMathôt (Artone print partner)",
+                  "type": "partner",
+                  "interface": "Job ticket / proof exchange",
+                  "sourceModuleId": "module-print-partner-connector",
+                  "description": "External print partner for offset printed paper parts and special finishes."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "fnsh",
+              "name": "Finishing and Packing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Machine sleeving for 12\" (hand sleeving for 7\" and 10\"), inserts, stickering, shrink-wrapping, foil numbering of limited editions and boxset assembly; builds shipping units per delivery address.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-packing-station",
+                      "name": "Packing Station",
+                      "type": "backoffice-interface",
+                      "description": "Packing instructions, numbering ranges and carton build per order."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-packed-events",
+                      "name": "Packed Events",
+                      "type": "message-queue",
+                      "description": "Order packed and ready to ship."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-packing-job-service",
+                      "name": "Packing Job Service",
+                      "type": "stateful-service",
+                      "description": "Packing jobs, counts and carton contents."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prss",
+                  "moduleId": "module-run-record-service",
+                  "sourceModuleId": "module-packing-job-service",
+                  "type": "context",
+                  "description": "Pressed quantities to pack."
+                },
+                {
+                  "targetBrickId": "prnt",
+                  "moduleId": "module-print-status-api",
+                  "sourceModuleId": "module-packing-job-service",
+                  "type": "context",
+                  "description": "Paper parts available."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "pressing-order",
+                  "moduleIds": [
+                    "module-packing-job-service",
+                    "module-packing-station"
+                  ],
+                  "role": "read",
+                  "description": "Packing instructions, numbering and delivery split from the specification."
+                },
+                {
+                  "assetId": "press-run-record",
+                  "moduleIds": [
+                    "module-packing-job-service"
+                  ],
+                  "role": "read",
+                  "description": "Pressed quantities."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "spcl",
+              "name": "Special Editions and Effects",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Configures and routes non-standard work: splatter, tie and dye, half-half, laser-etched sides, UV-printed sides, numbered editions, tip-on sleeves, custom boxes and slipcases; lead times are quoted on request.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-specials-showcase",
+                      "name": "Specials Showcase",
+                      "type": "web-component",
+                      "description": "Examples and requirements for specials."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-specials-feasibility-desk",
+                      "name": "Specials Feasibility Desk",
+                      "type": "backoffice-interface",
+                      "description": "Engineers assess feasibility, lead time and cost of special requests."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-special-recipe-store",
+                      "name": "Special Recipe Store",
+                      "type": "stateful-service",
+                      "description": "Process recipes for effects and special packaging."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "colr",
+                  "moduleId": "module-compound-api",
+                  "sourceModuleId": "module-special-recipe-store",
+                  "type": "context",
+                  "description": "Effects rely on colour recipes."
+                },
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-capacity-api",
+                  "sourceModuleId": "module-specials-feasibility-desk",
+                  "type": "context",
+                  "description": "Specials take longer press time."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "colour-and-compound-recipe",
+                  "moduleIds": [
+                    "module-special-recipe-store",
+                    "module-specials-feasibility-desk"
+                  ],
+                  "role": "write",
+                  "description": "Adds effect and special-process recipes to the recipe library."
+                },
+                {
+                  "assetId": "pressing-order",
+                  "moduleIds": [
+                    "module-specials-feasibility-desk"
+                  ],
+                  "role": "read",
+                  "description": "Special request context."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plant Operations and Logistics",
+      "description": "The plant's supporting operations: materials, maintenance, dispatch and the sustainability programme.",
+      "subGroups": [
+        {
+          "name": "Supply and Dispatch",
+          "description": "Materials in, records out.",
+          "bricks": [
+            {
+              "id": "matl",
+              "name": "Materials and Procurement",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Purchasing and stock of PVC pellets, BioVinyl and recycled compound, nickel and plating chemicals, inner sleeves, board, shrink film and cartons; supplier management.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-purchasing-console",
+                      "name": "Purchasing Console",
+                      "type": "backoffice-interface",
+                      "description": "Buyers manage suppliers and purchase orders."
+                    },
+                    {
+                      "id": "module-purchase-api",
+                      "name": "Purchase API",
+                      "type": "api",
+                      "description": "Material availability and expected receipts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-material-stock-service",
+                      "name": "Material Stock Service",
+                      "type": "stateful-service",
+                      "description": "Stock per material and location."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "material-stock",
+                  "moduleIds": [
+                    "module-material-stock-service",
+                    "module-purchase-api",
+                    "module-purchasing-console"
+                  ],
+                  "role": "own",
+                  "description": "Material stock, suppliers and receipts."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Compound, chemical and packaging suppliers",
+                  "type": "supply",
+                  "interface": "Purchase orders / EDI",
+                  "sourceModuleId": "module-purchasing-console",
+                  "description": "Supply of materials."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "ship",
+              "name": "Dispatch and Shipping",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Ships packed orders immediately (records cannot be stored) to up to three addresses included (five at EUR 5 each extra), including Bertus' warehouse and other distributors; freight quoted per order; EORI checks for UK shipments.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-dispatch-desk",
+                      "name": "Dispatch Desk",
+                      "type": "backoffice-interface",
+                      "description": "Books carriers and prints shipping documents."
+                    },
+                    {
+                      "id": "module-dispatch-api",
+                      "name": "Dispatch API",
+                      "type": "api",
+                      "description": "Shipments, tracking and delivered quantities per order."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-carrier-connector",
+                      "name": "Carrier Connector",
+                      "type": "integration",
+                      "description": "Bookings and tracking with carriers and forwarders."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "fnsh",
+                  "moduleId": "module-packed-events",
+                  "sourceModuleId": "module-dispatch-desk",
+                  "type": "context",
+                  "description": "Ready-to-ship orders."
+                },
+                {
+                  "targetBrickId": "acct",
+                  "moduleId": "module-account-api",
+                  "sourceModuleId": "module-dispatch-desk",
+                  "type": "context",
+                  "description": "Addresses, EORI and customs data."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "shipment",
+                  "moduleIds": [
+                    "module-dispatch-api",
+                    "module-carrier-connector",
+                    "module-dispatch-desk"
+                  ],
+                  "role": "own",
+                  "description": "Shipments and tracking."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Carriers and forwarders",
+                  "type": "logistics",
+                  "interface": "Booking / tracking API",
+                  "sourceModuleId": "module-carrier-connector",
+                  "description": "Transport to customers."
+                },
+                {
+                  "system": "Bertus and other distributors' warehouses",
+                  "type": "partner",
+                  "interface": "Advance shipping notice",
+                  "sourceModuleId": "module-dispatch-desk",
+                  "description": "Goods delivered for distribution (Bertus is an Artone sibling, modeled as an external receiver)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Plant Assets and Sustainability",
+          "description": "Keeping a 1950s-rooted plant running and greener.",
+          "bricks": [
+            {
+              "id": "mntn",
+              "name": "Press and Equipment Maintenance",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Technical service for presses, lathes, galvanic baths, boilers, folding machines and packing lines: preventive maintenance, breakdowns, spare parts and retrofits.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-maintenance-console",
+                      "name": "Maintenance Console",
+                      "type": "backoffice-interface",
+                      "description": "Technicians manage work orders and spare parts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-downtime-consumer",
+                      "name": "Downtime Consumer",
+                      "type": "message-consumer",
+                      "description": "Turns press stops into maintenance work orders."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-asset-register",
+                      "name": "Asset Register",
+                      "type": "stateful-service",
+                      "description": "Equipment, maintenance plans and history."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "prss",
+                  "moduleId": "module-run-record-service",
+                  "sourceModuleId": "module-downtime-consumer",
+                  "type": "context",
+                  "description": "Downtime events."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "equipment-maintenance-log",
+                  "moduleIds": [
+                    "module-asset-register",
+                    "module-maintenance-console"
+                  ],
+                  "role": "own",
+                  "description": "Maintenance history."
+                },
+                {
+                  "assetId": "press-run-record",
+                  "moduleIds": [
+                    "module-downtime-consumer"
+                  ],
+                  "role": "read",
+                  "description": "Stops and cycles."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "sust",
+              "name": "Energy, Waste and Sustainability Reporting",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Tracks the zero-CO2 programme: purchased solar and wind electricity, carbon-neutral gas (since 1 January 2024), steam and cooling-water heat reuse, in-house vinyl regrind, board/paper/plastic recycling, ISCC and FSC chain-of-custody records, and per-order material claims (recycled, BioVinyl).",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-sustainability-page",
+                      "name": "Sustainability Page",
+                      "type": "web-component",
+                      "description": "Public statement of measures and material options."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-sustainability-dashboard",
+                      "name": "Sustainability Dashboard",
+                      "type": "backoffice-interface",
+                      "description": "Energy, waste and certificate tracking for management."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-order-footprint-calculator",
+                      "name": "Order Footprint Calculator",
+                      "type": "stateless-service",
+                      "description": "Estimates material and energy footprint per order (inferred future capability)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-energy-waste-ledger",
+                      "name": "Energy and Waste Ledger",
+                      "type": "stateful-service",
+                      "description": "Energy purchases, consumption and waste streams per period."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "colr",
+                  "moduleId": "module-compound-api",
+                  "sourceModuleId": "module-order-footprint-calculator",
+                  "type": "context",
+                  "description": "Material type per order."
+                },
+                {
+                  "targetBrickId": "prss",
+                  "moduleId": "module-run-record-service",
+                  "sourceModuleId": "module-energy-waste-ledger",
+                  "type": "context",
+                  "description": "Output and scrap volumes."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "energy-and-waste-record",
+                  "moduleIds": [
+                    "module-energy-waste-ledger",
+                    "module-sustainability-dashboard"
+                  ],
+                  "role": "own",
+                  "description": "Energy and waste records."
+                },
+                {
+                  "assetId": "colour-and-compound-recipe",
+                  "moduleIds": [
+                    "module-order-footprint-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Material composition."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Energy suppliers (solar field, wind, carbon-neutral gas)",
+                  "type": "supply",
+                  "interface": "Energy contracts and certificates",
+                  "sourceModuleId": "module-energy-waste-ledger",
+                  "description": "Green energy sourcing."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Studio and Audio Services",
+      "description": "Artone Studio and the mastering services that sit next to the cutting rooms, plus the management view of the plant.",
+      "subGroups": [
+        {
+          "name": "Artone Studio and Mastering",
+          "description": "Recording, direct-to-disc and mastering offered to artists and labels.",
+          "bricks": [
+            {
+              "id": "stud",
+              "name": "Artone Studio Booking and Direct-to-Disc Sessions",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Booking and running sessions in Artone Studio, Haarlem: restored vintage valve recording, mastering and cutting equipment; direct-to-disc recording cut live to lacquer, or recording to tape; brochure and enquiry by phone or email.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-studio-site",
+                      "name": "Studio Site",
+                      "type": "web-component",
+                      "description": "artone-studio.com presentation and enquiry."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-studio-calendar",
+                      "name": "Studio Calendar",
+                      "type": "backoffice-interface",
+                      "description": "Session bookings, engineers and room/lathe allocation."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-session-service",
+                      "name": "Session Service",
+                      "type": "stateful-service",
+                      "description": "Sessions, takes, cut sides and outcomes."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cutr",
+                  "moduleId": "module-cutting-scheduler",
+                  "sourceModuleId": "module-studio-calendar",
+                  "type": "context",
+                  "description": "Direct-to-disc sessions reserve a lathe."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-order-api",
+                  "sourceModuleId": "module-session-service",
+                  "type": "context",
+                  "description": "A session can lead to a pressing order."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "studio-session",
+                  "moduleIds": [
+                    "module-session-service",
+                    "module-studio-calendar"
+                  ],
+                  "role": "own",
+                  "description": "Session bookings and outcomes."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Bands and artists",
+                  "type": "channel-consumer",
+                  "interface": "Enquiry / brochure",
+                  "moduleId": "module-studio-site",
+                  "description": "Artists enquire about direct-to-disc sessions."
+                }
+              ]
+            },
+            {
+              "id": "mstr",
+              "name": "Mastering, Restoration and CD Mastering",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Vinyl-specific mastering and pre-mastering (analogue or digital) sent for approval before cutting, attended sessions, archive restoration and CD mastering; deliverables by FTP, link, CD or USB.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-mastering-desk",
+                      "name": "Mastering Desk",
+                      "type": "backoffice-interface",
+                      "description": "Engineers manage mastering jobs, versions and approvals."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-mastering-job-service",
+                      "name": "Mastering Job Service",
+                      "type": "stateful-service",
+                      "description": "Mastering jobs, versions and customer approvals."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "afil",
+                  "moduleId": "module-file-intake-register",
+                  "sourceModuleId": "module-mastering-job-service",
+                  "type": "context",
+                  "description": "Source audio."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "audio-master",
+                  "moduleIds": [
+                    "module-mastering-job-service",
+                    "module-mastering-desk"
+                  ],
+                  "role": "write",
+                  "description": "Source audio and mastering versions with approvals."
+                },
+                {
+                  "assetId": "cutting-record",
+                  "moduleIds": [
+                    "module-mastering-desk"
+                  ],
+                  "role": "read",
+                  "description": "Cutting notes linked to the approved master."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Plant Insight",
+          "description": "Management information across orders, production and quality.",
+          "bricks": [
+            {
+              "id": "rept",
+              "name": "Plant Performance Analytics",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Management and customer-facing metrics: on-time dispatch vs committed date, lead time from approval, press utilisation, scrap, first-time test-pressing approval, quote conversion, and sustainability indicators.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-plant-dashboard",
+                      "name": "Plant Dashboard",
+                      "type": "web-component",
+                      "description": "Management dashboard of delivery, utilisation, quality and sustainability."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-metrics-pipeline",
+                      "name": "Metrics Pipeline",
+                      "type": "daemon",
+                      "description": "Nightly aggregation from order, schedule, run, quality and dispatch data."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-metrics-store",
+                      "name": "Metrics Store",
+                      "type": "stateful-service",
+                      "description": "Aggregated plant metrics."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-capacity-api",
+                  "sourceModuleId": "module-metrics-pipeline",
+                  "type": "context",
+                  "description": "Committed dates and capacity."
+                },
+                {
+                  "targetBrickId": "ship",
+                  "moduleId": "module-dispatch-api",
+                  "sourceModuleId": "module-metrics-pipeline",
+                  "type": "context",
+                  "description": "Actual dispatch dates."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "plant-performance-metrics",
+                  "moduleIds": [
+                    "module-metrics-store",
+                    "module-metrics-pipeline",
+                    "module-plant-dashboard"
+                  ],
+                  "role": "own",
+                  "description": "Aggregated plant metrics."
+                },
+                {
+                  "assetId": "quality-inspection",
+                  "moduleIds": [
+                    "module-metrics-pipeline"
+                  ],
+                  "role": "read",
+                  "description": "Quality outcomes."
+                },
+                {
+                  "assetId": "quote-request",
+                  "moduleIds": [
+                    "module-metrics-pipeline"
+                  ],
+                  "role": "read",
+                  "description": "Quote conversion."
+                },
+                {
+                  "assetId": "press-run-record",
+                  "moduleIds": [
+                    "module-metrics-pipeline"
+                  ],
+                  "role": "read",
+                  "description": "Output and scrap."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Artone group reporting",
+                  "type": "financial",
+                  "interface": "Management reporting",
+                  "sourceModuleId": "module-metrics-pipeline",
+                  "description": "Plant KPIs reported to the group (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

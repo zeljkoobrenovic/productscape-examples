@@ -1,0 +1,2160 @@
+{
+  "metadata": {
+    "domainId": "artone-label-group",
+    "title": "Product Bricks",
+    "description": "Hierarchical product brick map for Artone Label Group's catalogue exploitation business (Music On Vinyl, Music On CD): title selection and licensing, licensor approvals and royalty accounting, edition development and release, trade sales via the distributor, the label webshop and the collector community. Capabilities are from artone.com, musiconvinyl.com and musiconcd.eu; the internal architecture is inferred. Pressing and distribution are sibling Artone companies modeled as partners."
+  },
+  "rootGroups": [
+    {
+      "name": "Catalogue Acquisition and Rights",
+      "description": "Finding back-catalogue titles worth reissuing, licensing them from majors, estates and artists, and keeping track of what may be sold where and what is owed.",
+      "subGroups": [
+        {
+          "name": "Title Selection and Licensing",
+          "description": "From a fan request or market signal to a signed licence or production-outsourcing agreement.",
+          "bricks": [
+            {
+              "id": "tscn",
+              "name": "Title Scouting and Demand Signals",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Collects candidate titles from fan release requests (the 'Request a Release' forms on musiconvinyl.com and musiconcd.eu), dealer feedback, out-of-print checks, second-hand price signals and sales of comparable titles, and ranks them for the A&R/catalogue team. Implements Artone's 'Product Selection: use market data to make cost-effective decisions' step.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-release-request-form",
+                      "name": "Release Request Form",
+                      "type": "web-component",
+                      "description": "Public 'Got ideas?' forms on both label sites where fans suggest albums that need a vinyl or CD release."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-title-pipeline-board",
+                      "name": "Title Pipeline Board",
+                      "type": "backoffice-interface",
+                      "description": "Catalogue team workspace listing candidate titles with demand score, rights owner, availability status and next action."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-demand-scorer",
+                      "name": "Demand Scorer",
+                      "type": "stateless-service",
+                      "description": "Combines request counts, comparable-title sales, out-of-print status and second-hand prices into a demand score (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-title-candidate-store",
+                      "name": "Title Candidate Service",
+                      "type": "stateful-service",
+                      "description": "System of record for candidate titles and their research notes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-market-price-connector",
+                      "name": "Market Price Connector",
+                      "type": "integration",
+                      "description": "Reads second-hand marketplace and discography data for scarcity and price signals (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "insi",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-demand-scorer",
+                  "type": "context",
+                  "description": "Uses sell-through of comparable reissues to score candidates."
+                },
+                {
+                  "targetBrickId": "rreg",
+                  "moduleId": "module-rights-lookup-api",
+                  "sourceModuleId": "module-title-candidate-store",
+                  "type": "context",
+                  "description": "Checks whether the title is already licensed or blocked."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "title-wishlist",
+                  "moduleIds": [
+                    "module-release-request-form",
+                    "module-title-candidate-store"
+                  ],
+                  "role": "own",
+                  "description": "Fan and dealer requests per title."
+                },
+                {
+                  "assetId": "market-demand-signals",
+                  "moduleIds": [
+                    "module-demand-scorer",
+                    "module-market-price-connector"
+                  ],
+                  "role": "own",
+                  "description": "Scarcity and comparable-sales signals."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Second-hand marketplaces and discographies",
+                  "type": "data-provider",
+                  "interface": "Public listings / API",
+                  "sourceModuleId": "module-market-price-connector",
+                  "description": "Scarcity and price signals for out-of-print titles (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Fans (web)",
+                  "type": "channel-consumer",
+                  "interface": "Request form",
+                  "moduleId": "module-release-request-form",
+                  "description": "Fans propose titles; MOV states a release can never be guaranteed."
+                }
+              ]
+            },
+            {
+              "id": "deal",
+              "name": "Licence and Production Deal Desk",
+              "type": "service",
+              "status": "invest",
+              "description": "Prepares and tracks deals from standard licensing to full production outsourcing: term, territories, formats, royalty rate or production fee, advances, approval rights and sell-off periods. Artone describes flexible service models 'from licensing to full production outsourcing'.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-deal-workspace",
+                      "name": "Deal Workspace",
+                      "type": "backoffice-interface",
+                      "description": "Business-affairs workspace for offers, term sheets and contract status per licensor and title."
+                    },
+                    {
+                      "id": "module-deal-api",
+                      "name": "Deal API",
+                      "type": "api",
+                      "description": "Creates deals and exposes agreed terms to rights, edition planning and royalty accounting."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-deal-model-calculator",
+                      "name": "Deal Model Calculator",
+                      "type": "stateless-service",
+                      "description": "Compares licence (royalty/advance) vs outsourcing (production fee) economics for a title (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-deal-store",
+                      "name": "Deal Service",
+                      "type": "stateful-service",
+                      "description": "System of record for offers and signed deals."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "tscn",
+                  "moduleId": "module-title-candidate-store",
+                  "sourceModuleId": "module-deal-workspace",
+                  "type": "context",
+                  "description": "Deals start from a researched candidate title."
+                },
+                {
+                  "targetBrickId": "rreg",
+                  "moduleId": "module-rights-register",
+                  "sourceModuleId": "module-deal-api",
+                  "type": "composition",
+                  "description": "Signed deals create rights records."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "licence-agreement",
+                  "moduleIds": [
+                    "module-deal-store",
+                    "module-deal-api"
+                  ],
+                  "role": "own",
+                  "description": "Signed licence and outsourcing agreements."
+                },
+                {
+                  "assetId": "market-demand-signals",
+                  "moduleIds": [
+                    "module-deal-model-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Expected volume for deal economics."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Contract and e-signature tool",
+                  "type": "saas",
+                  "interface": "E-signature API",
+                  "sourceModuleId": "module-deal-workspace",
+                  "description": "Contracts are signed electronically (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Licensors (majors, estates, artists)",
+                  "type": "partner",
+                  "interface": "Negotiation",
+                  "moduleId": "module-deal-workspace",
+                  "description": "Licensors negotiate terms with business affairs."
+                }
+              ]
+            },
+            {
+              "id": "rreg",
+              "name": "Rights and Territory Register",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Holds per title and configuration which territories, formats and periods are licensed, sell-off dates and restrictions. MOV's FAQ notes many releases are licensed only for Europe, so the webshop and distributor feeds must respect territory rights.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-rights-lookup-api",
+                      "name": "Rights Lookup API",
+                      "type": "api",
+                      "description": "Answers 'may this product be sold to this country, in this format, today?'"
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-term-expiry-watcher",
+                      "name": "Term Expiry Watcher",
+                      "type": "daemon",
+                      "description": "Warns before licence and sell-off periods end and blocks sale after expiry."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-rights-register",
+                      "name": "Rights Register",
+                      "type": "stateful-service",
+                      "description": "Rights records per title, format, territory and term."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-rights-register",
+                  "type": "context",
+                  "description": "Rights originate from signed deals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "territory-rights",
+                  "moduleIds": [
+                    "module-rights-register",
+                    "module-rights-lookup-api"
+                  ],
+                  "role": "own",
+                  "description": "Territory and term rights per product."
+                },
+                {
+                  "assetId": "licence-agreement",
+                  "moduleIds": [
+                    "module-rights-register"
+                  ],
+                  "role": "read",
+                  "description": "Source terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Licensor Approvals and Accounting",
+          "description": "Keeping licensors in control of their legacy and paid accurately.",
+          "bricks": [
+            {
+              "id": "aprv",
+              "name": "Licensor Approval Workflow",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Routes audio (lacquer references, test pressings), artwork, colour and packaging proofs to the licensor or estate for approval, with comments and versioning. Case studies show approval is central: Sony Legacy approved coloured pressings of the full Bill Withers catalogue.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-approval-inbox",
+                      "name": "Licensor Approval Inbox",
+                      "type": "web-component",
+                      "description": "Licensor-facing view of pending proofs with approve/reject and comments."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-approval-api",
+                      "name": "Approval API",
+                      "type": "api",
+                      "description": "Opens approval requests and reports status to edition planning."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-approval-events",
+                      "name": "Approval Events",
+                      "type": "message-queue",
+                      "description": "Publishes approvals and rejections to dependent workflows."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-approval-store",
+                      "name": "Approval Service",
+                      "type": "stateful-service",
+                      "description": "Approval history per edition, item and version."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-approval-api",
+                  "type": "context",
+                  "description": "Approvals are attached to an edition specification."
+                },
+                {
+                  "targetBrickId": "artw",
+                  "moduleId": "module-artwork-proof-api",
+                  "sourceModuleId": "module-approval-inbox",
+                  "type": "context",
+                  "description": "Artwork proofs to approve."
+                },
+                {
+                  "targetBrickId": "asrc",
+                  "moduleId": "module-audio-reference-api",
+                  "sourceModuleId": "module-approval-inbox",
+                  "type": "context",
+                  "description": "Audio references and test pressings to approve."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "approval-record",
+                  "moduleIds": [
+                    "module-approval-store",
+                    "module-approval-api"
+                  ],
+                  "role": "own",
+                  "description": "Who approved what, when, on which version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Licensors (majors, estates, artists)",
+                  "type": "partner",
+                  "interface": "Approval link",
+                  "moduleId": "module-approval-inbox",
+                  "description": "Licensors approve audio, artwork and colours."
+                }
+              ]
+            },
+            {
+              "id": "roya",
+              "name": "Royalty Accounting and Statements",
+              "type": "service",
+              "status": "invest",
+              "description": "Calculates royalties per licensor from units sold (distributor, webshop, exports) and returns, applies rates, advances and recoupment, and produces periodic statements and payments. Production-outsourcing deals are invoiced instead.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-royalty-desk",
+                      "name": "Royalty Desk",
+                      "type": "backoffice-interface",
+                      "description": "Finance workspace for period close, adjustments and statement approval."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-sales-import-consumer",
+                      "name": "Sales Import Consumer",
+                      "type": "message-consumer",
+                      "description": "Imports distributor sales/returns and webshop orders per period."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-royalty-calculator",
+                      "name": "Royalty Calculator",
+                      "type": "stateless-service",
+                      "description": "Applies deal rates, territories, reserves and recoupment per sale line."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-royalty-ledger",
+                      "name": "Royalty Ledger",
+                      "type": "stateful-service",
+                      "description": "Ledger of earnings, advances, recoupment and payments per licensor."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-finance-integration",
+                      "name": "Finance Integration",
+                      "type": "integration",
+                      "description": "Posts payables and payments to the group finance system."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-royalty-calculator",
+                  "type": "context",
+                  "description": "Rates, advances and terms."
+                },
+                {
+                  "targetBrickId": "sell",
+                  "moduleId": "module-sellthrough-api",
+                  "sourceModuleId": "module-sales-import-consumer",
+                  "type": "context",
+                  "description": "Distributor sales and returns."
+                },
+                {
+                  "targetBrickId": "fulf",
+                  "moduleId": "module-shipment-api",
+                  "sourceModuleId": "module-sales-import-consumer",
+                  "type": "context",
+                  "description": "Shipped webshop orders."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "royalty-ledger",
+                  "moduleIds": [
+                    "module-royalty-ledger",
+                    "module-royalty-calculator"
+                  ],
+                  "role": "own",
+                  "description": "Earnings and balances."
+                },
+                {
+                  "assetId": "royalty-statement",
+                  "moduleIds": [
+                    "module-royalty-desk"
+                  ],
+                  "role": "own",
+                  "description": "Issued statements."
+                },
+                {
+                  "assetId": "licence-agreement",
+                  "moduleIds": [
+                    "module-royalty-calculator"
+                  ],
+                  "role": "read",
+                  "description": "Deal terms."
+                },
+                {
+                  "assetId": "dealer-sell-through",
+                  "moduleIds": [
+                    "module-sales-import-consumer"
+                  ],
+                  "role": "read",
+                  "description": "Units sold and returned via trade."
+                },
+                {
+                  "assetId": "webshop-order",
+                  "moduleIds": [
+                    "module-sales-import-consumer"
+                  ],
+                  "role": "read",
+                  "description": "D2C units sold."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Group finance / ERP",
+                  "type": "internal-system",
+                  "interface": "Payables interface",
+                  "sourceModuleId": "module-finance-integration",
+                  "description": "Licensor payments and accruals (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "lpor",
+              "name": "Licensor Portal",
+              "type": "full-stack",
+              "status": "explore",
+              "description": "Self-service portal where licensors see their titles, editions in progress, approvals, sales by territory and statements. Proposed: no public licensor portal is described on artone.com.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-licensor-dashboard",
+                      "name": "Licensor Dashboard",
+                      "type": "web-component",
+                      "description": "Titles, editions, sales and stock per licensor."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-licensor-bff",
+                      "name": "Licensor BFF",
+                      "type": "bff",
+                      "description": "Aggregates rights, approvals, performance and statements for the portal."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "roya",
+                  "moduleId": "module-royalty-ledger",
+                  "sourceModuleId": "module-licensor-bff",
+                  "type": "context",
+                  "description": "Statements and balances."
+                },
+                {
+                  "targetBrickId": "insi",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-licensor-bff",
+                  "type": "context",
+                  "description": "Sales and stock by title."
+                },
+                {
+                  "targetBrickId": "aprv",
+                  "moduleId": "module-approval-api",
+                  "sourceModuleId": "module-licensor-bff",
+                  "type": "context",
+                  "description": "Pending approvals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "royalty-statement",
+                  "moduleIds": [
+                    "module-licensor-bff"
+                  ],
+                  "role": "read",
+                  "description": "Statements to download."
+                },
+                {
+                  "assetId": "catalogue-performance-mart",
+                  "moduleIds": [
+                    "module-licensor-dashboard"
+                  ],
+                  "role": "read",
+                  "description": "Performance per title."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Licensors (web)",
+                  "type": "channel-consumer",
+                  "interface": "Portal",
+                  "moduleId": "module-licensor-dashboard",
+                  "description": "Licensors check statements and sales."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edition Development and Release",
+      "description": "Turning a licensed title into a premium physical edition and getting it to market on a fixed release date. Manufacturing is done by sibling companies (Record Industry, StyleMathôt) and modeled as a partner.",
+      "subGroups": [
+        {
+          "name": "Product Development",
+          "description": "Audio, artwork, configuration and the manufacturing order.",
+          "bricks": [
+            {
+              "id": "edpl",
+              "name": "Edition Planner",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Defines each edition: format (180g LP, 7\", CD, box set), standard black and limited coloured variants, numbering, edition size, exclusives per channel, packaging and price class. Music On Vinyl lists numbered limited editions such as 'Ltd. 500', 'Ltd. 300' and 'Ltd. 200' and many coloured variants.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-edition-designer",
+                      "name": "Edition Designer",
+                      "type": "backoffice-interface",
+                      "description": "Product manager workspace to define variants, edition sizes and channel allocations."
+                    },
+                    {
+                      "id": "module-edition-api",
+                      "name": "Edition API",
+                      "type": "api",
+                      "description": "Exposes the approved edition specification to production, catalogue and allocation."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-edition-costing",
+                      "name": "Edition Costing",
+                      "type": "stateless-service",
+                      "description": "Estimates unit cost and margin per variant from partner price lists and deal terms (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-edition-store",
+                      "name": "Edition Service",
+                      "type": "stateful-service",
+                      "description": "System of record for edition specifications and their versions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-edition-designer",
+                  "type": "context",
+                  "description": "Allowed formats and approval rights from the deal."
+                },
+                {
+                  "targetBrickId": "tscn",
+                  "moduleId": "module-demand-scorer",
+                  "sourceModuleId": "module-edition-costing",
+                  "type": "context",
+                  "description": "Expected demand sets edition size."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "edition-specification",
+                  "moduleIds": [
+                    "module-edition-store",
+                    "module-edition-api"
+                  ],
+                  "role": "own",
+                  "description": "Variants, sizes, packaging and allocations."
+                },
+                {
+                  "assetId": "market-demand-signals",
+                  "moduleIds": [
+                    "module-edition-costing"
+                  ],
+                  "role": "read",
+                  "description": "Demand to size runs."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "asrc",
+              "name": "Master Sourcing and Audio Preparation",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Locates the best available source (original master tapes, high-resolution transfers from the licensor), manages mastering for vinyl or CD and quality checks; for new recordings, Artone Studio sits next to the label. MOV positions itself on audiophile-grade 180g pressings; MOCD says audio is checked for quality.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-audio-desk",
+                      "name": "Audio Desk",
+                      "type": "backoffice-interface",
+                      "description": "Engineer workspace for source requests, mastering notes and QC results."
+                    },
+                    {
+                      "id": "module-audio-reference-api",
+                      "name": "Audio Reference API",
+                      "type": "api",
+                      "description": "Provides reference files and QC status for approvals and manufacturing."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-master-asset-service",
+                      "name": "Master Asset Service",
+                      "type": "stateful-service",
+                      "description": "Tracks source masters, transfers and approved mastered files per edition."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-licensor-vault-connector",
+                      "name": "Licensor Vault Connector",
+                      "type": "integration",
+                      "description": "Receives transfers from licensor archives and vaults."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-audio-desk",
+                  "type": "context",
+                  "description": "Edition defines format and side split."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "master-audio-asset",
+                  "moduleIds": [
+                    "module-master-asset-service",
+                    "module-audio-reference-api"
+                  ],
+                  "role": "own",
+                  "description": "Source and mastered audio per edition."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Licensor tape vaults and archives",
+                  "type": "partner",
+                  "interface": "File transfer",
+                  "sourceModuleId": "module-licensor-vault-connector",
+                  "description": "Masters and transfers come from the rightsholder."
+                },
+                {
+                  "system": "Mastering engineers",
+                  "type": "partner",
+                  "interface": "File delivery",
+                  "sourceModuleId": "module-audio-desk",
+                  "description": "External mastering where needed."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "artw",
+              "name": "Artwork Recreation and Packaging Design",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Recreates or refines original artwork (often from printed copies when files are lost), designs inserts, obi strips, numbered stickers and premium packaging, and produces print-ready files. MOCD says artwork is refined or sometimes redesigned.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-artwork-proof-viewer",
+                      "name": "Artwork Proof Viewer",
+                      "type": "web-component",
+                      "description": "Proof viewer shared with licensors and product managers."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-design-studio-desk",
+                      "name": "Design Studio Desk",
+                      "type": "backoffice-interface",
+                      "description": "Designer task board per edition."
+                    },
+                    {
+                      "id": "module-artwork-proof-api",
+                      "name": "Artwork Proof API",
+                      "type": "api",
+                      "description": "Serves proofs and print-ready files with versions."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-artwork-asset-service",
+                      "name": "Artwork Asset Service",
+                      "type": "stateful-service",
+                      "description": "Versioned artwork per edition and variant."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-design-studio-desk",
+                  "type": "context",
+                  "description": "Packaging specification per variant."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "artwork-asset",
+                  "moduleIds": [
+                    "module-artwork-asset-service",
+                    "module-artwork-proof-api"
+                  ],
+                  "role": "own",
+                  "description": "Approved artwork and print files."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "mfgo",
+              "name": "Manufacturing Order Bridge",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Sends approved specifications, audio and artwork as pressing, CD-replication and print orders to partner plants (Record Industry, StyleMathôt or third parties), and tracks test pressings, committed dates and delivery into the distribution warehouse.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-manufacturing-order-api",
+                      "name": "Manufacturing Order API",
+                      "type": "api",
+                      "description": "Creates and updates partner manufacturing orders from an approved edition."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-plant-status-consumer",
+                      "name": "Plant Status Consumer",
+                      "type": "message-consumer",
+                      "description": "Receives test-pressing, schedule and delivery events from plants."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-plant-connector",
+                      "name": "Plant Connector",
+                      "type": "integration",
+                      "description": "Exchanges orders and status with the pressing plant and printer."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-manufacturing-order-api",
+                  "type": "context",
+                  "description": "Specification and quantities."
+                },
+                {
+                  "targetBrickId": "asrc",
+                  "moduleId": "module-audio-reference-api",
+                  "sourceModuleId": "module-plant-connector",
+                  "type": "context",
+                  "description": "Mastered files for cutting or replication."
+                },
+                {
+                  "targetBrickId": "artw",
+                  "moduleId": "module-artwork-proof-api",
+                  "sourceModuleId": "module-plant-connector",
+                  "type": "context",
+                  "description": "Print-ready files."
+                },
+                {
+                  "targetBrickId": "aprv",
+                  "moduleId": "module-approval-events",
+                  "sourceModuleId": "module-plant-status-consumer",
+                  "type": "context",
+                  "description": "Production starts only after licensor approval."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "manufacturing-order",
+                  "moduleIds": [
+                    "module-manufacturing-order-api",
+                    "module-plant-status-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Orders and status at partner plants."
+                },
+                {
+                  "assetId": "edition-specification",
+                  "moduleIds": [
+                    "module-manufacturing-order-api"
+                  ],
+                  "role": "read",
+                  "description": "What to make."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Record Industry (pressing partner)",
+                  "type": "partner",
+                  "interface": "Order and status interface",
+                  "sourceModuleId": "module-plant-connector",
+                  "description": "Vinyl pressing, test pressings (sibling company modeled as partner)."
+                },
+                {
+                  "system": "StyleMathôt and CD replicators (print partners)",
+                  "type": "partner",
+                  "interface": "Order interface",
+                  "sourceModuleId": "module-plant-connector",
+                  "description": "Sleeves, inserts, CD replication (partners)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Release Management",
+          "description": "Schedule, product data and the scarce numbered copies.",
+          "bricks": [
+            {
+              "id": "rlpl",
+              "name": "Release Schedule and Product Manager Workspace",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Plans release dates and milestones per edition (approval, manufacturing, solicitation, pre-order, street date) with one personal product manager per project, as Artone's catalogue process describes ('agree a release date', daily coordination with Sales).",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-release-calendar",
+                      "name": "Release Calendar",
+                      "type": "backoffice-interface",
+                      "description": "Monthly release slate across MOV, MOCD and other imprints."
+                    },
+                    {
+                      "id": "module-release-schedule-api",
+                      "name": "Release Schedule API",
+                      "type": "api",
+                      "description": "Publishes milestones and street dates to sales, webshop and marketing."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-release-plan-store",
+                      "name": "Release Plan Service",
+                      "type": "stateful-service",
+                      "description": "Milestones, owners and status per edition."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mfgo",
+                  "moduleId": "module-plant-status-consumer",
+                  "sourceModuleId": "module-release-plan-store",
+                  "type": "context",
+                  "description": "Committed manufacturing dates."
+                },
+                {
+                  "targetBrickId": "aprv",
+                  "moduleId": "module-approval-events",
+                  "sourceModuleId": "module-release-plan-store",
+                  "type": "context",
+                  "description": "Approval milestones."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "release-schedule",
+                  "moduleIds": [
+                    "module-release-plan-store",
+                    "module-release-schedule-api"
+                  ],
+                  "role": "own",
+                  "description": "Release dates and milestones."
+                },
+                {
+                  "assetId": "manufacturing-order",
+                  "moduleIds": [
+                    "module-release-plan-store"
+                  ],
+                  "role": "read",
+                  "description": "Plant dates."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "meta",
+              "name": "Catalogue Metadata and Product Master",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Maintains product records for each edition and variant: catalogue number, EAN/barcode, format, colour, edition size, tracklist, credits, genre, territory and price class, published to the distributor, the webshops and the Music On CD catalogue site.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-product-editor",
+                      "name": "Product Editor",
+                      "type": "backoffice-interface",
+                      "description": "Catalogue staff edit and validate product records."
+                    },
+                    {
+                      "id": "module-product-master-api",
+                      "name": "Product Master API",
+                      "type": "api",
+                      "description": "Serves product data to webshop, distributor feed and catalogue sites."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-product-master-store",
+                      "name": "Product Master Service",
+                      "type": "stateful-service",
+                      "description": "System of record for products and variants."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-product-master-store",
+                  "type": "composition",
+                  "description": "Variants become products."
+                },
+                {
+                  "targetBrickId": "rreg",
+                  "moduleId": "module-rights-lookup-api",
+                  "sourceModuleId": "module-product-master-api",
+                  "type": "context",
+                  "description": "Territory restrictions per product."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-product-master-store",
+                    "module-product-master-api"
+                  ],
+                  "role": "own",
+                  "description": "Products, variants and identifiers."
+                },
+                {
+                  "assetId": "edition-specification",
+                  "moduleIds": [
+                    "module-product-editor"
+                  ],
+                  "role": "read",
+                  "description": "Edition definition."
+                },
+                {
+                  "assetId": "territory-rights",
+                  "moduleIds": [
+                    "module-product-master-api"
+                  ],
+                  "role": "read",
+                  "description": "Saleable territories."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "numb",
+              "name": "Limited Edition Numbering and Allocation",
+              "type": "service",
+              "status": "invest",
+              "description": "Splits each limited edition between channels (dealer stock via the distributor, webshop, MOV exclusives, Record Store Day-type events) and assigns numbers. MOV states that for editions where the first orders get low numbers, low-numbered copies are shipped randomly among those first orders.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-allocation-console",
+                      "name": "Allocation Console",
+                      "type": "backoffice-interface",
+                      "description": "Product managers split edition quantities across channels."
+                    },
+                    {
+                      "id": "module-allocation-api",
+                      "name": "Allocation API",
+                      "type": "api",
+                      "description": "Reserves channel quantities and reports remaining stock per variant."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-number-register",
+                      "name": "Edition Number Register",
+                      "type": "stateful-service",
+                      "description": "Records which numbered copy went to which order or batch."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "edpl",
+                  "moduleId": "module-edition-api",
+                  "sourceModuleId": "module-allocation-console",
+                  "type": "context",
+                  "description": "Edition sizes."
+                },
+                {
+                  "targetBrickId": "preo",
+                  "moduleId": "module-preorder-api",
+                  "sourceModuleId": "module-allocation-api",
+                  "type": "context",
+                  "description": "Webshop pre-order demand."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "edition-number-register",
+                  "moduleIds": [
+                    "module-number-register",
+                    "module-allocation-api"
+                  ],
+                  "role": "own",
+                  "description": "Number ranges and their destinations."
+                },
+                {
+                  "assetId": "edition-specification",
+                  "moduleIds": [
+                    "module-allocation-console"
+                  ],
+                  "role": "read",
+                  "description": "Sizes per variant."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Market and Collector Commerce",
+      "description": "Selling editions through record stores (via the sibling distributor Bertus, modeled as a partner) and directly to collectors through the Music On Vinyl webshop, and building the collector community.",
+      "subGroups": [
+        {
+          "name": "Trade Sales",
+          "description": "Reaching record stores and online retailers.",
+          "bricks": [
+            {
+              "id": "sell",
+              "name": "Distributor Sell-in and Sell-through Sync",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Publishes new and upcoming editions to the distributor for solicitation, receives pre-order totals, stock, sales and returns per account and territory. MOV states shops cannot buy directly; the main distributor is Bertus Distribution.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-sellthrough-api",
+                      "name": "Sell-through API",
+                      "type": "api",
+                      "description": "Exposes trade sales, returns and stock per product to royalty, analytics and allocation."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-distributor-report-consumer",
+                      "name": "Distributor Report Consumer",
+                      "type": "message-consumer",
+                      "description": "Imports periodic sales, stock and pre-order reports."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-distributor-connector",
+                      "name": "Distributor Connector",
+                      "type": "integration",
+                      "description": "Sends product data and new-release solicitations to the distributor."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-product-master-api",
+                  "sourceModuleId": "module-distributor-connector",
+                  "type": "context",
+                  "description": "Product data for solicitation."
+                },
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-schedule-api",
+                  "sourceModuleId": "module-distributor-connector",
+                  "type": "context",
+                  "description": "Street dates."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dealer-sell-through",
+                  "moduleIds": [
+                    "module-sellthrough-api",
+                    "module-distributor-report-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Trade sales and returns."
+                },
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-distributor-connector"
+                  ],
+                  "role": "read",
+                  "description": "Products to sell."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Bertus Distribution (distribution partner)",
+                  "type": "partner",
+                  "interface": "Product feed / sales reports",
+                  "sourceModuleId": "module-distributor-connector",
+                  "description": "Sibling distributor modeled as partner."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "stlc",
+              "name": "Store Locator and Dealer Directory",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Store locator on musiconvinyl.com and musiconcd.eu that points fans to European record stores carrying the labels, and a 'Become a dealer' path to the distributor.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-store-locator-map",
+                      "name": "Store Locator",
+                      "type": "web-component",
+                      "description": "Fan-facing map and search for stores."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-dealer-directory",
+                      "name": "Dealer Directory",
+                      "type": "stateful-service",
+                      "description": "Stores carrying the labels with location and categories."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "sell",
+                  "moduleId": "module-sellthrough-api",
+                  "sourceModuleId": "module-dealer-directory",
+                  "type": "context",
+                  "description": "Active accounts from the distributor."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dealer-directory-entry",
+                  "moduleIds": [
+                    "module-dealer-directory",
+                    "module-store-locator-map"
+                  ],
+                  "role": "own",
+                  "description": "Store listings."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Fans (web)",
+                  "type": "channel-consumer",
+                  "interface": "Store locator",
+                  "moduleId": "module-store-locator-map",
+                  "description": "Fans find a local shop."
+                }
+              ]
+            },
+            {
+              "id": "mktg",
+              "name": "Release Marketing and Promotion",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Plans social media, online reviews, newsletter features and in-store placement around release dates, as Artone's catalogue process describes, plus press and promo (pr@musiconvinyl.com).",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-planner",
+                      "name": "Campaign Planner",
+                      "type": "backoffice-interface",
+                      "description": "Plans assets and channels per release."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-audience-selector",
+                      "name": "Audience Selector",
+                      "type": "stateless-service",
+                      "description": "Selects newsletter segments by genre and artist interest (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-social-connector",
+                      "name": "Social and Email Connector",
+                      "type": "integration",
+                      "description": "Publishes to social channels and the email platform."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-schedule-api",
+                  "sourceModuleId": "module-campaign-planner",
+                  "type": "context",
+                  "description": "Release timing."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-collector-profile-api",
+                  "sourceModuleId": "module-audience-selector",
+                  "type": "context",
+                  "description": "Consented collector segments."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "campaign-calendar",
+                  "moduleIds": [
+                    "module-campaign-planner"
+                  ],
+                  "role": "own",
+                  "description": "Campaigns and placements per release."
+                },
+                {
+                  "assetId": "collector-profile",
+                  "moduleIds": [
+                    "module-audience-selector"
+                  ],
+                  "role": "read",
+                  "description": "Consented interests."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Social platforms (Facebook, Instagram, YouTube)",
+                  "type": "channel-provider",
+                  "interface": "Publishing APIs",
+                  "sourceModuleId": "module-social-connector",
+                  "description": "Official MOV and MOCD channels."
+                },
+                {
+                  "system": "Email service provider",
+                  "type": "saas",
+                  "interface": "Email API",
+                  "sourceModuleId": "module-social-connector",
+                  "description": "Newsletter delivery (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Webshop (D2C)",
+          "description": "The Music On Vinyl webshop: storefront, pre-orders, checkout and fulfilment.",
+          "bricks": [
+            {
+              "id": "shop",
+              "name": "Label Webshop Storefront",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Music On Vinyl storefront with collections (Pre-Order, New Releases, Back In Stock, Collected, Sale, Artone Signature, Exclusives), 14 genre collections, English/French/German/Dutch, EUR pricing and accounts. Inferred to run on a hosted commerce platform.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-storefront",
+                      "name": "Storefront",
+                      "type": "web-component",
+                      "description": "Browse, search, product pages, collections and accounts."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-storefront-bff",
+                      "name": "Storefront BFF",
+                      "type": "bff",
+                      "description": "Merges product, stock, rights and pre-order state for pages."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-territory-gate",
+                      "name": "Territory Gate",
+                      "type": "stateless-service",
+                      "description": "Hides or blocks products not licensed for the shopper's country."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-product-master-api",
+                  "sourceModuleId": "module-storefront-bff",
+                  "type": "context",
+                  "description": "Product data."
+                },
+                {
+                  "targetBrickId": "rreg",
+                  "moduleId": "module-rights-lookup-api",
+                  "sourceModuleId": "module-territory-gate",
+                  "type": "context",
+                  "description": "Many titles are licensed only for Europe."
+                },
+                {
+                  "targetBrickId": "numb",
+                  "moduleId": "module-allocation-api",
+                  "sourceModuleId": "module-storefront-bff",
+                  "type": "context",
+                  "description": "Remaining webshop allocation."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "product-master",
+                  "moduleIds": [
+                    "module-storefront-bff"
+                  ],
+                  "role": "read",
+                  "description": "Product pages."
+                },
+                {
+                  "assetId": "territory-rights",
+                  "moduleIds": [
+                    "module-territory-gate"
+                  ],
+                  "role": "read",
+                  "description": "Country gating."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Hosted commerce platform",
+                  "type": "saas",
+                  "interface": "Storefront platform",
+                  "sourceModuleId": "module-storefront",
+                  "description": "Storefront platform (inferred from storefront patterns)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Collectors (web)",
+                  "type": "channel-consumer",
+                  "interface": "Website",
+                  "moduleId": "module-storefront",
+                  "description": "Collectors browse and buy."
+                }
+              ]
+            },
+            {
+              "id": "preo",
+              "name": "Pre-order and Drop Management",
+              "type": "service",
+              "status": "invest",
+              "description": "Runs pre-orders with expected release dates, ships pre-orders a few days before release, and handles mixed carts (MOV ships the whole order on the latest pre-order date). Protects limited drops against overselling.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-preorder-api",
+                      "name": "Pre-order API",
+                      "type": "api",
+                      "description": "Opens, caps and closes pre-orders per variant."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-release-date-watcher",
+                      "name": "Release Date Watcher",
+                      "type": "daemon",
+                      "description": "Moves pre-orders to fulfilment when stock arrives and the dispatch window opens."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-preorder-book",
+                      "name": "Pre-order Book",
+                      "type": "stateful-service",
+                      "description": "Pre-orders per variant with their promised dates."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-schedule-api",
+                  "sourceModuleId": "module-release-date-watcher",
+                  "type": "context",
+                  "description": "Release dates."
+                },
+                {
+                  "targetBrickId": "numb",
+                  "moduleId": "module-allocation-api",
+                  "sourceModuleId": "module-preorder-api",
+                  "type": "context",
+                  "description": "Caps from channel allocation."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "webshop-order",
+                  "moduleIds": [
+                    "module-preorder-book"
+                  ],
+                  "role": "read",
+                  "description": "Pre-ordered lines."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "chko",
+              "name": "Checkout, Payments and Shipping Rates",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Cart, checkout and payments (cards, PayPal, Apple Pay, Google Pay, iDEAL Wero, Klarna, Bancontact and others) with shipping calculated by country and number of items; duties are the customer's responsibility outside the EU.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-checkout",
+                      "name": "Checkout",
+                      "type": "web-component",
+                      "description": "Cart, address, shipping and payment."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-shipping-rate-calculator",
+                      "name": "Shipping Rate Calculator",
+                      "type": "stateless-service",
+                      "description": "Rates by country band and items (e.g. EUR 7.50 NL/BE/DE, EUR 25 US)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-order-service",
+                      "name": "Order Service",
+                      "type": "stateful-service",
+                      "description": "Webshop orders and payment status."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "preo",
+                  "moduleId": "module-preorder-api",
+                  "sourceModuleId": "module-order-service",
+                  "type": "context",
+                  "description": "Pre-order rules for mixed carts."
+                },
+                {
+                  "targetBrickId": "shop",
+                  "moduleId": "module-territory-gate",
+                  "sourceModuleId": "module-checkout",
+                  "type": "context",
+                  "description": "Final territory check."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "webshop-order",
+                  "moduleIds": [
+                    "module-order-service"
+                  ],
+                  "role": "own",
+                  "description": "Webshop orders."
+                },
+                {
+                  "assetId": "collector-profile",
+                  "moduleIds": [
+                    "module-checkout"
+                  ],
+                  "role": "read",
+                  "description": "Account and address."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Payment service providers",
+                  "type": "payment",
+                  "interface": "Payment API",
+                  "sourceModuleId": "module-checkout",
+                  "description": "Card, wallet and pay-later methods."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "fulf",
+              "name": "Webshop Fulfilment Bridge",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Sends paid orders to the Netherlands warehouse, receives shipment and tracking events, and supports randomised dispatch of low-numbered copies. MOV ships to over 40 countries from its warehouse in the Netherlands via DPD and FedEx.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-shipment-api",
+                      "name": "Shipment API",
+                      "type": "api",
+                      "description": "Shipment status per order for care, royalty and the customer."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-warehouse-event-consumer",
+                      "name": "Warehouse Event Consumer",
+                      "type": "message-consumer",
+                      "description": "Picks, packs, dispatches and tracking numbers."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-warehouse-carrier-connector",
+                      "name": "Warehouse and Carrier Connector",
+                      "type": "integration",
+                      "description": "Order release to the warehouse and labels for DPD/FedEx."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "chko",
+                  "moduleId": "module-order-service",
+                  "sourceModuleId": "module-warehouse-carrier-connector",
+                  "type": "context",
+                  "description": "Paid orders."
+                },
+                {
+                  "targetBrickId": "numb",
+                  "moduleId": "module-number-register",
+                  "sourceModuleId": "module-warehouse-event-consumer",
+                  "type": "context",
+                  "description": "Which numbered copy ships with which order."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "webshop-order",
+                  "moduleIds": [
+                    "module-shipment-api"
+                  ],
+                  "role": "read",
+                  "description": "Order lines."
+                },
+                {
+                  "assetId": "shipment-record",
+                  "moduleIds": [
+                    "module-warehouse-event-consumer",
+                    "module-shipment-api"
+                  ],
+                  "role": "own",
+                  "description": "Dispatch and tracking."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Distribution warehouse (Netherlands)",
+                  "type": "partner",
+                  "interface": "Order / event interface",
+                  "sourceModuleId": "module-warehouse-carrier-connector",
+                  "description": "Group warehouse modeled as partner."
+                },
+                {
+                  "system": "Carriers (DPD, FedEx)",
+                  "type": "logistics",
+                  "interface": "Label and tracking APIs",
+                  "sourceModuleId": "module-warehouse-carrier-connector",
+                  "description": "Parcel delivery."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "care",
+              "name": "Collector Customer Service",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Handles order changes and cancellations (service@musiconvinyl.com; no cancellation once preparation has started), damaged or missing items, returns and refunds, and licensing or general questions (info@).",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-care-desk",
+                      "name": "Care Desk",
+                      "type": "backoffice-interface",
+                      "description": "Case handling with order and shipment context."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-case-service",
+                      "name": "Case Service",
+                      "type": "stateful-service",
+                      "description": "Cases with category, outcome and refunds."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "fulf",
+                  "moduleId": "module-shipment-api",
+                  "sourceModuleId": "module-care-desk",
+                  "type": "context",
+                  "description": "Tracking and dispatch status."
+                },
+                {
+                  "targetBrickId": "chko",
+                  "moduleId": "module-order-service",
+                  "sourceModuleId": "module-care-desk",
+                  "type": "context",
+                  "description": "Order and payment details."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "service-case",
+                  "moduleIds": [
+                    "module-case-service"
+                  ],
+                  "role": "own",
+                  "description": "Collector cases."
+                },
+                {
+                  "assetId": "collector-profile",
+                  "moduleIds": [
+                    "module-care-desk"
+                  ],
+                  "role": "read",
+                  "description": "Customer contact."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Collectors (email)",
+                  "type": "channel-consumer",
+                  "interface": "Email",
+                  "moduleId": "module-care-desk",
+                  "description": "Service requests by email."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Collector Community and Insight",
+          "description": "Knowing collectors and the catalogue's performance.",
+          "bricks": [
+            {
+              "id": "comm",
+              "name": "Collector Community and CRM",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Newsletter (10% off a first order), accounts, reviews, social community and request history in one consented collector profile, so the label knows which genres, artists and variants each collector follows.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-newsletter-signup",
+                      "name": "Newsletter Signup",
+                      "type": "web-component",
+                      "description": "Signup with first-order discount and language choice."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-collector-profile-api",
+                      "name": "Collector Profile API",
+                      "type": "api",
+                      "description": "Consent-aware read of collector interests for marketing and scouting."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-collector-profile-store",
+                      "name": "Collector Profile Service",
+                      "type": "stateful-service",
+                      "description": "Profiles, consents, interests and purchase summary."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "chko",
+                  "moduleId": "module-order-service",
+                  "sourceModuleId": "module-collector-profile-store",
+                  "type": "context",
+                  "description": "Purchase history."
+                },
+                {
+                  "targetBrickId": "tscn",
+                  "moduleId": "module-release-request-form",
+                  "sourceModuleId": "module-collector-profile-store",
+                  "type": "context",
+                  "description": "Requests as interest signals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "collector-profile",
+                  "moduleIds": [
+                    "module-collector-profile-store",
+                    "module-collector-profile-api"
+                  ],
+                  "role": "own",
+                  "description": "Collector profiles and consent."
+                },
+                {
+                  "assetId": "title-wishlist",
+                  "moduleIds": [
+                    "module-collector-profile-store"
+                  ],
+                  "role": "read",
+                  "description": "Requests made by the collector."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Collectors (web)",
+                  "type": "channel-consumer",
+                  "interface": "Newsletter and account",
+                  "moduleId": "module-newsletter-signup",
+                  "description": "Collectors sign up and manage preferences."
+                }
+              ]
+            },
+            {
+              "id": "insi",
+              "name": "Catalogue Performance Analytics",
+              "type": "service",
+              "status": "invest",
+              "description": "Combines trade sell-through, webshop sales, returns, stock and sell-out speed per edition and variant to decide represses, edition sizes and future title choices, and feeds licensor reporting.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-performance-dashboard",
+                      "name": "Performance Dashboard",
+                      "type": "backoffice-interface",
+                      "description": "Title, variant, imprint and channel performance."
+                    },
+                    {
+                      "id": "module-performance-api",
+                      "name": "Performance API",
+                      "type": "api",
+                      "description": "Performance metrics for scouting, costing and the licensor portal."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-nightly-mart-builder",
+                      "name": "Nightly Mart Builder",
+                      "type": "daemon",
+                      "description": "Builds the performance mart from sales, orders and stock."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "sell",
+                  "moduleId": "module-sellthrough-api",
+                  "sourceModuleId": "module-nightly-mart-builder",
+                  "type": "context",
+                  "description": "Trade sales."
+                },
+                {
+                  "targetBrickId": "fulf",
+                  "moduleId": "module-shipment-api",
+                  "sourceModuleId": "module-nightly-mart-builder",
+                  "type": "context",
+                  "description": "D2C sales."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "catalogue-performance-mart",
+                  "moduleIds": [
+                    "module-nightly-mart-builder",
+                    "module-performance-api"
+                  ],
+                  "role": "own",
+                  "description": "Performance per product."
+                },
+                {
+                  "assetId": "dealer-sell-through",
+                  "moduleIds": [
+                    "module-nightly-mart-builder"
+                  ],
+                  "role": "read",
+                  "description": "Trade input."
+                },
+                {
+                  "assetId": "webshop-order",
+                  "moduleIds": [
+                    "module-nightly-mart-builder"
+                  ],
+                  "role": "read",
+                  "description": "D2C input."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

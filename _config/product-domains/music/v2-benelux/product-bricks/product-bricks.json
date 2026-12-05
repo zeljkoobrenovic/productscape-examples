@@ -1,0 +1,2213 @@
+{
+  "metadata": {
+    "domainId": "v2-benelux",
+    "title": "Product Bricks",
+    "description": "Hierarchical product brick map for V2 Records Benelux: A&R and deals, release and product delivery, territory marketing and promotion, and royalties and performance data. Services, deal models and offices are from v2benelux.com and artone.com; pressing, physical distribution and D2C are modeled as partner integrations; the internal architecture is inferred."
+  },
+  "rootGroups": [
+    {
+      "name": "A&R and Deals",
+      "description": "Finding and signing repertoire and agreeing on which deal model (record deal, licence, joint venture or label services) governs each artist, label and title.",
+      "subGroups": [
+        {
+          "name": "Repertoire and Artist Development",
+          "description": "The A&R pipeline: which artists and projects V2 Benelux pursues, signs and develops over several releases.",
+          "bricks": [
+            {
+              "id": "scou",
+              "name": "A&R Pipeline and Artist Development",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Tracks prospective domestic artists, international artists seeking a Benelux/France/Germany partner and partner-label release schedules; records listening notes, market data and decisions, and keeps a multi-release development plan for signed artists.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-ar-pipeline-board",
+                      "name": "A&R Pipeline Board",
+                      "type": "web-component",
+                      "description": "Kanban of prospects from first listen to offer, with notes, demos and owner."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-ar-pipeline-api",
+                      "name": "A&R Pipeline API",
+                      "type": "api",
+                      "description": "Prospects, decisions and development plans for planning and deal tools."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-market-signal-scorer",
+                      "name": "Market Signal Scorer",
+                      "type": "stateless-service",
+                      "description": "Combines streaming, social, airplay and live signals into a prospect summary (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-artist-development-store",
+                      "name": "Artist Development Service",
+                      "type": "stateful-service",
+                      "description": "System of record for prospects, signed artists and their multi-release plans."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-market-signal-scorer",
+                  "type": "context",
+                  "description": "Reads existing streaming and chart data for prospects and signed artists."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "artist-profile",
+                  "moduleIds": [
+                    "module-artist-development-store",
+                    "module-ar-pipeline-api"
+                  ],
+                  "role": "own",
+                  "description": "Artist and project records from prospect to signed."
+                },
+                {
+                  "assetId": "repertoire-pipeline",
+                  "moduleIds": [
+                    "module-artist-development-store",
+                    "module-ar-pipeline-board"
+                  ],
+                  "role": "own",
+                  "description": "Prospects, decisions and A&R notes."
+                },
+                {
+                  "assetId": "streaming-and-sales-report",
+                  "moduleIds": [
+                    "module-market-signal-scorer"
+                  ],
+                  "role": "read",
+                  "description": "Signals for prospect evaluation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Streaming and social data services",
+                  "type": "data-provider",
+                  "interface": "Public/partner analytics APIs",
+                  "sourceModuleId": "module-market-signal-scorer",
+                  "description": "Audience signals for prospects (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Deals and Rights",
+          "description": "Contracts in the four deal models and the territory rights they grant.",
+          "bricks": [
+            {
+              "id": "deal",
+              "name": "Deal Desk and Contract Models",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Builds offers and contracts for the deal models Artone names — traditional record deal, joint venture, licence or label services / production outsourcing — with royalty rates, advances, recoupable costs, marketing commitments, term and territories.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-deal-workbench",
+                      "name": "Deal Workbench",
+                      "type": "backoffice-interface",
+                      "description": "Business-affairs workspace to model offers, compare deal types and track approvals."
+                    },
+                    {
+                      "id": "module-deal-api",
+                      "name": "Deal API",
+                      "type": "api",
+                      "description": "Approved deal terms for planning, budgeting and royalty accounting."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-deal-economics-calculator",
+                      "name": "Deal Economics Calculator",
+                      "type": "stateless-service",
+                      "description": "Projects break-even, recoupment and partner share per deal model."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-contract-store",
+                      "name": "Contract Service",
+                      "type": "stateful-service",
+                      "description": "System of record for contracts, amendments and options."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-deal-economics-calculator",
+                  "type": "context",
+                  "description": "Uses comparable release performance in projections."
+                },
+                {
+                  "targetBrickId": "rght",
+                  "moduleId": "module-rights-api",
+                  "sourceModuleId": "module-contract-store",
+                  "type": "event",
+                  "description": "Publishes granted territories and terms to the rights register."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "deal-contract",
+                  "moduleIds": [
+                    "module-contract-store",
+                    "module-deal-api",
+                    "module-deal-workbench"
+                  ],
+                  "role": "own",
+                  "description": "Contracts and their commercial terms."
+                },
+                {
+                  "assetId": "artist-profile",
+                  "moduleIds": [
+                    "module-deal-workbench"
+                  ],
+                  "role": "read",
+                  "description": "Who the deal is with."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Legal counsel and artist lawyers",
+                  "type": "partner",
+                  "interface": "Contract documents",
+                  "sourceModuleId": "module-deal-workbench",
+                  "description": "Negotiation drafts exchanged with the artist or label side."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "rght",
+              "name": "Rights and Territory Register",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Records which recordings V2 Benelux may exploit, in which territories (Benelux, France, Germany and beyond), formats and periods, under which contract, and which approvals the rightsholder keeps; gates release planning, delivery and reissues.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-rights-api",
+                      "name": "Rights API",
+                      "type": "api",
+                      "description": "Answers 'may we release this title in this format in this territory now?'."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-rights-expiry-monitor",
+                      "name": "Rights Expiry Monitor",
+                      "type": "daemon",
+                      "description": "Flags licences and options nearing expiry."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-rights-register",
+                      "name": "Rights Register",
+                      "type": "stateful-service",
+                      "description": "Territory, format and term rights per recording and product."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "territory-rights",
+                  "moduleIds": [
+                    "module-rights-register",
+                    "module-rights-api",
+                    "module-rights-expiry-monitor"
+                  ],
+                  "role": "own",
+                  "description": "Exploitation rights per recording, territory and term."
+                },
+                {
+                  "assetId": "deal-contract",
+                  "moduleIds": [
+                    "module-rights-register"
+                  ],
+                  "role": "read",
+                  "description": "Source contract for each right."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Release and Product",
+      "description": "Turning signed repertoire into release-ready products and delivering them to digital services, physical retail (via the group's distribution partner) and fan shops.",
+      "subGroups": [
+        {
+          "name": "Release Management",
+          "description": "The shared release plan run by a dedicated product manager, and the metadata and assets behind every product.",
+          "bricks": [
+            {
+              "id": "rlpl",
+              "name": "Release Planning Workspace",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Shared plan per release or campaign run by the project's product manager: formats chosen with market data, product development, manufacturing slot, release date, pre-sale, promo and launch milestones, owners and dependencies across digital, physical and promotion.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-release-plan-board",
+                      "name": "Release Plan Board",
+                      "type": "web-component",
+                      "description": "Timeline of milestones visible to artist teams and partner labels."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-release-plan-api",
+                      "name": "Release Plan API",
+                      "type": "api",
+                      "description": "Milestones and dates consumed by delivery, sell-in and campaign bricks."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-release-events",
+                      "name": "Release Events",
+                      "type": "message-queue",
+                      "description": "Publishes plan changes to subscribing bricks."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-critical-path-checker",
+                      "name": "Critical Path Checker",
+                      "type": "stateless-service",
+                      "description": "Warns when a milestone threatens the release date (e.g. late masters, missing artwork, unavailable press slot)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-release-plan-store",
+                      "name": "Release Plan Service",
+                      "type": "stateful-service",
+                      "description": "System of record for release plans and their versions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rght",
+                  "moduleId": "module-rights-api",
+                  "sourceModuleId": "module-critical-path-checker",
+                  "type": "context",
+                  "description": "Checks the release is cleared for each planned territory."
+                },
+                {
+                  "targetBrickId": "prod",
+                  "moduleId": "module-physical-order-api",
+                  "sourceModuleId": "module-critical-path-checker",
+                  "type": "context",
+                  "description": "Reads manufacturing slot and delivery date."
+                },
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-release-plan-store",
+                  "type": "context",
+                  "description": "Deal terms set budgets and approvals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "release-plan",
+                  "moduleIds": [
+                    "module-release-plan-store",
+                    "module-release-plan-api",
+                    "module-release-plan-board"
+                  ],
+                  "role": "own",
+                  "description": "Plan, milestones and dates per release."
+                },
+                {
+                  "assetId": "territory-rights",
+                  "moduleIds": [
+                    "module-critical-path-checker"
+                  ],
+                  "role": "read",
+                  "description": "Territory clearance."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Artist teams and partner labels (web)",
+                  "type": "channel-consumer",
+                  "interface": "Shared plan view",
+                  "moduleId": "module-release-plan-board",
+                  "description": "Partners follow and comment on the plan."
+                }
+              ]
+            },
+            {
+              "id": "meta",
+              "name": "Release Metadata and Asset Hub",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Master metadata (ISRC, UPC/EAN, credits, tracklists, genres, release dates per territory) and media assets (audio masters, artwork, press photos, videos, liner notes) for each product, validated once and reused by delivery, physical ordering, promo and stores.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-metadata-editor",
+                      "name": "Metadata Editor",
+                      "type": "backoffice-interface",
+                      "description": "Product managers create and enrich product records."
+                    },
+                    {
+                      "id": "module-metadata-api",
+                      "name": "Metadata API",
+                      "type": "api",
+                      "description": "Read access to products, tracks and assets."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-metadata-validator",
+                      "name": "Metadata Validator",
+                      "type": "stateless-service",
+                      "description": "Checks codes, credits and DSP style guides before delivery."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-product-master",
+                      "name": "Product Master",
+                      "type": "stateful-service",
+                      "description": "System of record for products, tracks and codes."
+                    },
+                    {
+                      "id": "module-asset-store",
+                      "name": "Asset Store",
+                      "type": "stateful-service",
+                      "description": "Audio, artwork, photo and video files with versions and usage rights."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-plan-api",
+                  "sourceModuleId": "module-product-master",
+                  "type": "context",
+                  "description": "Release dates and formats come from the plan."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "release-metadata",
+                  "moduleIds": [
+                    "module-product-master",
+                    "module-metadata-api",
+                    "module-metadata-validator",
+                    "module-metadata-editor"
+                  ],
+                  "role": "own",
+                  "description": "Codes, credits, dates and tracklists."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-asset-store",
+                    "module-metadata-api"
+                  ],
+                  "role": "own",
+                  "description": "Audio, artwork and promo media files."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Code agencies (ISRC/GS1)",
+                  "type": "registry",
+                  "interface": "Code allocation",
+                  "sourceModuleId": "module-product-master",
+                  "description": "ISRC and barcode allocation."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Channel Delivery",
+          "description": "Getting the product to digital services, physical retail and fan shops through partners in the Artone group and beyond.",
+          "bricks": [
+            {
+              "id": "dlvr",
+              "name": "Digital Delivery and Pre-save",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Packages audio, artwork and metadata and delivers releases, pre-saves and takedowns to streaming and download services through a digital distribution partner; receives delivery status and DSP-side errors.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-delivery-api",
+                      "name": "Delivery API",
+                      "type": "api",
+                      "description": "Requests deliveries, updates and takedowns for products."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-delivery-status-consumer",
+                      "name": "Delivery Status Consumer",
+                      "type": "message-consumer",
+                      "description": "Ingests acknowledgements and errors from the distribution partner."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-delivery-tracker",
+                      "name": "Delivery Tracker",
+                      "type": "stateful-service",
+                      "description": "Status of each product per service and territory."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-distribution-partner-connector",
+                      "name": "Digital Distribution Partner Connector",
+                      "type": "integration",
+                      "description": "DDEX-style packages to the digital distribution partner (inferred standard)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-distribution-partner-connector",
+                  "type": "context",
+                  "description": "Uses validated metadata and assets."
+                },
+                {
+                  "targetBrickId": "rght",
+                  "moduleId": "module-rights-api",
+                  "sourceModuleId": "module-delivery-api",
+                  "type": "context",
+                  "description": "Only cleared territories are delivered."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "digital-delivery-status",
+                  "moduleIds": [
+                    "module-delivery-tracker",
+                    "module-delivery-status-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Per-service delivery status."
+                },
+                {
+                  "assetId": "release-metadata",
+                  "moduleIds": [
+                    "module-distribution-partner-connector"
+                  ],
+                  "role": "read",
+                  "description": "Product data for packages."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-distribution-partner-connector"
+                  ],
+                  "role": "read",
+                  "description": "Audio and artwork for packages."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Digital distribution partner / aggregator",
+                  "type": "partner",
+                  "interface": "DDEX-style delivery",
+                  "sourceModuleId": "module-distribution-partner-connector",
+                  "description": "Delivers to streaming and download services."
+                },
+                {
+                  "system": "Streaming services (DSPs)",
+                  "type": "channel",
+                  "interface": "Via distribution partner",
+                  "sourceModuleId": "module-distribution-partner-connector",
+                  "description": "Final destination of digital releases."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "prod",
+              "name": "Physical Product Ordering",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Specifies and orders vinyl and CD products (formats, colour variants, packaging chosen with the plant) from the pressing partner, tracks test-pressing approval and delivery into the distribution partner's warehouse.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-product-spec-form",
+                      "name": "Product Specification Form",
+                      "type": "backoffice-interface",
+                      "description": "Product managers define format, variant, packaging and quantity."
+                    },
+                    {
+                      "id": "module-physical-order-api",
+                      "name": "Physical Order API",
+                      "type": "api",
+                      "description": "Order status, approval state and delivery date for planning."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-physical-order-store",
+                      "name": "Physical Order Service",
+                      "type": "stateful-service",
+                      "description": "Orders, specifications and approvals."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-pressing-partner-connector",
+                      "name": "Pressing Partner Connector",
+                      "type": "integration",
+                      "description": "Sends orders and receives status from the pressing and print partner (Record Industry / StyleMathôt in the group)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-product-spec-form",
+                  "type": "context",
+                  "description": "Barcodes, artwork and audio for the product."
+                },
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-plan-api",
+                  "sourceModuleId": "module-physical-order-store",
+                  "type": "context",
+                  "description": "Delivery date needed for the release date."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "physical-product-order",
+                  "moduleIds": [
+                    "module-physical-order-store",
+                    "module-physical-order-api",
+                    "module-product-spec-form"
+                  ],
+                  "role": "own",
+                  "description": "Manufacturing orders and approvals."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-pressing-partner-connector"
+                  ],
+                  "role": "read",
+                  "description": "Audio and print files sent to the plant."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Pressing and print partner",
+                  "type": "partner",
+                  "interface": "Order and status exchange",
+                  "sourceModuleId": "module-pressing-partner-connector",
+                  "description": "Manufactures vinyl/CD and packaging."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "sell",
+              "name": "Physical Sell-in Coordination",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Prepares new-release information for the distribution partner's sales teams, sets dealer price class and street date, receives pre-order totals and stock positions, and agrees quantities and retail marketing (shop campaigns, Record Store Day titles).",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-sell-in-sheet-editor",
+                      "name": "Sell-in Sheet Editor",
+                      "type": "backoffice-interface",
+                      "description": "Creates new-release information sheets and retail marketing requests."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-preorder-stock-consumer",
+                      "name": "Pre-order and Stock Consumer",
+                      "type": "message-consumer",
+                      "description": "Ingests pre-orders, sales and stock from the distribution partner."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-sell-in-tracker",
+                      "name": "Sell-in Tracker",
+                      "type": "stateful-service",
+                      "description": "Pre-order totals, allocations and retail marketing per release."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-distribution-partner-feed",
+                      "name": "Distribution Partner Feed",
+                      "type": "integration",
+                      "description": "Product and order data exchange with the physical distributor (Bertus in the group)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-sell-in-sheet-editor",
+                  "type": "context",
+                  "description": "Product data for sell-in sheets."
+                },
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-plan-api",
+                  "sourceModuleId": "module-sell-in-tracker",
+                  "type": "context",
+                  "description": "Street date and sell-in milestones."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "sell-in-and-stock",
+                  "moduleIds": [
+                    "module-sell-in-tracker",
+                    "module-preorder-stock-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Pre-orders, sales and stock by territory."
+                },
+                {
+                  "assetId": "release-metadata",
+                  "moduleIds": [
+                    "module-distribution-partner-feed"
+                  ],
+                  "role": "read",
+                  "description": "Product records sent to distribution."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Physical distribution partner",
+                  "type": "partner",
+                  "interface": "Product/order/stock feeds",
+                  "sourceModuleId": "module-distribution-partner-feed",
+                  "description": "Sells and ships to retail."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "fshp",
+              "name": "Store and Fan Shop Connector",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Lists V2 releases, variants, bundles and pre-orders in the V2 store and artist fan shops operated by a D2C partner, and receives aggregated order and sell-through data.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-v2-store-front",
+                      "name": "V2 Store Front",
+                      "type": "web-component",
+                      "description": "Label store pages linking to artist stores (e.g. Temples, STONE, Hard-Fi, Wolfmother)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-store-listing-api",
+                      "name": "Store Listing API",
+                      "type": "api",
+                      "description": "Creates and updates product listings and pre-orders."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-d2c-partner-connector",
+                      "name": "D2C Partner Connector",
+                      "type": "integration",
+                      "description": "Listings out, aggregated orders in, to the D2C store operator (Townsend in the group)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-store-listing-api",
+                  "type": "context",
+                  "description": "Products and artwork for listings."
+                },
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-plan-api",
+                  "sourceModuleId": "module-store-listing-api",
+                  "type": "context",
+                  "description": "Pre-order and launch dates."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "fan-shop-sales",
+                  "moduleIds": [
+                    "module-d2c-partner-connector",
+                    "module-store-listing-api"
+                  ],
+                  "role": "own",
+                  "description": "Aggregated store orders and sell-through (fan personal data stays with the operator)."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-v2-store-front"
+                  ],
+                  "role": "read",
+                  "description": "Artwork and product images."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "D2C store operator",
+                  "type": "partner",
+                  "interface": "Listing and order API",
+                  "sourceModuleId": "module-d2c-partner-connector",
+                  "description": "Runs checkout, fulfilment and care."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Fans (web)",
+                  "type": "channel-consumer",
+                  "interface": "Store",
+                  "moduleId": "module-v2-store-front",
+                  "description": "Fans browse and buy."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marketing and Promotion",
+      "description": "Territory-by-territory publicity, radio/TV, digital marketing and playlist work across the Netherlands, Belgium, France and Germany — the core of what V2 offers artists and partner labels.",
+      "subGroups": [
+        {
+          "name": "Campaign Management",
+          "description": "Planning, budgeting and resourcing campaigns and the shared tools promoters use.",
+          "bricks": [
+            {
+              "id": "camp",
+              "name": "Territory Campaign Planner",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Plans each release's promotion per territory (NL, BE, FR, DE): priorities, focus tracks, press and radio windows, TV and live moments, social and paid media, and the pre-sale / promo / launch phases aimed at a strong first week; coordinates promoters across offices.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-calendar",
+                      "name": "Campaign Calendar",
+                      "type": "web-component",
+                      "description": "Per-territory calendar of promo moments and owners."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-api",
+                      "name": "Campaign API",
+                      "type": "api",
+                      "description": "Campaigns, focus tracks and activities for promotion bricks."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-priority-scorer",
+                      "name": "Release Priority Scorer",
+                      "type": "stateless-service",
+                      "description": "Ranks releases per territory by potential and commitments."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-store",
+                      "name": "Campaign Service",
+                      "type": "stateful-service",
+                      "description": "System of record for campaigns, activities and results."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "rlpl",
+                  "moduleId": "module-release-plan-api",
+                  "sourceModuleId": "module-campaign-store",
+                  "type": "context",
+                  "description": "Campaign hangs on the release plan."
+                },
+                {
+                  "targetBrickId": "budg",
+                  "moduleId": "module-budget-api",
+                  "sourceModuleId": "module-campaign-store",
+                  "type": "context",
+                  "description": "Campaign spend must fit the budget."
+                },
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-priority-scorer",
+                  "type": "context",
+                  "description": "Past and current performance inform priorities."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "campaign-plan",
+                  "moduleIds": [
+                    "module-campaign-store",
+                    "module-campaign-api",
+                    "module-campaign-calendar"
+                  ],
+                  "role": "own",
+                  "description": "Campaigns and activities per territory."
+                },
+                {
+                  "assetId": "release-plan",
+                  "moduleIds": [
+                    "module-campaign-store"
+                  ],
+                  "role": "read",
+                  "description": "Dates and formats."
+                },
+                {
+                  "assetId": "streaming-and-sales-report",
+                  "moduleIds": [
+                    "module-priority-scorer"
+                  ],
+                  "role": "read",
+                  "description": "Momentum signals."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Artist teams and partner labels (web)",
+                  "type": "channel-consumer",
+                  "interface": "Campaign view",
+                  "moduleId": "module-campaign-calendar",
+                  "description": "Partners see planned activity."
+                }
+              ]
+            },
+            {
+              "id": "budg",
+              "name": "Marketing Budget and Spend Control",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Holds marketing and promotion budgets per release, territory and deal (including recoupable and shared costs under JVs), records commitments and invoices, and shows spend versus plan.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-budget-console",
+                      "name": "Budget Console",
+                      "type": "backoffice-interface",
+                      "description": "Product managers and finance manage budgets and approvals."
+                    },
+                    {
+                      "id": "module-budget-api",
+                      "name": "Budget API",
+                      "type": "api",
+                      "description": "Available budget and commitments for campaign planning."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-spend-ledger",
+                      "name": "Spend Ledger",
+                      "type": "stateful-service",
+                      "description": "Commitments, invoices and recoupable flags."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-finance-connector",
+                      "name": "Finance System Connector",
+                      "type": "integration",
+                      "description": "Invoices and cost postings with the finance system."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-spend-ledger",
+                  "type": "context",
+                  "description": "Recoupability and cost-share rules come from the deal."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "marketing-budget-and-spend",
+                  "moduleIds": [
+                    "module-spend-ledger",
+                    "module-budget-api",
+                    "module-budget-console"
+                  ],
+                  "role": "own",
+                  "description": "Budgets, commitments and costs."
+                },
+                {
+                  "assetId": "deal-contract",
+                  "moduleIds": [
+                    "module-spend-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Cost-sharing terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Finance / accounting system",
+                  "type": "internal",
+                  "interface": "Ledger postings",
+                  "sourceModuleId": "module-finance-connector",
+                  "description": "Costs and invoices (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "mcrm",
+              "name": "Media and Gatekeeper Contacts CRM",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Relationship records for journalists, radio and TV programmers, playlist editors, venues and influencers per territory, with interests, history of pitches and outcomes, and GDPR-compliant consent.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-contact-workspace",
+                      "name": "Contact Workspace",
+                      "type": "backoffice-interface",
+                      "description": "Promoters manage contacts, notes and pitch history."
+                    },
+                    {
+                      "id": "module-contact-api",
+                      "name": "Contact API",
+                      "type": "api",
+                      "description": "Targets and history for pitching and promo pool access."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-contact-store",
+                      "name": "Contact Store",
+                      "type": "stateful-service",
+                      "description": "Contacts, preferences, consent and interactions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "media-contact",
+                  "moduleIds": [
+                    "module-contact-store",
+                    "module-contact-api",
+                    "module-contact-workspace"
+                  ],
+                  "role": "own",
+                  "description": "Gatekeeper contacts and interactions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "pool",
+              "name": "Digital Promo Pool",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Secure distribution of pre-release music, press kits, photos and videos to media and gatekeepers: watermarked streams and downloads, embargo dates and per-recipient access logs.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-promo-pool-portal",
+                      "name": "Promo Pool Portal",
+                      "type": "web-component",
+                      "description": "Journalists and programmers listen, download and read press kits."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-promo-access-api",
+                      "name": "Promo Access API",
+                      "type": "api",
+                      "description": "Grants and revokes access per recipient."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-watermark-service",
+                      "name": "Watermark Service",
+                      "type": "stateless-service",
+                      "description": "Personalises audio files to trace leaks (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-promo-access-log",
+                      "name": "Promo Access Log",
+                      "type": "stateful-service",
+                      "description": "Who received and played what, when."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-promo-access-api",
+                  "type": "context",
+                  "description": "Audio, artwork and press kits."
+                },
+                {
+                  "targetBrickId": "mcrm",
+                  "moduleId": "module-contact-api",
+                  "sourceModuleId": "module-promo-access-api",
+                  "type": "context",
+                  "description": "Recipients come from the contact CRM."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "promo-access-log",
+                  "moduleIds": [
+                    "module-promo-access-log",
+                    "module-promo-access-api"
+                  ],
+                  "role": "own",
+                  "description": "Access and listening by recipient."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-promo-pool-portal",
+                    "module-watermark-service"
+                  ],
+                  "role": "read",
+                  "description": "Pre-release audio and press material."
+                },
+                {
+                  "assetId": "media-contact",
+                  "moduleIds": [
+                    "module-promo-access-api"
+                  ],
+                  "role": "read",
+                  "description": "Recipient identities."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Journalists, programmers and curators (web)",
+                  "type": "channel-consumer",
+                  "interface": "Promo portal",
+                  "moduleId": "module-promo-pool-portal",
+                  "description": "Gatekeepers access pre-release material."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Promotion Channels",
+          "description": "The specialist promotion crafts V2 Benelux names: publicity, radio and TV, digital marketing and playlist pitching.",
+          "bricks": [
+            {
+              "id": "pres",
+              "name": "Press and Publicity",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Runs publicity campaigns per territory: press releases and bios, interview requests and scheduling, reviews and features, and a clippings record of resulting coverage.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-publicity-desk",
+                      "name": "Publicity Desk",
+                      "type": "backoffice-interface",
+                      "description": "Publicists plan outreach, interviews and track coverage."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-media-monitor-consumer",
+                      "name": "Media Monitor Consumer",
+                      "type": "message-consumer",
+                      "description": "Ingests coverage alerts from a media-monitoring service (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-coverage-tracker",
+                      "name": "Coverage Tracker",
+                      "type": "stateful-service",
+                      "description": "Clippings and interviews with reach estimates."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mcrm",
+                  "moduleId": "module-contact-api",
+                  "sourceModuleId": "module-publicity-desk",
+                  "type": "context",
+                  "description": "Target journalists."
+                },
+                {
+                  "targetBrickId": "pool",
+                  "moduleId": "module-promo-access-api",
+                  "sourceModuleId": "module-publicity-desk",
+                  "type": "context",
+                  "description": "Sends promo material."
+                },
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-coverage-tracker",
+                  "type": "event",
+                  "description": "Reports coverage to the campaign."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "press-and-airplay-coverage",
+                  "moduleIds": [
+                    "module-coverage-tracker",
+                    "module-media-monitor-consumer"
+                  ],
+                  "role": "own",
+                  "description": "Coverage and interviews."
+                },
+                {
+                  "assetId": "media-contact",
+                  "moduleIds": [
+                    "module-publicity-desk"
+                  ],
+                  "role": "read",
+                  "description": "Journalists."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Media-monitoring service",
+                  "type": "data-provider",
+                  "interface": "Alerts feed",
+                  "sourceModuleId": "module-media-monitor-consumer",
+                  "description": "Press clippings (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "radi",
+              "name": "Radio and TV Plugging",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Pitches focus tracks to national and regional radio and TV programmers in each territory, schedules sessions and appearances, and tracks adds, rotations and airplay.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-plugging-desk",
+                      "name": "Plugging Desk",
+                      "type": "backoffice-interface",
+                      "description": "Pluggers manage station targets, adds and sessions."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-airplay-tracker",
+                      "name": "Airplay Tracker",
+                      "type": "stateful-service",
+                      "description": "Adds, rotations and plays per station."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-airplay-monitor-connector",
+                      "name": "Airplay Monitoring Connector",
+                      "type": "integration",
+                      "description": "Imports airplay detections from a monitoring provider (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mcrm",
+                  "moduleId": "module-contact-api",
+                  "sourceModuleId": "module-plugging-desk",
+                  "type": "context",
+                  "description": "Station programmers."
+                },
+                {
+                  "targetBrickId": "pool",
+                  "moduleId": "module-promo-access-api",
+                  "sourceModuleId": "module-plugging-desk",
+                  "type": "context",
+                  "description": "Radio edits and video."
+                },
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-airplay-tracker",
+                  "type": "event",
+                  "description": "Results back to the campaign."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "press-and-airplay-coverage",
+                  "moduleIds": [
+                    "module-airplay-tracker",
+                    "module-airplay-monitor-connector"
+                  ],
+                  "role": "own",
+                  "description": "Airplay and TV appearances."
+                },
+                {
+                  "assetId": "media-contact",
+                  "moduleIds": [
+                    "module-plugging-desk"
+                  ],
+                  "role": "read",
+                  "description": "Programmers."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Airplay monitoring provider",
+                  "type": "data-provider",
+                  "interface": "Detection feed",
+                  "sourceModuleId": "module-airplay-monitor-connector",
+                  "description": "Station plays (inferred)."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "soci",
+              "name": "Digital and Social Marketing",
+              "type": "service",
+              "status": "invest",
+              "description": "Fan-driven social media, content and paid campaigns per territory: content calendar, creator and influencer seeding, ads on social platforms, pre-save and pre-order drives, and attribution to streams and sales.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-content-calendar",
+                      "name": "Content Calendar",
+                      "type": "web-component",
+                      "description": "Shared calendar of posts, ads and creator activations with artist teams."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-attribution-calculator",
+                      "name": "Attribution Calculator",
+                      "type": "stateless-service",
+                      "description": "Links spend and posts to pre-saves, streams and orders (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-digital-campaign-store",
+                      "name": "Digital Campaign Service",
+                      "type": "stateful-service",
+                      "description": "Ads, posts and creator activations with results."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-ad-platform-connector",
+                      "name": "Ad Platform Connector",
+                      "type": "integration",
+                      "description": "Campaigns and results from social ad platforms."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-digital-campaign-store",
+                  "type": "context",
+                  "description": "Digital activity hangs on the territory campaign."
+                },
+                {
+                  "targetBrickId": "budg",
+                  "moduleId": "module-budget-api",
+                  "sourceModuleId": "module-ad-platform-connector",
+                  "type": "context",
+                  "description": "Ad spend within budget."
+                },
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-attribution-calculator",
+                  "type": "context",
+                  "description": "Streams and sales for attribution."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "digital-campaign-results",
+                  "moduleIds": [
+                    "module-digital-campaign-store",
+                    "module-attribution-calculator"
+                  ],
+                  "role": "own",
+                  "description": "Posts, ads, reach and attributed results."
+                },
+                {
+                  "assetId": "media-assets",
+                  "moduleIds": [
+                    "module-content-calendar"
+                  ],
+                  "role": "read",
+                  "description": "Content assets."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Social and ad platforms",
+                  "type": "channel",
+                  "interface": "Ads and insights APIs",
+                  "sourceModuleId": "module-ad-platform-connector",
+                  "description": "Paid and organic social activity."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dspp",
+              "name": "DSP and Playlist Pitching",
+              "type": "service",
+              "status": "invest",
+              "description": "Prepares editorial pitches to streaming services' local editors, tracks playlist adds and positions, and coordinates pre-saves and DSP marketing moments per territory.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-pitch-desk",
+                      "name": "Pitch Desk",
+                      "type": "backoffice-interface",
+                      "description": "Digital team prepares and tracks pitches per service and market."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-placement-tracker",
+                      "name": "Placement Tracker",
+                      "type": "stateful-service",
+                      "description": "Editorial and algorithmic playlist placements over time."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-dsp-analytics-connector",
+                      "name": "DSP Analytics Connector",
+                      "type": "integration",
+                      "description": "Imports playlist and stream data from DSP artist/label tools (inferred)."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "meta",
+                  "moduleId": "module-metadata-api",
+                  "sourceModuleId": "module-pitch-desk",
+                  "type": "context",
+                  "description": "Release data for pitches."
+                },
+                {
+                  "targetBrickId": "mcrm",
+                  "moduleId": "module-contact-api",
+                  "sourceModuleId": "module-pitch-desk",
+                  "type": "context",
+                  "description": "DSP editors per market."
+                },
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-placement-tracker",
+                  "type": "event",
+                  "description": "Placements back to the campaign."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "playlist-placement",
+                  "moduleIds": [
+                    "module-placement-tracker",
+                    "module-dsp-analytics-connector"
+                  ],
+                  "role": "own",
+                  "description": "Playlist adds and positions."
+                },
+                {
+                  "assetId": "media-contact",
+                  "moduleIds": [
+                    "module-pitch-desk"
+                  ],
+                  "role": "read",
+                  "description": "DSP editors."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Streaming services (DSPs)",
+                  "type": "channel",
+                  "interface": "Pitch tools and label analytics",
+                  "sourceModuleId": "module-dsp-analytics-connector",
+                  "description": "Editorial pitching and placement data."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Money and Insight",
+      "description": "What releases earn, what is owed to artists and partner labels, and how campaigns perform.",
+      "subGroups": [
+        {
+          "name": "Accounting and Reporting",
+          "description": "Royalties, recoupment and partner reporting under each deal model.",
+          "bricks": [
+            {
+              "id": "roya",
+              "name": "Royalty and Recoupment Accounting",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Calculates artist royalties, licensor shares, JV profit splits and label-services fees from digital, physical and D2C income; applies advances and recoupable costs and produces statements and payments.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-royalty-console",
+                      "name": "Royalty Console",
+                      "type": "backoffice-interface",
+                      "description": "Royalty team runs periods, checks exceptions and approves statements."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-period-close-job",
+                      "name": "Period Close Job",
+                      "type": "daemon",
+                      "description": "Scheduled royalty runs per accounting period."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-royalty-ledger",
+                      "name": "Royalty Ledger",
+                      "type": "stateful-service",
+                      "description": "Income, costs, advances, recoupment and balances per contract."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connectors to external systems.",
+                  "modules": [
+                    {
+                      "id": "module-income-import-connector",
+                      "name": "Income Import Connector",
+                      "type": "integration",
+                      "description": "Imports sales and usage reports from distribution partners."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "deal",
+                  "moduleId": "module-deal-api",
+                  "sourceModuleId": "module-royalty-ledger",
+                  "type": "context",
+                  "description": "Rates, splits and recoupment rules."
+                },
+                {
+                  "targetBrickId": "budg",
+                  "moduleId": "module-budget-api",
+                  "sourceModuleId": "module-royalty-ledger",
+                  "type": "context",
+                  "description": "Recoupable marketing costs."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "royalty-ledger",
+                  "moduleIds": [
+                    "module-royalty-ledger",
+                    "module-period-close-job",
+                    "module-royalty-console"
+                  ],
+                  "role": "own",
+                  "description": "Balances per contract."
+                },
+                {
+                  "assetId": "streaming-and-sales-report",
+                  "moduleIds": [
+                    "module-income-import-connector"
+                  ],
+                  "role": "read",
+                  "description": "Income lines."
+                },
+                {
+                  "assetId": "marketing-budget-and-spend",
+                  "moduleIds": [
+                    "module-royalty-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Recoupable costs."
+                },
+                {
+                  "assetId": "deal-contract",
+                  "moduleIds": [
+                    "module-royalty-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Contract terms."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Digital and physical distribution partners",
+                  "type": "partner",
+                  "interface": "Sales and usage reports",
+                  "sourceModuleId": "module-income-import-connector",
+                  "description": "Income statements by channel."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "rept",
+              "name": "Partner Statements and Reporting Portal",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Gives artists, managers and partner labels self-service access to statements, campaign reports (coverage, airplay, playlists, social), sales and stock, and the release plan status.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-partner-portal",
+                      "name": "Partner Portal",
+                      "type": "web-component",
+                      "description": "Statements, reports and plan status for each partner."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-partner-portal-bff",
+                      "name": "Partner Portal BFF",
+                      "type": "bff",
+                      "description": "Aggregates ledger, campaign and performance data per partner."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-report-builder",
+                      "name": "Campaign Report Builder",
+                      "type": "stateless-service",
+                      "description": "Assembles territory campaign reports for partner labels."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "roya",
+                  "moduleId": "module-royalty-ledger",
+                  "sourceModuleId": "module-partner-portal-bff",
+                  "type": "context",
+                  "description": "Statements and balances."
+                },
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-campaign-report-builder",
+                  "type": "context",
+                  "description": "Campaign activity and results."
+                },
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-partner-portal-bff",
+                  "type": "context",
+                  "description": "Streams, sales and charts."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "partner-statement",
+                  "moduleIds": [
+                    "module-partner-portal-bff",
+                    "module-partner-portal"
+                  ],
+                  "role": "own",
+                  "description": "Published statements and reports."
+                },
+                {
+                  "assetId": "royalty-ledger",
+                  "moduleIds": [
+                    "module-partner-portal-bff"
+                  ],
+                  "role": "read",
+                  "description": "Balances."
+                },
+                {
+                  "assetId": "campaign-plan",
+                  "moduleIds": [
+                    "module-campaign-report-builder"
+                  ],
+                  "role": "read",
+                  "description": "Campaign activities."
+                },
+                {
+                  "assetId": "press-and-airplay-coverage",
+                  "moduleIds": [
+                    "module-campaign-report-builder"
+                  ],
+                  "role": "read",
+                  "description": "Results for reports."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Artists, managers and partner labels (web)",
+                  "type": "channel-consumer",
+                  "interface": "Portal",
+                  "moduleId": "module-partner-portal",
+                  "description": "Self-service statements and reports."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Performance Data",
+          "description": "Streams, sales, charts and airplay brought together per release and territory.",
+          "bricks": [
+            {
+              "id": "anal",
+              "name": "Release Performance Analytics",
+              "type": "service",
+              "status": "invest",
+              "description": "Combines streaming, download, physical and D2C sales, playlist, airplay and social data per release, artist and territory into one view for A&R, campaign and partner decisions.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "User-facing surfaces.",
+                  "modules": [
+                    {
+                      "id": "module-performance-dashboard",
+                      "name": "Performance Dashboard",
+                      "type": "web-component",
+                      "description": "Release and artist dashboards for staff."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, BFFs and back-office interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-performance-api",
+                      "name": "Performance API",
+                      "type": "api",
+                      "description": "Metrics per release, territory and channel."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-usage-report-consumer",
+                      "name": "Usage Report Consumer",
+                      "type": "message-consumer",
+                      "description": "Ingests daily DSP and distributor reports."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-performance-warehouse",
+                      "name": "Performance Warehouse",
+                      "type": "stateful-service",
+                      "description": "Aggregated, deduplicated performance data."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dlvr",
+                  "moduleId": "module-delivery-api",
+                  "sourceModuleId": "module-usage-report-consumer",
+                  "type": "context",
+                  "description": "Maps usage back to delivered products."
+                },
+                {
+                  "targetBrickId": "sell",
+                  "moduleId": "module-sell-in-tracker",
+                  "sourceModuleId": "module-performance-warehouse",
+                  "type": "context",
+                  "description": "Physical sales and stock."
+                },
+                {
+                  "targetBrickId": "fshp",
+                  "moduleId": "module-store-listing-api",
+                  "sourceModuleId": "module-performance-warehouse",
+                  "type": "context",
+                  "description": "Fan shop sell-through."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "streaming-and-sales-report",
+                  "moduleIds": [
+                    "module-performance-warehouse",
+                    "module-usage-report-consumer",
+                    "module-performance-api"
+                  ],
+                  "role": "own",
+                  "description": "Unified sales and streams."
+                },
+                {
+                  "assetId": "sell-in-and-stock",
+                  "moduleIds": [
+                    "module-performance-warehouse"
+                  ],
+                  "role": "read",
+                  "description": "Physical sales."
+                },
+                {
+                  "assetId": "fan-shop-sales",
+                  "moduleIds": [
+                    "module-performance-warehouse"
+                  ],
+                  "role": "read",
+                  "description": "D2C sales."
+                },
+                {
+                  "assetId": "playlist-placement",
+                  "moduleIds": [
+                    "module-performance-warehouse"
+                  ],
+                  "role": "read",
+                  "description": "Playlist context."
+                },
+                {
+                  "assetId": "digital-delivery-status",
+                  "moduleIds": [
+                    "module-usage-report-consumer"
+                  ],
+                  "role": "read",
+                  "description": "Product mapping."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Streaming services (DSPs)",
+                  "type": "data-provider",
+                  "interface": "Daily usage reports via distribution partner",
+                  "sourceModuleId": "module-usage-report-consumer",
+                  "description": "Streams per track and territory."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "chrt",
+              "name": "Chart and Airplay Monitoring",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Follows national charts (e.g. Dutch Top 40 and album charts, Belgian Ultratop, French and German charts) and airplay rankings for V2 releases, alerts teams to movements and records chart history.",
+              "layers": [
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous events, consumers and scheduled jobs.",
+                  "modules": [
+                    {
+                      "id": "module-chart-poller",
+                      "name": "Chart Poller",
+                      "type": "daemon",
+                      "description": "Collects weekly chart publications (inferred)."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-chart-alerting",
+                      "name": "Chart Alerting",
+                      "type": "stateless-service",
+                      "description": "Notifies campaign owners of entries and moves."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Stateful domain services and systems of record.",
+                  "modules": [
+                    {
+                      "id": "module-chart-history",
+                      "name": "Chart History",
+                      "type": "stateful-service",
+                      "description": "Positions per release, chart and week."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "camp",
+                  "moduleId": "module-campaign-api",
+                  "sourceModuleId": "module-chart-alerting",
+                  "type": "event",
+                  "description": "Alerts campaign owners."
+                },
+                {
+                  "targetBrickId": "anal",
+                  "moduleId": "module-performance-api",
+                  "sourceModuleId": "module-chart-history",
+                  "type": "event",
+                  "description": "Chart positions join performance data."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "chart-position",
+                  "moduleIds": [
+                    "module-chart-history",
+                    "module-chart-poller"
+                  ],
+                  "role": "own",
+                  "description": "Chart and airplay ranking history."
+                },
+                {
+                  "assetId": "press-and-airplay-coverage",
+                  "moduleIds": [
+                    "module-chart-alerting"
+                  ],
+                  "role": "read",
+                  "description": "Airplay context."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "National chart compilers",
+                  "type": "data-provider",
+                  "interface": "Published charts",
+                  "sourceModuleId": "module-chart-poller",
+                  "description": "Weekly charts per territory."
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

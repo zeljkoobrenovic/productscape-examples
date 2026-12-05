@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Artist Manager Running D2C Campaigns</title>
+    <style>
+    .page-type-badge {
+        display: inline-block;
+        padding: 2px 5px;
+        border-radius: 999px;
+        border: 1px dashed #989898;
+        text-transform: uppercase;
+        margin-right: 6px;
+        color: #8c8c8c;
+        font-size: 11px;
+    }
+</style>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <style>
+    .tab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+
+    .tab button {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 11px 16px;
+        margin-bottom: -1px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab button:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
+    }
+
+    .tab button:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+
+    .tab button.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .tabcontent {
+        display: none;
+        padding: 2px 2px;
+        animation: tabContentFade 0.2s ease;
+    }
+
+    @keyframes tabContentFade {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tab {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tab button {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 0;
+        }
+
+        .tab button.active {
+            border-bottom-color: #1d4ed8;
+        }
+    }
+</style>
+
+    <style>
+    .breadcrumbs-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        padding: 6px 4px;
+        font-size: 80%;
+        color: #5b6472;
+    }
+
+    .breadcrumb {
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #343434;
+    }
+</style>
+<script>
+    // Pages shown inside the start page's viewer get their section links,
+    // breadcrumbs and sibling-page icon strips from its sidebar and top bar,
+    // so hide their own.
+    if (window.self !== window.top) {
+        document.documentElement.classList.add('embedded');
+        // Keep links to other Productscape pages inside the viewer instead of a new
+        // browser tab, where they would show without the sidebar.
+        document.addEventListener('click', event => {
+            const link = event.target.closest && event.target.closest('a[target="_blank"]');
+            const href = link && link.getAttribute('href');
+            if (!href || href.startsWith('#') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.location.href = link.href;
+        }, true);
+    }
+</script>
+<style>
+    html.embedded .site-nav,
+    html.embedded #breadcrumbs,
+    html.embedded .image-tabs,
+    html.embedded .nav-strip,
+    html.embedded .channel-nav,
+    html.embedded .section-tabs {
+        display: none !important;
+    }
+</style>
+
+    <style>
+        body {
+            font-family: Vollkorn, Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .review-image {
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+            width: 400px;
+            margin: 10px;
+            padding: 10px
+        }
+
+        .review-image-small {
+            width: 100%;
+        }
+
+        .tab-image {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+        }
+
+        .tab-image-selected {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+            border-bottom: 4px solid blue;
+        }
+
+        .group {
+            margin-top: 2px;
+            margin-bottom: 40px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            vertical-align: top;
+        }
+
+        .kpi {
+            margin-top: -3px;
+            margin-bottom: -6px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border-top: 1px solid black;
+            border-bottom: 1px solid black;
+            vertical-align: top;
+            display: block;
+            background-color: #f0f0f0;
+        }
+
+        .step {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            display: inline-block;
+            width: 280px;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+            vertical-align: top;
+        }
+
+        .outcome {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 3px solid blue;
+            vertical-align: top;
+            font-size: 130%;
+            display: inline-block;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+        }
+
+        .step table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .customer-heading {
+            font-size: 50px;
+            margin-left: 20px;
+        }
+
+        .repo {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+        .aws {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+
+        .person {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: top;
+        }
+
+        .docs {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            vertical-align: top;
+        }
+
+        .number {
+            display: inline-block;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            margin: 8px;
+            width: 100px;
+        }
+
+        .dependency-icon {
+            height: 32px;
+            margin-left: 8px;
+            margin-right: 8px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            padding: 4px;
+            border-radius: 5px;
+        }
+
+        .kpi-title {
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-icon {
+            height: 50px;
+            padding: 0;
+            margin-bottom: 12px;
+        }
+
+        .triangle {
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 40px 0px 40px 80px;
+            border-color: transparent transparent transparent black;
+            transform: rotate(0deg);
+        }
+
+        .activity-summary {
+            margin: 14px 0;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #f8fafc;
+        }
+
+        .activity-stat {
+            display: inline-block;
+            margin-right: 18px;
+            min-width: 110px;
+        }
+
+        .activity-stat-value {
+            font-size: 30px;
+            color: #1d4ed8;
+        }
+
+        .activity-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .activity-table th {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-link {
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .activity-muted {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .activity-block {
+            margin-bottom: 8px;
+            padding-left: 10px;
+            border-left: 3px solid #d7dce1;
+        }
+
+        .activity-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 8px 8px 0;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background-color: #eef2f6;
+            font-size: 12px;
+        }
+
+        .activity-pill-highlight {
+            background-color: #dbeafe;
+            border: 1px solid #60a5fa;
+        }
+
+        .activity-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 4px;
+            border: 1px solid #d7dce1;
+            background-color: white;
+        }
+
+        .activity-icon-round {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .jobs-view-toggle {
+            display: inline-flex;
+            gap: 8px;
+            margin: 0 0 18px 24px;
+            padding: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            background-color: #f8fafc;
+        }
+
+        .jobs-view-button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            background-color: transparent;
+            color: #475569;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .jobs-view-button-active {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .job-summary-table {
+            margin: 24px;
+            font-size: 120%;
+        }
+
+        .job-detail-group {
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+
+        .job-detail-hero {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            object-fit: contain;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-step-image {
+            max-width: min(100%, 240px);
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-media-frame {
+            display: inline-block;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .comic-job {
+            margin: 20px 24px 36px 24px;
+            padding: 24px;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            background-color: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 8px 24px;
+        }
+
+        .comic-job-title {
+            color: #2563eb;
+            font-size: 220%;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .comic-job-media {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .comic-job-media img {
+            width: min(100%, 900px);
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 8px 28px;
+        }
+
+        .comic-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .comic-step {
+            width: 500px;
+            max-width: 100%;
+            padding: 18px;
+            border: 1px solid #d7dce1;
+            border-radius: 14px;
+            background-color: white;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 18px;
+        }
+
+        .comic-step-title {
+            color: #2563eb;
+            font-size: 135%;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .comic-step-media {
+            text-align: center;
+        }
+
+        .comic-step-media img {
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 4px 14px;
+        }
+        @media (max-width: 720px) {
+            #Header table, #Header tbody, #Header tr, #Header td,
+            #Home .doc table, #Home .doc tbody, #Home .doc tr, #Home .doc td {
+                display: block;
+                width: auto !important;
+                max-width: 100%;
+            }
+
+            #Header td > div, #Home .doc {
+                margin-left: 0 !important;
+            }
+
+            .customer-heading {
+                font-size: 32px;
+                overflow-wrap: anywhere;
+            }
+
+            .job-summary-table {
+                margin: 12px 0;
+                width: 100%;
+            }
+
+            .job-summary-table tr, .job-summary-table td {
+                display: block;
+                width: auto !important;
+            }
+
+            .job-summary-table tr {
+                margin-bottom: 20px;
+            }
+
+            .job-summary-table tr:first-child, .job-summary-table td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+</head>
+<body onload="initTab('HomeTab')" onhashchange="initTab('HomeTab')">
+<style>
+    .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        align-items: center;
+        margin: 2px 0 10px 0;
+        padding: 4px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-family: Ubuntu, Optima, Segoe, sans-serif;
+        font-size: 13px;
+    }
+    .site-nav a {
+        color: #6b7280;
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
+    .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
+</style>
+<nav class="site-nav" aria-label="Productscape sections">
+    <a href="../../start/index.html">Home</a>
+    <a href="../../customers/index.html" class="active" aria-current="page">Customers</a>
+    <a href="../../product-bricks/index.html">Product Bricks</a>
+    <a href="../../product-deployments/index.html">Products</a>
+    <a href="../../competition/index.html">Competition</a>
+    <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
+    <a href="../../residuality/index.html">Stress Test</a>
+    <a href="../../tutorial/index.html">Domain Tutorial</a>
+</nav>
+<div id="breadcrumbs" style="margin-left: 18px"></div>
+<script>
+    function resolveHashTabName() {
+        if (window.location.hash) {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+                return hash;
+            }
+        }
+
+        return '';
+    }
+
+    function resolveFallbackTabName(tabName) {
+        if (tabName && document.getElementById('tab_' + tabName) && document.getElementById('tab_content_' + tabName)) {
+            return tabName;
+        }
+
+        const firstTab = document.querySelector('.tablinks[id^="tab_"]');
+        if (firstTab) {
+            return firstTab.id.substring(4);
+        }
+
+        return '';
+    }
+
+    function initTab(tabName) {
+        setupTabAccessibility();
+        const resolvedTabName = resolveHashTabName() || resolveFallbackTabName(tabName);
+        openTab(resolvedTabName, { updateHistory: false });
+    }
+
+    // WAI-ARIA tab pattern: roles, aria-selected, and arrow-key navigation.
+    // Applied once; safe to call repeatedly.
+    function setupTabAccessibility() {
+        document.querySelectorAll('.tab').forEach(bar => {
+            if (bar.dataset.a11yReady) return;
+            bar.dataset.a11yReady = '1';
+            bar.setAttribute('role', 'tablist');
+            const buttons = Array.from(bar.querySelectorAll('.tablinks'));
+            buttons.forEach(btn => {
+                btn.setAttribute('role', 'tab');
+                const name = btn.id && btn.id.startsWith('tab_') ? btn.id.substring(4) : '';
+                if (name && document.getElementById('tab_content_' + name)) {
+                    btn.setAttribute('aria-controls', 'tab_content_' + name);
+                    const panel = document.getElementById('tab_content_' + name);
+                    panel.setAttribute('role', 'tabpanel');
+                }
+            });
+            bar.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                const current = buttons.indexOf(document.activeElement);
+                if (current === -1) return;
+                event.preventDefault();
+                const offset = event.key === 'ArrowRight' ? 1 : -1;
+                const next = buttons[(current + offset + buttons.length) % buttons.length];
+                next.focus();
+                next.click();
+            });
+        });
+    }
+
+    function openTab(tabName, options) {
+        const resolvedTabName = resolveFallbackTabName(tabName);
+        if (!resolvedTabName) {
+            return '';
+        }
+
+        const tabcontent = document.getElementsByClassName('tabcontent');
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = 'none';
+        }
+        const tablinks = document.getElementsByClassName('tablinks');
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(' active', '');
+            tablinks[i].setAttribute('aria-selected', 'false');
+        }
+
+        const shouldUpdateHistory = !options || options.updateHistory !== false;
+        if (shouldUpdateHistory && window.location.hash !== '#' + resolvedTabName) {
+            history.pushState({}, '', '#' + resolvedTabName);
+        }
+
+        document.getElementById('tab_content_' + resolvedTabName).style.display = 'block';
+        const activeTab = document.getElementById('tab_' + resolvedTabName);
+        activeTab.className += ' active';
+        activeTab.setAttribute('aria-selected', 'true');
+        // Overview pages name the open tab in their title, as the start page's sidebar does.
+        const heroTitle = document.querySelector('[data-follows-tab]');
+        if (heroTitle) {
+            if (!heroTitle.dataset.defaultTitle) heroTitle.dataset.defaultTitle = heroTitle.textContent;
+            heroTitle.textContent = activeTab.dataset.tabTitle || heroTitle.dataset.defaultTitle;
+        }
+        // A tab may describe itself; otherwise the page's own subtitle stays.
+        const heroSubtitle = document.querySelector('[data-follows-tab-subtitle]');
+        if (heroSubtitle) {
+            if (!heroSubtitle.dataset.defaultSubtitle) heroSubtitle.dataset.defaultSubtitle = heroSubtitle.textContent.trim();
+            heroSubtitle.textContent = activeTab.dataset.tabSubtitle || heroSubtitle.dataset.defaultSubtitle;
+        }
+        if (typeof window.afterOpenTab === 'function') {
+            window.afterOpenTab(resolvedTabName);
+        }
+
+        return resolvedTabName;
+    }
+
+    // In-page links to another tab (e.g. the top bar's Insights link on the
+    // Customers page) only change the hash; switch to that tab.
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.substring(1);
+        if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+            openTab(hash, {updateHistory: false});
+        }
+    });
+</script>
+
+
+<script>
+    const config = {"domains": [{"id": "artone", "name": "Artone", "description": "The Artone domain covers the end-to-end physical music value chain of the Dutch independent Artone group: vinyl pressing and printing (Record Industry, StyleMath\u00f4t), European and UK sales and distribution (Bertus, Proper), direct-to-consumer artist stores (Townsend), and label, artist and catalogue services (Artone Label Group, V2, Music On Vinyl, Music On CD)."}]};
+    const all_customers = [{"id": "inlb", "name": "Independent Label Manager", "description": "Runs releases for an independent label (from a handful to dozens of releases a year) and needs one partner to press, distribute across Europe and the UK, deliver digitally and report back. One of the 1,500+ labels Artone distributes.", "customerCount": [{"measures": "market", "estimate": "6,000+", "unit": "independent music companies and national associations (IMPALA members)", "scope": "Europe (33 countries), 2026", "basis": "sourced", "note": "IMPALA says it represents over 6,000 independent music companies and national associations across 33 European countries; this includes non-label companies and associations, and unaffiliated labels are not counted, so it is a proxy for the independent-label market rather than a label count. Compare with the 1,500+ labels Artone distributes.", "sourceTitle": "IMPALA \u2013 Stats", "sourceUrl": "https://www.impalamusic.org/stats-2/"}, {"measures": "served", "estimate": "1,500+", "unit": "labels distributed by Artone", "scope": "Europe & UK (global distribution), 2026", "basis": "sourced", "note": "Artone's own published figure ('1.500+ labels'); the wider market of independent labels is far larger.", "sourceTitle": "Artone \u2013 homepage key figures", "sourceUrl": "https://www.artone.com/"}], "icon": "customer-inlb-portrait.jpg", "careAbout": ["Records in the shops on release day in every territory", "Pressing quality and predictable lead times", "Seeing sales and stock without chasing account managers", "Getting paid accurately and on time"], "winsThem": ["One-stop pressing + distribution + digital in one contract", "Real-time stock and sales data", "A sales team that actually pitches their releases in each territory"], "theirFear": ["Missing a street date because the plant slipped", "Over-pressing and sitting on returns", "Being one small label among thousands"], "jobsToBeDone": [{"id": "release", "name": "Get a new release onto shelves everywhere on release day", "whatItIs": "Turning a finished album into physical product available in shops across Europe, the UK and online on one date.", "outcome": "Release-day availability with pressing quantities matched to demand.", "steps": [{"step": "Plan formats and quantities", "description": "Decide formats, variants and the first pressing run using pre-order signals.", "streamsNeeded": [{"id": "sell-in-a-new-release-to-retail", "name": "Sell In a New Release to Retail", "howItSupports": "Pre-order book and allocation set the run size"}, {"id": "press-a-vinyl-release-on-time", "name": "Press a Vinyl Release On Time", "howItSupports": "Capacity and lead time behind the date"}], "media": []}, {"step": "Manufacture", "description": "Get test pressings approved and the run pressed and packed.", "streamsNeeded": [{"id": "press-a-vinyl-release-on-time", "name": "Press a Vinyl Release On Time", "howItSupports": "Cutting, approval, printing and pressing"}], "media": []}, {"step": "Sell in and ship", "description": "Solicit to retail per territory and ship for the street date.", "streamsNeeded": [{"id": "sell-in-a-new-release-to-retail", "name": "Sell In a New Release to Retail", "howItSupports": "Territory solicitation and street-date delivery"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-inlb-release.png", "title": "Independent Label Manager JTBD infographic: Get a new release onto shelves everywhere on release day", "alt": "Enterprise infographic for the job \"Get a new release onto shelves everywhere on release day\" for customer \"Independent Label Manager\"."}]}, {"id": "earn", "name": "Know how releases perform and get paid for them", "whatItIs": "Following sales, stock and income across channels and receiving statements.", "outcome": "Confident re-press and marketing decisions and dispute-free statements.", "steps": [{"step": "Track performance", "description": "Monitor sales and stock cover per territory.", "streamsNeeded": [{"id": "get-paid-and-see-performance", "name": "Get Paid and See Performance", "howItSupports": "Partner dashboard"}], "media": []}, {"step": "Settle", "description": "Receive statements and payment.", "streamsNeeded": [{"id": "get-paid-and-see-performance", "name": "Get Paid and See Performance", "howItSupports": "Settlement and statements"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-inlb-earn.png", "title": "Independent Label Manager JTBD infographic: Know how releases perform and get paid for them", "alt": "Enterprise infographic for the job \"Know how releases perform and get paid for them\" for customer \"Independent Label Manager\"."}]}], "customerJourneyStories": [{"id": "journey-inlb-one-stop", "name": "Moving the label to a one-stop physical partner", "linkedJobIds": ["release", "earn"], "summary": "A label tired of juggling a plant, a distributor per country and a digital aggregator consolidates with Artone.", "stages": [{"stage": "Trigger", "narrative": "A pressing plant delay made the label miss a release date while its distributor had already solicited the record; nobody owned the problem.", "media": []}, {"stage": "Discovery", "narrative": "The label manager hears about Bertus from other indie labels, sees Artone at a trade fair and reads that it distributes 1,500+ labels with its own pressing plant.", "media": []}, {"stage": "Evaluation", "narrative": "They compare lead times, distribution fees, territory coverage, digital terms and references from similar labels; finance checks payment terms and statement frequency.", "media": []}, {"stage": "Trial", "narrative": "They press and distribute one release through Artone while keeping the back catalogue elsewhere, watching the release-day fill rate and the stock dashboard.", "media": []}, {"stage": "Engagement", "narrative": "New releases go through the release plan workspace and portal by default; the label uses pre-order data to set run sizes.", "media": []}, {"stage": "Retention", "narrative": "Accurate monthly statements, re-press speed and a sales team that pushes their releases keep the label from moving; they move the back catalogue across.", "media": []}], "media": [{"type": "image", "src": "media/journey-inlb-inlb-one-stop.png", "title": "Independent Label Manager customer journey: Moving the label to a one-stop physical partner", "alt": "Enterprise journey storyboard for \"Moving the label to a one-stop physical partner\" for customer \"Independent Label Manager\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "inlb-co", "name": "Releases available on time everywhere", "description": "Share of releases available in all solicited territories on street date (modeled).", "unit": "%", "currentValue": "86", "icon": "kpi-inlb-inlb-co.png", "children": []}, "branches": [{"id": "inlb-co-a", "name": "On-time manufacturing", "description": "On-time manufacturing (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-inlb-inlb-co-a.png", "children": [{"id": "inlb-co-a1", "name": "Pressing on-time delivery", "description": "Pressing on-time delivery (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-inlb-inlb-co-a1.png", "children": [{"id": "inlb-co-a1x", "name": "Quoted lead time accuracy", "description": "Quoted lead time accuracy (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-inlb-inlb-co-a1x.png", "children": []}, {"id": "inlb-co-a1y", "name": "Test pressing first-time approval", "description": "Test pressing first-time approval (modeled assumption).", "unit": "%", "currentValue": "82", "icon": "kpi-inlb-inlb-co-a1y.png", "children": []}]}, {"id": "inlb-co-a2", "name": "Pressing quality", "description": "Pressing quality (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-inlb-inlb-co-a2.png", "children": [{"id": "inlb-co-a2x", "name": "Faulty pressing claim rate", "description": "Faulty pressing claim rate (modeled assumption).", "unit": "%", "currentValue": "0.8", "icon": "kpi-inlb-inlb-co-a2x.png", "children": []}, {"id": "inlb-co-a2y", "name": "Print proof first-time approval", "description": "Print proof first-time approval (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-inlb-inlb-co-a2y.png", "children": []}]}]}, {"id": "inlb-co-b", "name": "Sell-in effectiveness", "description": "Sell-in effectiveness (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-inlb-inlb-co-b.png", "children": [{"id": "inlb-co-b1", "name": "Pre-order coverage of first run", "description": "Pre-order coverage of first run (modeled assumption).", "unit": "%", "currentValue": "65", "icon": "kpi-inlb-inlb-co-b1.png", "children": [{"id": "inlb-co-b1x", "name": "Retail accounts pre-ordering", "description": "Retail accounts pre-ordering (modeled assumption).", "unit": "count", "currentValue": "420", "icon": "kpi-inlb-inlb-co-b1x.png", "children": []}, {"id": "inlb-co-b1y", "name": "Pre-order lead days", "description": "Pre-order lead days (modeled assumption).", "unit": "days", "currentValue": "45", "icon": "kpi-inlb-inlb-co-b1y.png", "children": []}]}, {"id": "inlb-co-b2", "name": "Stock fit", "description": "Stock fit (modeled assumption).", "unit": "%", "currentValue": "78", "icon": "kpi-inlb-inlb-co-b2.png", "children": [{"id": "inlb-co-b2x", "name": "Release-day fill rate", "description": "Release-day fill rate (modeled assumption).", "unit": "%", "currentValue": "94", "icon": "kpi-inlb-inlb-co-b2x.png", "children": []}, {"id": "inlb-co-b2y", "name": "Returns rate", "description": "Returns rate (modeled assumption).", "unit": "%", "currentValue": "6", "icon": "kpi-inlb-inlb-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "inlb-bo", "name": "Label share of wallet with Artone", "description": "Share of the label's physical + digital volume handled by Artone (modeled).", "unit": "%", "currentValue": "62", "icon": "kpi-inlb-inlb-bo.png", "children": []}, "branches": [{"id": "inlb-bo-a", "name": "Retention", "description": "Retention (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-inlb-inlb-bo-a.png", "children": [{"id": "inlb-bo-a1", "name": "Label annual retention", "description": "Label annual retention (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-inlb-inlb-bo-a1.png", "children": []}, {"id": "inlb-bo-a2", "name": "Back-catalogue migration rate", "description": "Back-catalogue migration rate (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-inlb-inlb-bo-a2.png", "children": []}]}, {"id": "inlb-bo-b", "name": "Expansion", "description": "Expansion (modeled assumption).", "unit": "%", "currentValue": "40", "icon": "kpi-inlb-inlb-bo-b.png", "children": [{"id": "inlb-bo-b1", "name": "Labels using pressing + distribution", "description": "Labels using pressing + distribution (modeled assumption).", "unit": "%", "currentValue": "38", "icon": "kpi-inlb-inlb-bo-b1.png", "children": []}, {"id": "inlb-bo-b2", "name": "Labels using digital distribution", "description": "Labels using digital distribution (modeled assumption).", "unit": "%", "currentValue": "40", "icon": "kpi-inlb-inlb-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Be the partner an independent label never has to chase: one plan, one plant, one distribution network and one statement.", "timeHorizons": {"year1": {"focus": "Make release dates dependable", "productTheme": "Shared release plan connected to plant capacity", "customerKPI": {"northStar": "Releases available on time everywhere", "supporting": ["Pressing on-time delivery", "Release-day fill rate"]}, "businessKPI": {"northStar": "Label annual retention", "revenueStreams": ["Distribution fees", "Pressing revenue"], "supporting": ["Labels using pressing + distribution"]}, "milestones": ["Release plan workspace for all new releases", "Quoted lead times from live press capacity"]}, "year3": {"focus": "Demand-led pressing", "productTheme": "Pre-order and sell-through signals drive run sizes and re-presses", "customerKPI": {"northStar": "Stock fit", "supporting": ["Pre-order coverage of first run", "Returns rate"]}, "businessKPI": {"northStar": "Label share of wallet with Artone", "revenueStreams": ["Distribution fees", "Digital distribution share"], "supporting": ["Back-catalogue migration rate"]}, "milestones": ["Re-press advisor in the partner dashboard", "Pre-order totals visible to labels daily"]}, "year5": {"focus": "Physical and digital as one release", "productTheme": "Single release, statement and data view across channels", "customerKPI": {"northStar": "Sell-in effectiveness", "supporting": ["Retail accounts pre-ordering"]}, "businessKPI": {"northStar": "Expansion", "revenueStreams": ["Distribution fees", "Digital distribution share", "Label services"], "supporting": ["Labels using digital distribution"]}, "milestones": ["Unified statement across channels", "Cross-channel release performance"]}}}, "domain": "Labels and Rightsholders"}, {"id": "ctow", "name": "Catalogue Owner and Licensor", "description": "Business-affairs or catalogue manager at a major label, estate or rightsholder who licenses back-catalogue titles for premium reissues, special editions and outsourced production (as with Sony Legacy, Warner and others in Artone's case studies).", "icon": "customer-ctow-portrait.jpg", "careAbout": ["Respectful, premium treatment of the catalogue", "Approval rights over artwork and audio", "Reliable accounting and royalty statements", "Incremental income from dormant titles"], "winsThem": ["Proven reissue labels (Music On Vinyl, Music On CD) with 3,500+ titles released", "Own pressing and printing quality control", "Global distribution of the finished edition"], "theirFear": ["A cheap-looking reissue damaging the artist's legacy", "Losing track of what is owed", "Long licence-to-shelf times"], "jobsToBeDone": [{"id": "monetise", "name": "Turn dormant catalogue into premium physical income", "whatItIs": "Licensing or outsourcing production of back-catalogue titles as reissues and special editions.", "outcome": "More titles earning, with quality the artist estate approves.", "steps": [{"step": "Select and license titles", "description": "Agree which titles, territories, formats and terms.", "streamsNeeded": [{"id": "reissue-a-catalogue-title", "name": "Reissue a Catalogue Title", "howItSupports": "Deal desk and rights register"}], "media": []}, {"step": "Approve the edition", "description": "Approve audio, artwork and packaging.", "streamsNeeded": [{"id": "reissue-a-catalogue-title", "name": "Reissue a Catalogue Title", "howItSupports": "Production with approvals"}, {"id": "press-a-vinyl-release-on-time", "name": "Press a Vinyl Release On Time", "howItSupports": "Test pressing approval"}], "media": []}, {"step": "Receive statements", "description": "Receive accurate income statements.", "streamsNeeded": [{"id": "get-paid-and-see-performance", "name": "Get Paid and See Performance", "howItSupports": "Royalty statements"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-ctow-monetise.png", "title": "Catalogue Owner and Licensor JTBD infographic: Turn dormant catalogue into premium physical income", "alt": "Enterprise infographic for the job \"Turn dormant catalogue into premium physical income\" for customer \"Catalogue Owner and Licensor\"."}]}], "customerJourneyStories": [{"id": "journey-ctow-reissue-programme", "name": "From one licence to a reissue programme", "linkedJobIds": ["monetise"], "summary": "A rightsholder tests Artone with one reissue and grows it into a catalogue programme.", "stages": [{"stage": "Trigger", "narrative": "An anniversary or demand for a long out-of-print album shows money left on the table, but in-house physical teams have no capacity.", "media": []}, {"stage": "Discovery", "narrative": "The catalogue manager knows Music On Vinyl from collectors and record shops and sees Artone reissues of major-label artists.", "media": []}, {"stage": "Evaluation", "narrative": "They review previous editions, audio and packaging standards, royalty terms, approval rights and audit clauses.", "media": []}, {"stage": "Trial", "narrative": "A first licensed title is produced with test pressings and artwork approvals; the licensor watches sell-through.", "media": []}, {"stage": "Engagement", "narrative": "Licensing becomes a pipeline: quarterly title lists, standard approval steps and regular statements.", "media": []}, {"stage": "Retention", "narrative": "Clean statements, premium editions and sell-out limited variants make Artone the default reissue partner for that catalogue.", "media": []}], "media": [{"type": "image", "src": "media/journey-ctow-ctow-reissue-programme.png", "title": "Catalogue Owner and Licensor customer journey: From one licence to a reissue programme", "alt": "Enterprise journey storyboard for \"From one licence to a reissue programme\" for customer \"Catalogue Owner and Licensor\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "ctow-co", "name": "Catalogue income from physical reissues", "description": "Incremental physical income per licensed title (modeled index).", "unit": "EUR k", "currentValue": "24", "icon": "kpi-ctow-ctow-co.png", "children": []}, "branches": [{"id": "ctow-co-a", "name": "Edition success", "description": "Edition success (modeled assumption).", "unit": "%", "currentValue": "75", "icon": "kpi-ctow-ctow-co-a.png", "children": [{"id": "ctow-co-a1", "name": "Sell-through of first edition", "description": "Sell-through of first edition (modeled assumption).", "unit": "%", "currentValue": "82", "icon": "kpi-ctow-ctow-co-a1.png", "children": [{"id": "ctow-co-a1x", "name": "Limited variant sell-out rate", "description": "Limited variant sell-out rate (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-ctow-ctow-co-a1x.png", "children": []}, {"id": "ctow-co-a1y", "name": "Retail placement rate", "description": "Retail placement rate (modeled assumption).", "unit": "%", "currentValue": "60", "icon": "kpi-ctow-ctow-co-a1y.png", "children": []}]}, {"id": "ctow-co-a2", "name": "Edition quality", "description": "Edition quality (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-ctow-ctow-co-a2.png", "children": [{"id": "ctow-co-a2x", "name": "Licensor approval first pass", "description": "Licensor approval first pass (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-ctow-ctow-co-a2x.png", "children": []}, {"id": "ctow-co-a2y", "name": "Quality complaint rate", "description": "Quality complaint rate (modeled assumption).", "unit": "%", "currentValue": "1.2", "icon": "kpi-ctow-ctow-co-a2y.png", "children": []}]}]}, {"id": "ctow-co-b", "name": "Accounting trust", "description": "Accounting trust (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-ctow-ctow-co-b.png", "children": [{"id": "ctow-co-b1", "name": "Statement timeliness", "description": "Statement timeliness (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-ctow-ctow-co-b1.png", "children": [{"id": "ctow-co-b1x", "name": "Statements issued on schedule", "description": "Statements issued on schedule (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-ctow-ctow-co-b1x.png", "children": []}, {"id": "ctow-co-b1y", "name": "Days from period end to statement", "description": "Days from period end to statement (modeled assumption).", "unit": "days", "currentValue": "45", "icon": "kpi-ctow-ctow-co-b1y.png", "children": []}]}, {"id": "ctow-co-b2", "name": "Statement accuracy", "description": "Statement accuracy (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-ctow-ctow-co-b2.png", "children": [{"id": "ctow-co-b2x", "name": "Statement disputes per year", "description": "Statement disputes per year (modeled assumption).", "unit": "count", "currentValue": "3", "icon": "kpi-ctow-ctow-co-b2x.png", "children": []}, {"id": "ctow-co-b2y", "name": "Audit adjustments", "description": "Audit adjustments (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-ctow-ctow-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "ctow-bo", "name": "Catalogue titles released per year", "description": "Reissue and special-edition titles released (modeled).", "unit": "titles", "currentValue": "240", "icon": "kpi-ctow-ctow-bo.png", "children": []}, "branches": [{"id": "ctow-bo-a", "name": "Licence pipeline", "description": "Licence pipeline (modeled assumption).", "unit": "titles", "currentValue": "300", "icon": "kpi-ctow-ctow-bo-a.png", "children": [{"id": "ctow-bo-a1", "name": "New licences signed", "description": "New licences signed (modeled assumption).", "unit": "count", "currentValue": "180", "icon": "kpi-ctow-ctow-bo-a1.png", "children": []}, {"id": "ctow-bo-a2", "name": "Licence-to-shelf time", "description": "Licence-to-shelf time (modeled assumption).", "unit": "weeks", "currentValue": "20", "icon": "kpi-ctow-ctow-bo-a2.png", "children": []}]}, {"id": "ctow-bo-b", "name": "Catalogue profitability", "description": "Catalogue profitability (modeled assumption).", "unit": "%", "currentValue": "18", "icon": "kpi-ctow-ctow-bo-b.png", "children": [{"id": "ctow-bo-b1", "name": "Gross margin per reissue", "description": "Gross margin per reissue (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-ctow-ctow-bo-b1.png", "children": []}, {"id": "ctow-bo-b2", "name": "Unsold stock write-off rate", "description": "Unsold stock write-off rate (modeled assumption).", "unit": "%", "currentValue": "4", "icon": "kpi-ctow-ctow-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "The most trusted home for a rightsholder's catalogue on physical formats.", "timeHorizons": {"year1": {"focus": "Shorten licence-to-shelf", "productTheme": "Structured deal desk and approval workflow", "customerKPI": {"northStar": "Edition success", "supporting": ["Licensor approval first pass"]}, "businessKPI": {"northStar": "Licence pipeline", "revenueStreams": ["Reissue sales"], "supporting": ["Licence-to-shelf time"]}, "milestones": ["Digital approval of audio/artwork", "Rights register for all licences"]}, "year3": {"focus": "Transparent accounting", "productTheme": "Self-service statements and performance", "customerKPI": {"northStar": "Accounting trust", "supporting": ["Statements issued on schedule", "Statement disputes per year"]}, "businessKPI": {"northStar": "Catalogue titles released per year", "revenueStreams": ["Reissue sales", "Production outsourcing fees"], "supporting": ["New licences signed"]}, "milestones": ["Licensor statement portal", "Sell-through data per edition"]}, "year5": {"focus": "Catalogue programmes, not titles", "productTheme": "Data-led title selection with licensors", "customerKPI": {"northStar": "Catalogue income from physical reissues", "supporting": ["Sell-through of first edition"]}, "businessKPI": {"northStar": "Catalogue profitability", "revenueStreams": ["Reissue sales", "Production outsourcing fees"], "supporting": ["Gross margin per reissue"]}, "milestones": ["Demand signals from D2C and retail for title selection"]}}}, "domain": "Labels and Rightsholders"}, {"id": "dart", "name": "Self-Releasing Artist", "description": "An independent artist or small team releasing their own music who wants a professional-quality vinyl pressing and a store to sell it, without a label. Uses the online quote tool and, as they grow, label services.", "customerCount": [{"measures": "market", "estimate": "~8.2 million", "unit": "self-releasing artists", "scope": "worldwide, 2024", "basis": "sourced", "note": "MIDiA Research count of self-releasing artists as reported by RouteNote; worldwide, whereas Artone's pressing and label services address mainly Europe & UK (no European count found), and only a small fraction ever press vinyl, so the addressable group is much smaller.", "sourceTitle": "Global recorded music market up 6.5% in 2024, hitting $36.2bn (RouteNote, citing MIDiA)", "sourceUrl": "https://routenote.com/blog/midia-global-music-revenues-2024/"}, {"measures": "served", "estimate": "600+", "unit": "independent artists and labels pressing with Record Industry", "scope": "Europe & UK (global), 2026", "basis": "sourced", "note": "artone.com Manufacturing page: Record Industry works with 'more than 600 independent artists and labels' (plus all major labels); self-releasing artists are only part of this figure.", "sourceTitle": "Artone \u2013 Manufacturing", "sourceUrl": "https://www.artone.com/services/manufacturing"}], "icon": "customer-dart-portrait.jpg", "careAbout": ["Affordable small runs that still look and sound great", "Knowing exactly what they pay and when records arrive", "Selling to their own fans"], "winsThem": ["Online quote tool with clear options and prices", "The same plant big artists use", "Storefront and fulfilment they don't have to run"], "theirFear": ["Paying upfront and getting a bad pressing", "Boxes of unsold records at home", "Hidden costs"], "jobsToBeDone": [{"id": "press", "name": "Get my record pressed professionally at a price I can afford", "whatItIs": "Turning a self-released album into a quality small vinyl run.", "outcome": "A pressing that sounds and looks right, delivered on the planned date at the quoted price.", "steps": [{"step": "Quote and order", "description": "Configure the run and see the price.", "streamsNeeded": [{"id": "press-a-vinyl-release-on-time", "name": "Press a Vinyl Release On Time", "howItSupports": "Online quote and order"}], "media": []}, {"step": "Approve and receive", "description": "Approve test pressing and receive the run.", "streamsNeeded": [{"id": "press-a-vinyl-release-on-time", "name": "Press a Vinyl Release On Time", "howItSupports": "Test pressings and production"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-dart-press.png", "title": "Self-Releasing Artist JTBD infographic: Get my record pressed professionally at a price I can afford", "alt": "Enterprise infographic for the job \"Get my record pressed professionally at a price I can afford\" for customer \"Self-Releasing Artist\"."}]}, {"id": "sell", "name": "Sell my records directly to my fans", "whatItIs": "Selling the run to fans online and at shows.", "outcome": "Most of the run sold within months.", "steps": [{"step": "Open a store", "description": "Set up an artist store with the record and merch.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Store builder and campaigns"}], "media": []}, {"step": "Ship to fans", "description": "Have orders fulfilled without packing at home.", "streamsNeeded": [{"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Fulfilment network"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-dart-sell.png", "title": "Self-Releasing Artist JTBD infographic: Sell my records directly to my fans", "alt": "Enterprise infographic for the job \"Sell my records directly to my fans\" for customer \"Self-Releasing Artist\"."}]}], "customerJourneyStories": [{"id": "journey-dart-first-pressing", "name": "First vinyl pressing without a label", "linkedJobIds": ["press", "sell"], "summary": "A self-releasing artist goes from first quote to a store that sells the run.", "stages": [{"stage": "Trigger", "narrative": "Fans keep asking for vinyl at shows and online; the artist has no label to pay for it.", "media": []}, {"stage": "Discovery", "narrative": "They search for vinyl pressing in the Netherlands/Europe, hear about Record Industry from other bands and find the online quote tool.", "media": []}, {"stage": "Evaluation", "narrative": "They compare price per unit, minimums, lead times, colour options and reviews with other plants, and check payment terms.", "media": []}, {"stage": "Trial", "narrative": "They order a small black-vinyl run, approve the test pressing and receive the records.", "media": []}, {"stage": "Engagement", "narrative": "They open a store for the next release and re-press when it sells out.", "media": []}, {"stage": "Retention", "narrative": "Quality, honest lead times and an easy re-press keep them; they recommend the plant to other artists and later move to label services.", "media": []}], "media": [{"type": "image", "src": "media/journey-dart-dart-first-pressing.png", "title": "Self-Releasing Artist customer journey: First vinyl pressing without a label", "alt": "Enterprise journey storyboard for \"First vinyl pressing without a label\" for customer \"Self-Releasing Artist\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "dart-co", "name": "Quality record delivered at the quoted price and date", "description": "Share of DIY runs delivered on quoted price and date (modeled).", "unit": "%", "currentValue": "84", "icon": "kpi-dart-dart-co.png", "children": []}, "branches": [{"id": "dart-co-a", "name": "Ordering confidence", "description": "Ordering confidence (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-dart-dart-co-a.png", "children": [{"id": "dart-co-a1", "name": "Quote clarity", "description": "Quote clarity (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-dart-dart-co-a1.png", "children": [{"id": "dart-co-a1x", "name": "Quote-to-order conversion", "description": "Quote-to-order conversion (modeled assumption).", "unit": "%", "currentValue": "30", "icon": "kpi-dart-dart-co-a1x.png", "children": []}, {"id": "dart-co-a1y", "name": "Price changes after quote", "description": "Price changes after quote (modeled assumption).", "unit": "%", "currentValue": "5", "icon": "kpi-dart-dart-co-a1y.png", "children": []}]}, {"id": "dart-co-a2", "name": "Lead-time certainty", "description": "Lead-time certainty (modeled assumption).", "unit": "%", "currentValue": "82", "icon": "kpi-dart-dart-co-a2.png", "children": [{"id": "dart-co-a2x", "name": "Delivered within quoted window", "description": "Delivered within quoted window (modeled assumption).", "unit": "%", "currentValue": "86", "icon": "kpi-dart-dart-co-a2x.png", "children": []}, {"id": "dart-co-a2y", "name": "Status updates per order", "description": "Status updates per order (modeled assumption).", "unit": "count", "currentValue": "6", "icon": "kpi-dart-dart-co-a2y.png", "children": []}]}]}, {"id": "dart-co-b", "name": "Selling the run", "description": "Selling the run (modeled assumption).", "unit": "%", "currentValue": "60", "icon": "kpi-dart-dart-co-b.png", "children": [{"id": "dart-co-b1", "name": "Sell-through in 6 months", "description": "Sell-through in 6 months (modeled assumption).", "unit": "%", "currentValue": "65", "icon": "kpi-dart-dart-co-b1.png", "children": [{"id": "dart-co-b1x", "name": "D2C store conversion", "description": "D2C store conversion (modeled assumption).", "unit": "%", "currentValue": "3.0", "icon": "kpi-dart-dart-co-b1x.png", "children": []}, {"id": "dart-co-b1y", "name": "Fans reached per campaign", "description": "Fans reached per campaign (modeled assumption).", "unit": "count", "currentValue": "4000", "icon": "kpi-dart-dart-co-b1y.png", "children": []}]}, {"id": "dart-co-b2", "name": "Re-press rate", "description": "Re-press rate (modeled assumption).", "unit": "%", "currentValue": "25", "icon": "kpi-dart-dart-co-b2.png", "children": [{"id": "dart-co-b2x", "name": "Time to re-press", "description": "Time to re-press (modeled assumption).", "unit": "weeks", "currentValue": "5", "icon": "kpi-dart-dart-co-b2x.png", "children": []}, {"id": "dart-co-b2y", "name": "Re-press order via saved specs", "description": "Re-press order via saved specs (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-dart-dart-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "dart-bo", "name": "DIY pressing revenue", "description": "Revenue from self-service pressing orders (modeled index).", "unit": "EUR m", "currentValue": "3.5", "icon": "kpi-dart-dart-bo.png", "children": []}, "branches": [{"id": "dart-bo-a", "name": "Self-service volume", "description": "Self-service volume (modeled assumption).", "unit": "count", "currentValue": "1800", "icon": "kpi-dart-dart-bo-a.png", "children": [{"id": "dart-bo-a1", "name": "Online orders per year", "description": "Online orders per year (modeled assumption).", "unit": "count", "currentValue": "1800", "icon": "kpi-dart-dart-bo-a1.png", "children": []}, {"id": "dart-bo-a2", "name": "Average order quantity", "description": "Average order quantity (modeled assumption).", "unit": "units", "currentValue": "300", "icon": "kpi-dart-dart-bo-a2.png", "children": []}]}, {"id": "dart-bo-b", "name": "Cost to serve", "description": "Cost to serve (modeled assumption).", "unit": "EUR", "currentValue": "120", "icon": "kpi-dart-dart-bo-b.png", "children": [{"id": "dart-bo-b1", "name": "Support contacts per order", "description": "Support contacts per order (modeled assumption).", "unit": "count", "currentValue": "2.5", "icon": "kpi-dart-dart-bo-b1.png", "children": []}, {"id": "dart-bo-b2", "name": "Upfront payment share", "description": "Upfront payment share (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-dart-dart-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Make a professional vinyl release as easy for a self-releasing artist as uploading to a streaming service.", "timeHorizons": {"year1": {"focus": "Transparent self-service pressing", "productTheme": "Quote tool with live lead times and order tracking", "customerKPI": {"northStar": "Ordering confidence", "supporting": ["Delivered within quoted window", "Price changes after quote"]}, "businessKPI": {"northStar": "Self-service volume", "revenueStreams": ["DIY pressing"], "supporting": ["Support contacts per order"]}, "milestones": ["Live lead time in quotes", "Order status tracking"]}, "year3": {"focus": "Press and sell in one flow", "productTheme": "Pressing orders linked to an artist store", "customerKPI": {"northStar": "Selling the run", "supporting": ["D2C store conversion"]}, "businessKPI": {"northStar": "DIY pressing revenue", "revenueStreams": ["DIY pressing", "D2C store fees"], "supporting": ["Online orders per year"]}, "milestones": ["One-click store from a pressing order", "Saved specs for re-press"]}, "year5": {"focus": "Grow artists into partners", "productTheme": "Path from DIY to label services", "customerKPI": {"northStar": "Quality record delivered at the quoted price and date", "supporting": ["Re-press rate"]}, "businessKPI": {"northStar": "Cost to serve", "revenueStreams": ["DIY pressing", "Label services"], "supporting": ["Upfront payment share"]}, "milestones": ["Upgrade path to label services", "Self-service analytics"]}}}, "domain": "Artists and Artist Teams"}, {"id": "arma", "name": "Artist Manager Running D2C Campaigns", "description": "Manager or e-commerce lead for an established artist who runs the official store and release campaigns with pre-orders, bundles, exclusive variants and chart pushes. One of the 1,000+ artist stores Townsend operates.", "customerCount": [{"measures": "served", "estimate": "1,000+", "unit": "artist e-commerce stores run by Townsend", "scope": "UK-led, global, 2026", "basis": "sourced", "note": "Music Week reports Townsend runs more than 1,000 artist stores; each store has a manager or e-commerce lead, so roughly that many campaign owners.", "sourceTitle": "D2C firm Townsend Music to compete on global level (Music Week)", "sourceUrl": "https://www.musicweek.com/media/read/d2c-firm-townsend-music-to-compete-on-global-level/094300"}], "icon": "customer-arma-portrait.jpg", "careAbout": ["Release-week revenue and chart position", "Owning the fan relationship and data", "Stores that don't crash on drop day", "Fast, undamaged delivery worldwide"], "winsThem": ["Chart-eligible configurations as native features", "In-house store, warehouse, marketing and customer service", "Fulfilment centres in UK, EU, US and Australia"], "theirFear": ["Chart sales being disqualified", "A drop that oversells or crashes", "Angry fans over late or damaged pre-orders"], "jobsToBeDone": [{"id": "chart", "name": "Maximise release-week sales and chart impact", "whatItIs": "Running a release campaign that converts fans and counts towards the charts.", "outcome": "Highest eligible first-week sales without over-promising stock.", "steps": [{"step": "Design the campaign", "description": "Choose variants, bundles, pre-order windows and caps.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Campaign planner and chart rules"}], "media": []}, {"step": "Drive and serve the drop", "description": "Drive traffic and keep the store up during the drop.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Social commerce and traffic guard"}, {"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Checkout during the drop"}], "media": []}, {"step": "Deliver and report", "description": "Ship pre-orders on release day and report to charts.", "streamsNeeded": [{"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Regional fulfilment"}, {"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Chart reporting"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-arma-chart.png", "title": "Artist Manager Running D2C Campaigns JTBD infographic: Maximise release-week sales and chart impact", "alt": "Enterprise infographic for the job \"Maximise release-week sales and chart impact\" for customer \"Artist Manager Running D2C Campaigns\"."}]}, {"id": "own", "name": "Own a lasting direct relationship with fans", "whatItIs": "Building a fan base the artist can sell to across releases.", "outcome": "Repeat buyers and consented fan audiences.", "steps": [{"step": "Capture consented fans", "description": "Grow the opted-in audience per territory.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Fan CRM"}], "media": []}, {"step": "Read performance", "description": "See sales and campaign results.", "streamsNeeded": [{"id": "get-paid-and-see-performance", "name": "Get Paid and See Performance", "howItSupports": "Performance dashboard"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-arma-own.png", "title": "Artist Manager Running D2C Campaigns JTBD infographic: Own a lasting direct relationship with fans", "alt": "Enterprise infographic for the job \"Own a lasting direct relationship with fans\" for customer \"Artist Manager Running D2C Campaigns\"."}]}], "customerJourneyStories": [{"id": "journey-arma-store-move", "name": "Moving the official store to Townsend", "linkedJobIds": ["chart", "own"], "summary": "A manager moves an artist's official store to a fully managed D2C operation before a major album campaign.", "stages": [{"stage": "Trigger", "narrative": "The previous store crashed on drop day and some bundles were disqualified from the chart.", "media": []}, {"stage": "Discovery", "narrative": "The manager hears from the label and other managers about Townsend running chart campaigns for well-known artists.", "media": []}, {"stage": "Evaluation", "narrative": "They compare a self-run platform, the label's D2C team and Townsend: chart know-how, fulfilment regions, fees, data ownership and service quality.", "media": []}, {"stage": "Trial", "narrative": "Townsend runs the album pre-order campaign; the manager watches drop stability, chart reporting and delivery complaints.", "media": []}, {"stage": "Engagement", "narrative": "Every release, tour and merch drop runs through the store; campaign planning starts with the Townsend team.", "media": []}, {"stage": "Retention", "narrative": "Reliable charts, happy fans and real-time data make switching away a risk not worth taking.", "media": []}], "media": [{"type": "image", "src": "media/journey-arma-arma-store-move.png", "title": "Artist Manager Running D2C Campaigns customer journey: Moving the official store to Townsend", "alt": "Enterprise journey storyboard for \"Moving the official store to Townsend\" for customer \"Artist Manager Running D2C Campaigns\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "arma-co", "name": "Eligible release-week sales", "description": "Chart-eligible D2C units in release week per campaign (modeled).", "unit": "units", "currentValue": "9000", "icon": "kpi-arma-arma-co.png", "children": []}, "branches": [{"id": "arma-co-a", "name": "Campaign conversion", "description": "Campaign conversion (modeled assumption).", "unit": "%", "currentValue": "4.0", "icon": "kpi-arma-arma-co-a.png", "children": [{"id": "arma-co-a1", "name": "Pre-order conversion", "description": "Pre-order conversion (modeled assumption).", "unit": "%", "currentValue": "4.5", "icon": "kpi-arma-arma-co-a1.png", "children": [{"id": "arma-co-a1x", "name": "Store sessions per campaign", "description": "Store sessions per campaign (modeled assumption).", "unit": "count", "currentValue": "180000", "icon": "kpi-arma-arma-co-a1x.png", "children": []}, {"id": "arma-co-a1y", "name": "Checkout success during drop", "description": "Checkout success during drop (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-arma-arma-co-a1y.png", "children": []}]}, {"id": "arma-co-a2", "name": "Basket value", "description": "Basket value (modeled assumption).", "unit": "EUR", "currentValue": "38", "icon": "kpi-arma-arma-co-a2.png", "children": [{"id": "arma-co-a2x", "name": "Bundle attach rate", "description": "Bundle attach rate (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-arma-arma-co-a2x.png", "children": []}, {"id": "arma-co-a2y", "name": "Variants per buyer", "description": "Variants per buyer (modeled assumption).", "unit": "count", "currentValue": "1.4", "icon": "kpi-arma-arma-co-a2y.png", "children": []}]}]}, {"id": "arma-co-b", "name": "Chart and fan trust", "description": "Chart and fan trust (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-arma-arma-co-b.png", "children": [{"id": "arma-co-b1", "name": "Chart eligibility", "description": "Chart eligibility (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-arma-arma-co-b1.png", "children": [{"id": "arma-co-b1x", "name": "Chart-rejected units", "description": "Chart-rejected units (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-arma-arma-co-b1x.png", "children": []}, {"id": "arma-co-b1y", "name": "Chart returns on time", "description": "Chart returns on time (modeled assumption).", "unit": "%", "currentValue": "100", "icon": "kpi-arma-arma-co-b1y.png", "children": []}]}, {"id": "arma-co-b2", "name": "Fan delivery experience", "description": "Fan delivery experience (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-arma-arma-co-b2.png", "children": [{"id": "arma-co-b2x", "name": "Release-day delivery rate", "description": "Release-day delivery rate (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-arma-arma-co-b2x.png", "children": []}, {"id": "arma-co-b2y", "name": "Damage complaint rate", "description": "Damage complaint rate (modeled assumption).", "unit": "%", "currentValue": "1.0", "icon": "kpi-arma-arma-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "arma-bo", "name": "D2C gross merchandise value", "description": "GMV through Townsend-operated stores (modeled index).", "unit": "EUR m", "currentValue": "60", "icon": "kpi-arma-arma-bo.png", "children": []}, "branches": [{"id": "arma-bo-a", "name": "Store portfolio", "description": "Store portfolio (modeled assumption).", "unit": "count", "currentValue": "1000", "icon": "kpi-arma-arma-bo-a.png", "children": [{"id": "arma-bo-a1", "name": "New stores per year", "description": "New stores per year (modeled assumption).", "unit": "count", "currentValue": "150", "icon": "kpi-arma-arma-bo-a1.png", "children": []}, {"id": "arma-bo-a2", "name": "Store churn", "description": "Store churn (modeled assumption).", "unit": "%", "currentValue": "8", "icon": "kpi-arma-arma-bo-a2.png", "children": []}]}, {"id": "arma-bo-b", "name": "Revenue per store", "description": "Revenue per store (modeled assumption).", "unit": "EUR k", "currentValue": "60", "icon": "kpi-arma-arma-bo-b.png", "children": [{"id": "arma-bo-b1", "name": "Campaigns per store per year", "description": "Campaigns per store per year (modeled assumption).", "unit": "count", "currentValue": "3", "icon": "kpi-arma-arma-bo-b1.png", "children": []}, {"id": "arma-bo-b2", "name": "Take rate", "description": "Take rate (modeled assumption).", "unit": "%", "currentValue": "15", "icon": "kpi-arma-arma-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Every artist's store sells out fairly, charts cleanly and makes fans want to come back.", "timeHorizons": {"year1": {"focus": "Drops that never break", "productTheme": "Traffic guard, caps and chart rule checks", "customerKPI": {"northStar": "Chart and fan trust", "supporting": ["Checkout success during drop", "Chart-rejected units"]}, "businessKPI": {"northStar": "Store portfolio", "revenueStreams": ["D2C commission", "Fulfilment fees"], "supporting": ["Store churn"]}, "milestones": ["Queue for drops", "Chart rule check in campaign planner"]}, "year3": {"focus": "Global fan reach", "productTheme": "Regional fulfilment and local storefronts", "customerKPI": {"northStar": "Campaign conversion", "supporting": ["Release-day delivery rate", "Pre-order conversion"]}, "businessKPI": {"northStar": "D2C gross merchandise value", "revenueStreams": ["D2C commission", "Fulfilment fees", "Marketing services"], "supporting": ["New stores per year"]}, "milestones": ["More languages and currencies", "US/AU release-day dispatch"]}, "year5": {"focus": "Fan relationships as an asset", "productTheme": "Fan CRM and insights shared with the artist", "customerKPI": {"northStar": "Eligible release-week sales", "supporting": ["Bundle attach rate"]}, "businessKPI": {"northStar": "Revenue per store", "revenueStreams": ["D2C commission", "Marketing services"], "supporting": ["Campaigns per store per year"]}, "milestones": ["Fan lifetime value reporting", "Cross-store campaign benchmarks"]}}}, "domain": "Artists and Artist Teams"}, {"id": "idsh", "name": "Independent Record Store Buyer", "description": "Owner or buyer at an independent record shop (one of 5,000+ retail stores served) who orders new releases and catalogue weekly from Bertus/Proper and depends on limited editions to bring customers in.", "customerCount": [{"measures": "market", "estimate": "~3,000\u20133,500", "unit": "independent record shops", "scope": "EU & UK (wider Europe), 2019\u20132025", "basis": "estimate", "note": "European Commission enterprise counts for specialised music/video retail (NACE 47.63, mostly 2019) sum to ~2,880 across 29 European countries incl. UK 388; these undercount Germany (145 vs 453 record shops in the Discogs/VinylHub survey reported by Mixmag, 2017) and omit Spain, Ireland and Switzerland, while the UK has since grown to 499 independents (ERA via Music Week, Mar 2026) and Italy counts 414 specialised shops (Il Sole 24 Ore, 2025). Adjusting: ~2,880 + ~300 (Germany) + ~100\u2013300 (missing countries) + ~110 (UK growth) \u2248 3,400, rounded to a range; rough. Artone's 4,000+ retail customers exceed this, so its customer base clearly includes non-specialist music retailers.", "sourceTitle": "Number of enterprises in music and video recordings in specialised stores retail (NationMaster, European Commission data)", "sourceUrl": "https://www.nationmaster.com/nmx/ranking/number-of-enterprises-in-music-and-video-recordings-in-specialised-stores-retail"}, {"measures": "served", "estimate": "4,000+", "unit": "retail customers of Artone sales & distribution (mostly independent record shops)", "scope": "EU & UK, 2026", "basis": "sourced", "note": "Artone publishes '4.000+ customers' for Sales & Distribution on its home page (the Distribution page says '5.000+ clients around the world'; the persona description's '5,000+ retail stores' follows the latter), which also includes chains and e-tailers; for scale, ERA counted 499 independent record shops in the UK alone in 2025.", "sourceTitle": "Artone \u2013 homepage key figures", "sourceUrl": "https://www.artone.com/"}], "icon": "customer-idsh-portrait.jpg", "careAbout": ["Getting limited editions and release-day stock", "Fast, complete deliveries with no damage", "Fair margins and easy credits", "A rep who knows their shop"], "winsThem": ["One account for a huge catalogue in local language", "Real-time stock in the portal", "Fair allocation of limited releases"], "theirFear": ["Missing out on allocations to chains", "Damaged or late deliveries", "Capital tied up in slow stock"], "jobsToBeDone": [{"id": "stock", "name": "Keep the right records in the shop every week", "whatItIs": "Ordering new releases and replenishing catalogue to fit the shop's customers.", "outcome": "High sell-through with release-day availability of key titles.", "steps": [{"step": "Choose new releases", "description": "Review upcoming releases and pre-order.", "streamsNeeded": [{"id": "sell-in-a-new-release-to-retail", "name": "Sell In a New Release to Retail", "howItSupports": "New-release sheets and pre-orders"}], "media": []}, {"step": "Replenish catalogue", "description": "Find and order in-stock titles.", "streamsNeeded": [{"id": "order-and-replenish-catalogue-stock", "name": "Order and Replenish Catalogue Stock", "howItSupports": "Portal search and ordering"}], "media": []}, {"step": "Receive and resolve", "description": "Receive deliveries and claim problems.", "streamsNeeded": [{"id": "receive-orders-reliably", "name": "Receive Orders Reliably", "howItSupports": "Shipping and claims"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-idsh-stock.png", "title": "Independent Record Store Buyer JTBD infographic: Keep the right records in the shop every week", "alt": "Enterprise infographic for the job \"Keep the right records in the shop every week\" for customer \"Independent Record Store Buyer\"."}]}], "customerJourneyStories": [{"id": "journey-idsh-portal", "name": "From phone orders to the portal", "linkedJobIds": ["stock"], "summary": "An independent shop shifts its ordering to the B2B portal.", "stages": [{"stage": "Trigger", "narrative": "Ordering by phone and email takes hours a week and the shop keeps ordering titles that are out of stock.", "media": []}, {"stage": "Discovery", "narrative": "The local Bertus/Proper rep shows the portal on a store visit and other shop owners mention it.", "media": []}, {"stage": "Evaluation", "narrative": "The buyer checks catalogue breadth, real-time stock, prices and terms, and how allocations work.", "media": []}, {"stage": "Trial", "narrative": "They place a week's catalogue order and Record Store Day pre-orders through the portal.", "media": []}, {"stage": "Engagement", "narrative": "Weekly ordering, pre-orders and claims all happen in the portal; the rep focuses on recommendations.", "media": []}, {"stage": "Retention", "narrative": "Fair allocations, quick credits and complete deliveries keep the shop's main account with Artone.", "media": []}], "media": [{"type": "image", "src": "media/journey-idsh-idsh-portal.png", "title": "Independent Record Store Buyer customer journey: From phone orders to the portal", "alt": "Enterprise journey storyboard for \"From phone orders to the portal\" for customer \"Independent Record Store Buyer\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "idsh-co", "name": "Weekly order filled complete and on time", "description": "Share of shop order lines delivered complete and on time (modeled).", "unit": "%", "currentValue": "92", "icon": "kpi-idsh-idsh-co.png", "children": []}, "branches": [{"id": "idsh-co-a", "name": "Availability", "description": "Availability (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-idsh-idsh-co-a.png", "children": [{"id": "idsh-co-a1", "name": "First-time fill rate", "description": "First-time fill rate (modeled assumption).", "unit": "%", "currentValue": "94", "icon": "kpi-idsh-idsh-co-a1.png", "children": [{"id": "idsh-co-a1x", "name": "Out-of-stock lines ordered", "description": "Out-of-stock lines ordered (modeled assumption).", "unit": "%", "currentValue": "4", "icon": "kpi-idsh-idsh-co-a1x.png", "children": []}, {"id": "idsh-co-a1y", "name": "Back-order delay", "description": "Back-order delay (modeled assumption).", "unit": "days", "currentValue": "9", "icon": "kpi-idsh-idsh-co-a1y.png", "children": []}]}, {"id": "idsh-co-a2", "name": "Limited edition access", "description": "Limited edition access (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-idsh-idsh-co-a2.png", "children": [{"id": "idsh-co-a2x", "name": "Allocation fill rate", "description": "Allocation fill rate (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-idsh-idsh-co-a2x.png", "children": []}, {"id": "idsh-co-a2y", "name": "Pre-order confirmation time", "description": "Pre-order confirmation time (modeled assumption).", "unit": "days", "currentValue": "3", "icon": "kpi-idsh-idsh-co-a2y.png", "children": []}]}]}, {"id": "idsh-co-b", "name": "Delivery quality", "description": "Delivery quality (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-idsh-idsh-co-b.png", "children": [{"id": "idsh-co-b1", "name": "Delivery reliability", "description": "Delivery reliability (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-idsh-idsh-co-b1.png", "children": [{"id": "idsh-co-b1x", "name": "On-time delivery", "description": "On-time delivery (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-idsh-idsh-co-b1x.png", "children": []}, {"id": "idsh-co-b1y", "name": "Shipping cost share of order", "description": "Shipping cost share of order (modeled assumption).", "unit": "%", "currentValue": "4", "icon": "kpi-idsh-idsh-co-b1y.png", "children": []}]}, {"id": "idsh-co-b2", "name": "Issue resolution", "description": "Issue resolution (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-idsh-idsh-co-b2.png", "children": [{"id": "idsh-co-b2x", "name": "Damage rate", "description": "Damage rate (modeled assumption).", "unit": "%", "currentValue": "1.0", "icon": "kpi-idsh-idsh-co-b2x.png", "children": []}, {"id": "idsh-co-b2y", "name": "Claim credit time", "description": "Claim credit time (modeled assumption).", "unit": "days", "currentValue": "7", "icon": "kpi-idsh-idsh-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "idsh-bo", "name": "Independent retail revenue", "description": "Revenue from independent shops (modeled index).", "unit": "EUR m", "currentValue": "80", "icon": "kpi-idsh-idsh-bo.png", "children": []}, "branches": [{"id": "idsh-bo-a", "name": "Active shops", "description": "Active shops (modeled assumption).", "unit": "count", "currentValue": "3000", "icon": "kpi-idsh-idsh-bo-a.png", "children": [{"id": "idsh-bo-a1", "name": "Shops ordering monthly", "description": "Shops ordering monthly (modeled assumption).", "unit": "count", "currentValue": "2400", "icon": "kpi-idsh-idsh-bo-a1.png", "children": []}, {"id": "idsh-bo-a2", "name": "Shop churn", "description": "Shop churn (modeled assumption).", "unit": "%", "currentValue": "5", "icon": "kpi-idsh-idsh-bo-a2.png", "children": []}]}, {"id": "idsh-bo-b", "name": "Order efficiency", "description": "Order efficiency (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-idsh-idsh-bo-b.png", "children": [{"id": "idsh-bo-b1", "name": "Portal share of orders", "description": "Portal share of orders (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-idsh-idsh-bo-b1.png", "children": []}, {"id": "idsh-bo-b2", "name": "Cost per order line", "description": "Cost per order line (modeled assumption).", "unit": "EUR", "currentValue": "0.6", "icon": "kpi-idsh-idsh-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "The independent shop's easiest, fairest and most complete supplier.", "timeHorizons": {"year1": {"focus": "Trustworthy availability", "productTheme": "Real-time stock and pre-order confirmations", "customerKPI": {"northStar": "Availability", "supporting": ["First-time fill rate", "Pre-order confirmation time"]}, "businessKPI": {"northStar": "Order efficiency", "revenueStreams": ["Wholesale margin"], "supporting": ["Portal share of orders"]}, "milestones": ["Pre-order confirmations in portal", "Back-order ETA"]}, "year3": {"focus": "Fair limited editions", "productTheme": "Transparent allocation rules for shops", "customerKPI": {"northStar": "Limited edition access", "supporting": ["Allocation fill rate"]}, "businessKPI": {"northStar": "Active shops", "revenueStreams": ["Wholesale margin"], "supporting": ["Shops ordering monthly"]}, "milestones": ["Allocation advisor", "Shop-specific recommendations"]}, "year5": {"focus": "Effortless operations", "productTheme": "Self-service claims and consolidated deliveries", "customerKPI": {"northStar": "Delivery quality", "supporting": ["Claim credit time", "Damage rate"]}, "businessKPI": {"northStar": "Independent retail revenue", "revenueStreams": ["Wholesale margin", "Shipping fees"], "supporting": ["Cost per order line"]}, "milestones": ["Photo-based claims", "Consolidated weekly delivery"]}}}, "domain": "Retail and E-commerce Buyers"}, {"id": "chbu", "name": "Chain and E-tailer Category Buyer", "description": "Music category buyer or supply-chain manager at a retail chain, online retailer or marketplace seller that buys at scale and integrates via API, feeds and EDI.", "customerCount": [{"measures": "market", "estimate": "a few hundred", "unit": "chain, e-tailer and marketplace-seller buying organisations", "scope": "Europe & UK, 2026", "basis": "assumption", "note": "No published count; order of magnitude assumed from a handful of national media chains and major e-tailers per country across ~18 territories plus marketplace sellers."}], "icon": "customer-chbu-portrait.jpg", "careAbout": ["Accurate product and stock feeds", "Automated ordering and invoicing", "Margin and exclusives", "Delivery to DCs on time"], "winsThem": ["API, feeds and EDI", "Catalogue of 600K+ titles in one integration", "Exclusive variants"], "theirFear": ["Listing products that cannot be delivered", "Manual exceptions in EDI", "Price disparity across channels"], "jobsToBeDone": [{"id": "range", "name": "Range and replenish music at scale without manual work", "whatItIs": "Keeping a large online/offline music range in stock through system integration.", "outcome": "High in-stock and low manual handling.", "steps": [{"step": "Ingest product and stock", "description": "Load product and stock feeds into their systems.", "streamsNeeded": [{"id": "order-and-replenish-catalogue-stock", "name": "Order and Replenish Catalogue Stock", "howItSupports": "Feeds and API"}], "media": []}, {"step": "Order automatically", "description": "Send orders and receive ASNs and invoices by EDI.", "streamsNeeded": [{"id": "order-and-replenish-catalogue-stock", "name": "Order and Replenish Catalogue Stock", "howItSupports": "EDI gateway"}], "media": []}, {"step": "Receive at DC", "description": "Receive deliveries at distribution centres.", "streamsNeeded": [{"id": "receive-orders-reliably", "name": "Receive Orders Reliably", "howItSupports": "Shipping and claims"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-chbu-range.png", "title": "Chain and E-tailer Category Buyer JTBD infographic: Range and replenish music at scale without manual work", "alt": "Enterprise infographic for the job \"Range and replenish music at scale without manual work\" for customer \"Chain and E-tailer Category Buyer\"."}]}], "customerJourneyStories": [{"id": "journey-chbu-integration", "name": "Integrating Artone as a music supplier", "linkedJobIds": ["range"], "summary": "A chain or e-tailer integrates Artone's feeds and EDI to extend its music range.", "stages": [{"stage": "Trigger", "narrative": "The retailer's existing supplier cannot supply enough independent and catalogue titles, and manual ordering doesn't scale.", "media": []}, {"stage": "Discovery", "narrative": "Category buyers know Bertus/Proper from trade relationships and see the catalogue breadth.", "media": []}, {"stage": "Evaluation", "narrative": "IT and buying evaluate feed quality, EDI message support, margins, exclusives and delivery performance.", "media": []}, {"stage": "Trial", "narrative": "A pilot connects stock feeds for a subset of the range and runs EDI orders in parallel with manual ordering.", "media": []}, {"stage": "Engagement", "narrative": "The full range is listed from feeds and replenished automatically.", "media": []}, {"stage": "Retention", "narrative": "Low exception rates, exclusives and reliable DC delivery keep Artone as a strategic supplier.", "media": []}], "media": [{"type": "image", "src": "media/journey-chbu-chbu-integration.png", "title": "Chain and E-tailer Category Buyer customer journey: Integrating Artone as a music supplier", "alt": "Enterprise journey storyboard for \"Integrating Artone as a music supplier\" for customer \"Chain and E-tailer Category Buyer\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "chbu-co", "name": "Automated in-stock range", "description": "Share of listed titles in stock and ordered without manual intervention (modeled).", "unit": "%", "currentValue": "88", "icon": "kpi-chbu-chbu-co.png", "children": []}, "branches": [{"id": "chbu-co-a", "name": "Data quality", "description": "Data quality (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-chbu-chbu-co-a.png", "children": [{"id": "chbu-co-a1", "name": "Feed accuracy", "description": "Feed accuracy (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-chbu-chbu-co-a1.png", "children": [{"id": "chbu-co-a1x", "name": "Stock feed latency", "description": "Stock feed latency (modeled assumption).", "unit": "minutes", "currentValue": "15", "icon": "kpi-chbu-chbu-co-a1x.png", "children": []}, {"id": "chbu-co-a1y", "name": "Listed but undeliverable lines", "description": "Listed but undeliverable lines (modeled assumption).", "unit": "%", "currentValue": "1.5", "icon": "kpi-chbu-chbu-co-a1y.png", "children": []}]}, {"id": "chbu-co-a2", "name": "Product data completeness", "description": "Product data completeness (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-chbu-chbu-co-a2.png", "children": [{"id": "chbu-co-a2x", "name": "Products with full metadata", "description": "Products with full metadata (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-chbu-chbu-co-a2x.png", "children": []}, {"id": "chbu-co-a2y", "name": "Barcode errors", "description": "Barcode errors (modeled assumption).", "unit": "%", "currentValue": "0.2", "icon": "kpi-chbu-chbu-co-a2y.png", "children": []}]}]}, {"id": "chbu-co-b", "name": "Order automation", "description": "Order automation (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-chbu-chbu-co-b.png", "children": [{"id": "chbu-co-b1", "name": "EDI straight-through rate", "description": "EDI straight-through rate (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-chbu-chbu-co-b1.png", "children": [{"id": "chbu-co-b1x", "name": "EDI exceptions per 1,000 orders", "description": "EDI exceptions per 1,000 orders (modeled assumption).", "unit": "count", "currentValue": "8", "icon": "kpi-chbu-chbu-co-b1x.png", "children": []}, {"id": "chbu-co-b1y", "name": "Invoice match rate", "description": "Invoice match rate (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-chbu-chbu-co-b1y.png", "children": []}]}, {"id": "chbu-co-b2", "name": "DC delivery performance", "description": "DC delivery performance (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-chbu-chbu-co-b2.png", "children": [{"id": "chbu-co-b2x", "name": "On-time DC delivery", "description": "On-time DC delivery (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-chbu-chbu-co-b2x.png", "children": []}, {"id": "chbu-co-b2y", "name": "ASN accuracy", "description": "ASN accuracy (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-chbu-chbu-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "chbu-bo", "name": "Chain and e-commerce revenue", "description": "Revenue from integrated chain and e-tail partners (modeled index).", "unit": "EUR m", "currentValue": "90", "icon": "kpi-chbu-chbu-bo.png", "children": []}, "branches": [{"id": "chbu-bo-a", "name": "Integrated partners", "description": "Integrated partners (modeled assumption).", "unit": "count", "currentValue": "120", "icon": "kpi-chbu-chbu-bo-a.png", "children": [{"id": "chbu-bo-a1", "name": "Partners on API or EDI", "description": "Partners on API or EDI (modeled assumption).", "unit": "count", "currentValue": "120", "icon": "kpi-chbu-chbu-bo-a1.png", "children": []}, {"id": "chbu-bo-a2", "name": "Onboarding time", "description": "Onboarding time (modeled assumption).", "unit": "weeks", "currentValue": "6", "icon": "kpi-chbu-chbu-bo-a2.png", "children": []}]}, {"id": "chbu-bo-b", "name": "Partner range depth", "description": "Partner range depth (modeled assumption).", "unit": "count", "currentValue": "80000", "icon": "kpi-chbu-chbu-bo-b.png", "children": [{"id": "chbu-bo-b1", "name": "Titles listed per partner", "description": "Titles listed per partner (modeled assumption).", "unit": "count", "currentValue": "80000", "icon": "kpi-chbu-chbu-bo-b1.png", "children": []}, {"id": "chbu-bo-b2", "name": "Exclusive variants sold", "description": "Exclusive variants sold (modeled assumption).", "unit": "count", "currentValue": "300", "icon": "kpi-chbu-chbu-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "The most integration-friendly music supplier for chains and online retailers.", "timeHorizons": {"year1": {"focus": "Reliable data", "productTheme": "Fresh stock feeds and complete metadata", "customerKPI": {"northStar": "Data quality", "supporting": ["Stock feed latency", "Products with full metadata"]}, "businessKPI": {"northStar": "Integrated partners", "revenueStreams": ["Wholesale margin"], "supporting": ["Onboarding time"]}, "milestones": ["Near-real-time stock feeds", "Partner onboarding console"]}, "year3": {"focus": "Touchless ordering", "productTheme": "EDI and API straight-through processing", "customerKPI": {"northStar": "Order automation", "supporting": ["EDI straight-through rate", "Invoice match rate"]}, "businessKPI": {"northStar": "Chain and e-commerce revenue", "revenueStreams": ["Wholesale margin", "Marketplace sales"], "supporting": ["Partners on API or EDI"]}, "milestones": ["Self-service API keys", "Exception dashboards"]}, "year5": {"focus": "Range as a service", "productTheme": "Dropship and marketplace range extension", "customerKPI": {"northStar": "Automated in-stock range", "supporting": ["DC delivery performance"]}, "businessKPI": {"northStar": "Partner range depth", "revenueStreams": ["Wholesale margin", "Marketplace sales", "Dropship fees"], "supporting": ["Titles listed per partner"]}, "milestones": ["Dropship for long-tail titles", "Marketplace connectors"]}}}, "domain": "Retail and E-commerce Buyers"}, {"id": "fanc", "name": "Collector Fan", "description": "A fan who buys physical music and merchandise directly from artists' official stores \u2014 pre-orders, signed copies, colour variants and bundles \u2014 from anywhere in the world.", "customerCount": [{"measures": "market", "estimate": "~18 million", "unit": "consumers (13+) who bought vinyl", "scope": "USA, 2021", "basis": "sourced", "note": "MusicWatch survey figure for the US only; the worldwide pool of collector fans buying from artist stores is larger but unmeasured.", "sourceTitle": "Study: Vinyl Sales Up 27% During COVID (CEPRO, citing MusicWatch)", "sourceUrl": "https://www.cepro.com/news/vinyl-sales-27-during-covid/99343/"}], "icon": "customer-fanc-portrait.jpg", "careAbout": ["Getting the limited variant before it sells out", "Records arriving undamaged and on time", "Fair prices and no surprise duties"], "winsThem": ["Official, exclusive variants only sold in the artist store", "Release-day delivery", "Local currency and language"], "theirFear": ["Being beaten by bots", "Bent corners or broken sleeves", "Pre-orders delayed for months"], "jobsToBeDone": [{"id": "collect", "name": "Secure and receive a collectible release from an artist I love", "whatItIs": "Buying limited physical releases from the official store.", "outcome": "The item secured, delivered undamaged and on time.", "steps": [{"step": "Secure the item", "description": "Get through the drop and pay.", "streamsNeeded": [{"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Drop handling and checkout"}], "media": []}, {"step": "Receive it", "description": "Get the parcel, or help when something goes wrong.", "streamsNeeded": [{"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Fulfilment and care"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-fanc-collect.png", "title": "Collector Fan JTBD infographic: Secure and receive a collectible release from an artist I love", "alt": "Enterprise infographic for the job \"Secure and receive a collectible release from an artist I love\" for customer \"Collector Fan\"."}]}], "customerJourneyStories": [{"id": "journey-fanc-first-drop", "name": "First purchase from an official artist store", "linkedJobIds": ["collect"], "summary": "A fan buys a limited variant from an artist store operated by Townsend.", "stages": [{"stage": "Trigger", "narrative": "A favourite artist announces a new album with a store-exclusive colour variant.", "media": []}, {"stage": "Discovery", "narrative": "The fan finds the store via the artist's social posts, a YouTube merch shelf or the mailing list.", "media": []}, {"stage": "Evaluation", "narrative": "They compare price, delivery cost and duties with record shops, and check that the store is official.", "media": []}, {"stage": "Trial", "narrative": "They pre-order the variant and follow the delivery updates.", "media": []}, {"stage": "Engagement", "narrative": "They buy again from the artist's and other stores, joining mailing lists for drops.", "media": []}, {"stage": "Retention", "narrative": "Undamaged, on-time deliveries and fair drops keep them buying from official stores.", "media": []}], "media": [{"type": "image", "src": "media/journey-fanc-fanc-first-drop.png", "title": "Collector Fan customer journey: First purchase from an official artist store", "alt": "Enterprise journey storyboard for \"First purchase from an official artist store\" for customer \"Collector Fan\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "fanc-co", "name": "Collectible secured and received in perfect condition", "description": "Share of fan orders delivered undamaged and on promised date (modeled).", "unit": "%", "currentValue": "91", "icon": "kpi-fanc-fanc-co.png", "children": []}, "branches": [{"id": "fanc-co-a", "name": "Fair access", "description": "Fair access (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-fanc-fanc-co-a.png", "children": [{"id": "fanc-co-a1", "name": "Drop success", "description": "Drop success (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-fanc-fanc-co-a1.png", "children": [{"id": "fanc-co-a1x", "name": "Checkout errors during drops", "description": "Checkout errors during drops (modeled assumption).", "unit": "%", "currentValue": "1.5", "icon": "kpi-fanc-fanc-co-a1x.png", "children": []}, {"id": "fanc-co-a1y", "name": "Bot orders blocked", "description": "Bot orders blocked (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-fanc-fanc-co-a1y.png", "children": []}]}, {"id": "fanc-co-a2", "name": "Price transparency", "description": "Price transparency (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-fanc-fanc-co-a2.png", "children": [{"id": "fanc-co-a2x", "name": "Orders with duties shown upfront", "description": "Orders with duties shown upfront (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-fanc-fanc-co-a2x.png", "children": []}, {"id": "fanc-co-a2y", "name": "Local currency checkout share", "description": "Local currency checkout share (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-fanc-fanc-co-a2y.png", "children": []}]}]}, {"id": "fanc-co-b", "name": "Delivery experience", "description": "Delivery experience (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-fanc-fanc-co-b.png", "children": [{"id": "fanc-co-b1", "name": "On-time delivery", "description": "On-time delivery (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-fanc-fanc-co-b1.png", "children": [{"id": "fanc-co-b1x", "name": "Release-day delivery rate", "description": "Release-day delivery rate (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-fanc-fanc-co-b1x.png", "children": []}, {"id": "fanc-co-b1y", "name": "Pre-order delay notices sent", "description": "Pre-order delay notices sent (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-fanc-fanc-co-b1y.png", "children": []}]}, {"id": "fanc-co-b2", "name": "Condition on arrival", "description": "Condition on arrival (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-fanc-fanc-co-b2.png", "children": [{"id": "fanc-co-b2x", "name": "Damage complaint rate", "description": "Damage complaint rate (modeled assumption).", "unit": "%", "currentValue": "1.0", "icon": "kpi-fanc-fanc-co-b2x.png", "children": []}, {"id": "fanc-co-b2y", "name": "Replacement time", "description": "Replacement time (modeled assumption).", "unit": "days", "currentValue": "8", "icon": "kpi-fanc-fanc-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "fanc-bo", "name": "Repeat fan purchase rate", "description": "Share of fans buying again within 12 months (modeled).", "unit": "%", "currentValue": "35", "icon": "kpi-fanc-fanc-bo.png", "children": []}, "branches": [{"id": "fanc-bo-a", "name": "Fan acquisition", "description": "Fan acquisition (modeled assumption).", "unit": "count", "currentValue": "500000", "icon": "kpi-fanc-fanc-bo-a.png", "children": [{"id": "fanc-bo-a1", "name": "New fans per year", "description": "New fans per year (modeled assumption).", "unit": "count", "currentValue": "500000", "icon": "kpi-fanc-fanc-bo-a1.png", "children": []}, {"id": "fanc-bo-a2", "name": "Marketing-consented share", "description": "Marketing-consented share (modeled assumption).", "unit": "%", "currentValue": "55", "icon": "kpi-fanc-fanc-bo-a2.png", "children": []}]}, {"id": "fanc-bo-b", "name": "Fan retention", "description": "Fan retention (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-fanc-fanc-bo-b.png", "children": [{"id": "fanc-bo-b1", "name": "Orders per active fan", "description": "Orders per active fan (modeled assumption).", "unit": "count", "currentValue": "1.8", "icon": "kpi-fanc-fanc-bo-b1.png", "children": []}, {"id": "fanc-bo-b2", "name": "Care contacts per order", "description": "Care contacts per order (modeled assumption).", "unit": "count", "currentValue": "0.12", "icon": "kpi-fanc-fanc-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Buying from an artist's official store is the best way to own their music.", "timeHorizons": {"year1": {"focus": "Fair drops", "productTheme": "Queue, caps and bot protection", "customerKPI": {"northStar": "Fair access", "supporting": ["Drop success", "Bot orders blocked"]}, "businessKPI": {"northStar": "Fan acquisition", "revenueStreams": ["D2C sales"], "supporting": ["Marketing-consented share"]}, "milestones": ["Drop queue", "Bot detection"]}, "year3": {"focus": "Perfect parcels", "productTheme": "Packaging and regional fulfilment", "customerKPI": {"northStar": "Delivery experience", "supporting": ["Release-day delivery rate", "Damage complaint rate"]}, "businessKPI": {"northStar": "Fan retention", "revenueStreams": ["D2C sales"], "supporting": ["Care contacts per order"]}, "milestones": ["Vinyl-safe packaging standard", "Duties-paid shipping"]}, "year5": {"focus": "Fan for life", "productTheme": "Cross-store fan account and preferences", "customerKPI": {"northStar": "Collectible secured and received in perfect condition", "supporting": ["Price transparency"]}, "businessKPI": {"northStar": "Repeat fan purchase rate", "revenueStreams": ["D2C sales"], "supporting": ["Orders per active fan"]}, "milestones": ["Fan account across stores", "Personalised drop alerts"]}}}, "domain": "Music Fans"}];
+    const customer = {"id": "arma", "name": "Artist Manager Running D2C Campaigns", "description": "Manager or e-commerce lead for an established artist who runs the official store and release campaigns with pre-orders, bundles, exclusive variants and chart pushes. One of the 1,000+ artist stores Townsend operates.", "customerCount": [{"measures": "served", "estimate": "1,000+", "unit": "artist e-commerce stores run by Townsend", "scope": "UK-led, global, 2026", "basis": "sourced", "note": "Music Week reports Townsend runs more than 1,000 artist stores; each store has a manager or e-commerce lead, so roughly that many campaign owners.", "sourceTitle": "D2C firm Townsend Music to compete on global level (Music Week)", "sourceUrl": "https://www.musicweek.com/media/read/d2c-firm-townsend-music-to-compete-on-global-level/094300"}], "icon": "customer-arma-portrait.jpg", "careAbout": ["Release-week revenue and chart position", "Owning the fan relationship and data", "Stores that don't crash on drop day", "Fast, undamaged delivery worldwide"], "winsThem": ["Chart-eligible configurations as native features", "In-house store, warehouse, marketing and customer service", "Fulfilment centres in UK, EU, US and Australia"], "theirFear": ["Chart sales being disqualified", "A drop that oversells or crashes", "Angry fans over late or damaged pre-orders"], "jobsToBeDone": [{"id": "chart", "name": "Maximise release-week sales and chart impact", "whatItIs": "Running a release campaign that converts fans and counts towards the charts.", "outcome": "Highest eligible first-week sales without over-promising stock.", "steps": [{"step": "Design the campaign", "description": "Choose variants, bundles, pre-order windows and caps.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Campaign planner and chart rules"}], "media": []}, {"step": "Drive and serve the drop", "description": "Drive traffic and keep the store up during the drop.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Social commerce and traffic guard"}, {"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Checkout during the drop"}], "media": []}, {"step": "Deliver and report", "description": "Ship pre-orders on release day and report to charts.", "streamsNeeded": [{"id": "buy-and-receive-a-collectible-release", "name": "Buy and Receive a Collectible Release", "howItSupports": "Regional fulfilment"}, {"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Chart reporting"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-arma-chart.png", "title": "Artist Manager Running D2C Campaigns JTBD infographic: Maximise release-week sales and chart impact", "alt": "Enterprise infographic for the job \"Maximise release-week sales and chart impact\" for customer \"Artist Manager Running D2C Campaigns\"."}]}, {"id": "own", "name": "Own a lasting direct relationship with fans", "whatItIs": "Building a fan base the artist can sell to across releases.", "outcome": "Repeat buyers and consented fan audiences.", "steps": [{"step": "Capture consented fans", "description": "Grow the opted-in audience per territory.", "streamsNeeded": [{"id": "launch-a-d2c-release-campaign", "name": "Launch a D2C Release Campaign", "howItSupports": "Fan CRM"}], "media": []}, {"step": "Read performance", "description": "See sales and campaign results.", "streamsNeeded": [{"id": "get-paid-and-see-performance", "name": "Get Paid and See Performance", "howItSupports": "Performance dashboard"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-arma-own.png", "title": "Artist Manager Running D2C Campaigns JTBD infographic: Own a lasting direct relationship with fans", "alt": "Enterprise infographic for the job \"Own a lasting direct relationship with fans\" for customer \"Artist Manager Running D2C Campaigns\"."}]}], "customerJourneyStories": [{"id": "journey-arma-store-move", "name": "Moving the official store to Townsend", "linkedJobIds": ["chart", "own"], "summary": "A manager moves an artist's official store to a fully managed D2C operation before a major album campaign.", "stages": [{"stage": "Trigger", "narrative": "The previous store crashed on drop day and some bundles were disqualified from the chart.", "media": []}, {"stage": "Discovery", "narrative": "The manager hears from the label and other managers about Townsend running chart campaigns for well-known artists.", "media": []}, {"stage": "Evaluation", "narrative": "They compare a self-run platform, the label's D2C team and Townsend: chart know-how, fulfilment regions, fees, data ownership and service quality.", "media": []}, {"stage": "Trial", "narrative": "Townsend runs the album pre-order campaign; the manager watches drop stability, chart reporting and delivery complaints.", "media": []}, {"stage": "Engagement", "narrative": "Every release, tour and merch drop runs through the store; campaign planning starts with the Townsend team.", "media": []}, {"stage": "Retention", "narrative": "Reliable charts, happy fans and real-time data make switching away a risk not worth taking.", "media": []}], "media": [{"type": "image", "src": "media/journey-arma-arma-store-move.png", "title": "Artist Manager Running D2C Campaigns customer journey: Moving the official store to Townsend", "alt": "Enterprise journey storyboard for \"Moving the official store to Townsend\" for customer \"Artist Manager Running D2C Campaigns\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "arma-co", "name": "Eligible release-week sales", "description": "Chart-eligible D2C units in release week per campaign (modeled).", "unit": "units", "currentValue": "9000", "icon": "kpi-arma-arma-co.png", "children": []}, "branches": [{"id": "arma-co-a", "name": "Campaign conversion", "description": "Campaign conversion (modeled assumption).", "unit": "%", "currentValue": "4.0", "icon": "kpi-arma-arma-co-a.png", "children": [{"id": "arma-co-a1", "name": "Pre-order conversion", "description": "Pre-order conversion (modeled assumption).", "unit": "%", "currentValue": "4.5", "icon": "kpi-arma-arma-co-a1.png", "children": [{"id": "arma-co-a1x", "name": "Store sessions per campaign", "description": "Store sessions per campaign (modeled assumption).", "unit": "count", "currentValue": "180000", "icon": "kpi-arma-arma-co-a1x.png", "children": []}, {"id": "arma-co-a1y", "name": "Checkout success during drop", "description": "Checkout success during drop (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-arma-arma-co-a1y.png", "children": []}]}, {"id": "arma-co-a2", "name": "Basket value", "description": "Basket value (modeled assumption).", "unit": "EUR", "currentValue": "38", "icon": "kpi-arma-arma-co-a2.png", "children": [{"id": "arma-co-a2x", "name": "Bundle attach rate", "description": "Bundle attach rate (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-arma-arma-co-a2x.png", "children": []}, {"id": "arma-co-a2y", "name": "Variants per buyer", "description": "Variants per buyer (modeled assumption).", "unit": "count", "currentValue": "1.4", "icon": "kpi-arma-arma-co-a2y.png", "children": []}]}]}, {"id": "arma-co-b", "name": "Chart and fan trust", "description": "Chart and fan trust (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-arma-arma-co-b.png", "children": [{"id": "arma-co-b1", "name": "Chart eligibility", "description": "Chart eligibility (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-arma-arma-co-b1.png", "children": [{"id": "arma-co-b1x", "name": "Chart-rejected units", "description": "Chart-rejected units (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-arma-arma-co-b1x.png", "children": []}, {"id": "arma-co-b1y", "name": "Chart returns on time", "description": "Chart returns on time (modeled assumption).", "unit": "%", "currentValue": "100", "icon": "kpi-arma-arma-co-b1y.png", "children": []}]}, {"id": "arma-co-b2", "name": "Fan delivery experience", "description": "Fan delivery experience (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-arma-arma-co-b2.png", "children": [{"id": "arma-co-b2x", "name": "Release-day delivery rate", "description": "Release-day delivery rate (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-arma-arma-co-b2x.png", "children": []}, {"id": "arma-co-b2y", "name": "Damage complaint rate", "description": "Damage complaint rate (modeled assumption).", "unit": "%", "currentValue": "1.0", "icon": "kpi-arma-arma-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "arma-bo", "name": "D2C gross merchandise value", "description": "GMV through Townsend-operated stores (modeled index).", "unit": "EUR m", "currentValue": "60", "icon": "kpi-arma-arma-bo.png", "children": []}, "branches": [{"id": "arma-bo-a", "name": "Store portfolio", "description": "Store portfolio (modeled assumption).", "unit": "count", "currentValue": "1000", "icon": "kpi-arma-arma-bo-a.png", "children": [{"id": "arma-bo-a1", "name": "New stores per year", "description": "New stores per year (modeled assumption).", "unit": "count", "currentValue": "150", "icon": "kpi-arma-arma-bo-a1.png", "children": []}, {"id": "arma-bo-a2", "name": "Store churn", "description": "Store churn (modeled assumption).", "unit": "%", "currentValue": "8", "icon": "kpi-arma-arma-bo-a2.png", "children": []}]}, {"id": "arma-bo-b", "name": "Revenue per store", "description": "Revenue per store (modeled assumption).", "unit": "EUR k", "currentValue": "60", "icon": "kpi-arma-arma-bo-b.png", "children": [{"id": "arma-bo-b1", "name": "Campaigns per store per year", "description": "Campaigns per store per year (modeled assumption).", "unit": "count", "currentValue": "3", "icon": "kpi-arma-arma-bo-b1.png", "children": []}, {"id": "arma-bo-b2", "name": "Take rate", "description": "Take rate (modeled assumption).", "unit": "%", "currentValue": "15", "icon": "kpi-arma-arma-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Every artist's store sells out fairly, charts cleanly and makes fans want to come back.", "timeHorizons": {"year1": {"focus": "Drops that never break", "productTheme": "Traffic guard, caps and chart rule checks", "customerKPI": {"northStar": "Chart and fan trust", "supporting": ["Checkout success during drop", "Chart-rejected units"]}, "businessKPI": {"northStar": "Store portfolio", "revenueStreams": ["D2C commission", "Fulfilment fees"], "supporting": ["Store churn"]}, "milestones": ["Queue for drops", "Chart rule check in campaign planner"]}, "year3": {"focus": "Global fan reach", "productTheme": "Regional fulfilment and local storefronts", "customerKPI": {"northStar": "Campaign conversion", "supporting": ["Release-day delivery rate", "Pre-order conversion"]}, "businessKPI": {"northStar": "D2C gross merchandise value", "revenueStreams": ["D2C commission", "Fulfilment fees", "Marketing services"], "supporting": ["New stores per year"]}, "milestones": ["More languages and currencies", "US/AU release-day dispatch"]}, "year5": {"focus": "Fan relationships as an asset", "productTheme": "Fan CRM and insights shared with the artist", "customerKPI": {"northStar": "Eligible release-week sales", "supporting": ["Bundle attach rate"]}, "businessKPI": {"northStar": "Revenue per store", "revenueStreams": ["D2C commission", "Marketing services"], "supporting": ["Campaigns per store per year"]}, "milestones": ["Fan lifetime value reporting", "Cross-store campaign benchmarks"]}}}, "domain": "Artists and Artist Teams"};
+    // id -> 'stream' | 'brick'; lets JTBD tiles link to the owning page.
+    const streamBrickKinds = {"quot": "brick", "prpl": "brick", "mast": "brick", "prnt": "brick", "ctlg": "brick", "solc": "brick", "b2bp": "brick", "edia": "brick", "acct": "brick", "mkpl": "brick", "invt": "brick", "whse": "brick", "ship": "brick", "rtrn": "brick", "stor": "brick", "camp": "brick", "chrt": "brick", "chko": "brick", "fcrm": "brick", "dful": "brick", "care": "brick", "rlpl": "brick", "digi": "brick", "prom": "brick", "rght": "brick", "roya": "brick", "insi": "brick", "press-a-vinyl-release-on-time": "stream", "sell-in-a-new-release-to-retail": "stream", "reissue-a-catalogue-title": "stream", "run-a-release-with-label-services": "stream", "get-paid-and-see-performance": "stream", "order-and-replenish-catalogue-stock": "stream", "receive-orders-reliably": "stream", "launch-a-d2c-release-campaign": "stream", "buy-and-receive-a-collectible-release": "stream"};
+    function streamBrickHref(id) {
+        const kind = streamBrickKinds[id];
+        if (kind === 'stream') return '../../product-bricks/stream_pages/' + id + '.html';
+        if (kind === 'brick') return '../../product-bricks/landing_pages/' + id + '.html';
+        return null;
+    }
+    const customerInsights = [{"id": "art-02", "title": "Vinyl grows while CD declines in the US", "summary": "RIAA: US vinyl 46.8M units (+7.9%) and $1,042.9M (+9.3%) in 2025, CD 29.5M units (\u221211.6%); nearly 50% of global vinyl revenue is US vinyl.", "implication": "US fulfilment for D2C and export via distribution matters; CD-focused lines (Music On CD) need a niche-collector positioning.", "priority": "medium", "tags": ["market", "usa"], "sources": [{"id": "riaa-ye-2025", "title": "RIAA Year-End 2025 Music Revenue Report", "url": "https://www.riaa.com/wp-content/uploads/2026/03/RIAA-Year-End-Revenue-2025.pdf", "publisher": "RIAA", "date": "2026-03-16"}], "link": {"customerId": "arma", "jobIds": ["chart"], "kpiIds": ["arma-co-b2x"]}}, {"id": "art-03", "title": "UK vinyl LP market up 13% in 2025", "summary": "BPI: UK vinyl LP sales grew 13.3% to 7.6m units in 2025; physical album sales were 17.6 million units.", "implication": "Proper (UK distribution) and Townsend (UK-centred D2C, chart-eligible stores) sit in a growing market; chart-eligible D2C configurations are a core differentiator.", "priority": "medium", "tags": ["market", "uk", "charts"], "sources": [{"id": "bpi-2025", "title": "UK recorded music grows for an 11th consecutive year in 2025", "url": "https://www.bpi.co.uk/news/12963051", "publisher": "BPI", "date": "2025-12-31"}], "link": {"customerId": "arma", "jobIds": ["chart"], "kpiIds": ["arma-co"]}}, {"id": "art-07", "title": "D2C at scale with chart-eligible native features", "summary": "Townsend operates over 1,000 music and merchandise stores with webstore, warehouse, marketing and customer service in-house; fulfilment centres in the UK, EU, US and Australia; pre-orders, bundles, exclusive variants, countdowns and chart-eligible configurations as native features across chart-eligible stores spanning 18 countries.", "implication": "Drop reliability and chart compliance are the moments of truth for artist managers; fan delivery quality drives repeat purchase.", "priority": "high", "tags": ["d2c", "charts"], "sources": [{"id": "artone-d2c", "title": "Artone \u2013 D2C Services", "url": "https://www.artone.com/services/d2c-services", "publisher": "Artone", "date": "2026-11-16"}], "link": {"customerId": "arma", "jobIds": ["chart", "own"], "kpiIds": ["arma-co-b1", "arma-co-a1y"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [{"name": "Artist", "anchor": "participant-artist"}];
+</script>
+<div id="Navigation"></div>
+<div style="margin: 20px">
+    <div id="Header"></div>
+
+    <div style="margin: 0; margin-top: 12px">
+        <div class="tab">
+            <button class="tablinks active" id="tab_HomeTab" onclick="openTab('HomeTab')">Home</button>
+            <button class="tablinks" id="tab_JobsTab" onclick="openTab('JobsTab')">Jobs To Be Done</button>
+            <button class="tablinks" id="tab_JourneysTab" onclick="openTab('JourneysTab')">Journeys</button>
+            <button class="tablinks" id="tab_KPITab" onclick="openTab('KPITab')">KPIs</button>
+            <button class="tablinks" id="tab_RoadmapTab" onclick="openTab('RoadmapTab')">Product Vision</button>
+            <button class="tablinks" id="tab_InsightsTab" onclick="openTab('InsightsTab')">Insights</button>
+        </div>
+
+        <div id="tab_content_HomeTab" class="tabcontent" style="padding: 10px">
+            <div id="Home"></div>
+        </div>
+        <div id="tab_content_JobsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Jobs"></div>
+        </div>
+        <div id="tab_content_JourneysTab" class="tabcontent" style="padding: 10px;">
+            <div id="Journeys"></div>
+        </div>
+        <div id="tab_content_KPITab" class="tabcontent" style="padding: 10px;">
+            <div id="KPI"></div>
+        </div>
+        <div id="tab_content_RoadmapTab" class="tabcontent" style="padding: 10px;">
+            <div id="Roadmap"></div>
+        </div>
+        <div id="tab_content_InsightsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Insights"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function addNavigation() {
+        let html = '';
+        html += '<div class="image-tabs" style="margin: 4px 20px 10px 20px; font-size: 85%; color: black">';
+        let prev_domain = all_customers[0].domain;
+        all_customers.forEach(per => {
+            if (prev_domain.toLowerCase() !== per.domain.toLowerCase()) {
+                prev_domain = per.domain;
+                html += '<div style="margin-top: 5px; margin-left: 4px; vertical-align: top; display: inline-block; border-left: 2px solid lightgrey; height: 30px;">&nbsp;</div>';
+            }
+            html += '<a href="' + per.id + '.html">';
+            const tabClass = per.id === customer.id ? 'tab-image-selected' : 'tab-image';
+            html += '<img src="../icons/' + per.icon + '" alt="' + escapeHtml(per.name || per.id) + '" class="' + tabClass + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '</a>';
+        });
+        html += '</div>';
+
+        document.getElementById('Navigation').innerHTML = html;
+    }
+
+    addNavigation();
+
+    function addHeader() {
+        let html = '';
+
+        html += '<table>';
+        html += '<tr>';
+        html += '<td>';
+        html += '<div>';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 200px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="vertical-align: top">';
+        html += '<div style="margin-left: 20px; font-size: 90%; color: grey; vertical-align: top">';
+        html += '<div class="page-type-badge" style="">Customer</div>';
+        html += '</div>';
+        html += '<div class="customer-heading">';
+        html += customer.name;
+        html += '</div>';
+        html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
+        html += customer.description ? customer.description : '';
+        html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        document.getElementById('Header').innerHTML = html;
+    }
+
+    function addHome() {
+        let html = '';
+
+        html += '<div class="doc" style="text-align: center; margin-bottom: 22px; margin-left: 24px">';
+        html += '<table>';
+        html += '<tr>';
+        html += '<td style="width: 48px; vertical-align: top">';
+        html += '<img src="../icons/care.png" style="height: 64px; margin: 8px">';
+        html += '<div style="color: darkgreen; font-size: 90%">care about</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.careAbout.forEach(item => {
+            html += '<div style="background-color: rgba(0, 100, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+
+        html += '<td style="width: 22px"></td>';
+
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/win.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: blue; font-size: 90%">wins them</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.winsThem.forEach(item => {
+            html += '<div style="background-color: rgba(0, 0, 100, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="width: 22px"></td>';
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/fear.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: crimson; font-size: 90%">their fear</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.theirFear.forEach(item => {
+            html += '<div style="background-color: rgba(100, 0, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        html += '</div>';
+
+        document.getElementById('Home').innerHTML = html;
+    }
+
+    function jobNamesForCustomer(jobIds) {
+        const jobs = (customer.jobsToBeDone || []);
+        const jobLookup = {};
+        jobs.forEach(job => {
+            if (job.id) {
+                jobLookup[job.id] = job.name || job.id;
+            }
+        });
+        return (jobIds || []).map(jobId => jobLookup[jobId] || jobId);
+    }
+
+    function kpiNamesForLink(link) {
+        // Prefer stable KPI IDs resolved against this customer's KPI pyramid; fall back to legacy display-name kpis.
+        if (link && link.kpiIds && link.kpiIds.length) {
+            const lookup = {};
+            function walk(node) {
+                if (!node) return;
+                if (node.id) {
+                    lookup[node.id] = node.name || node.id;
+                }
+                (node.branches || []).forEach(walk);
+                (node.children || []).forEach(walk);
+            }
+            const pyramids = (customer || {}).kpiPyramids || {};
+            ['customerOutcomes', 'businessOutcomes'].forEach(key => {
+                const pyramid = pyramids[key];
+                if (!pyramid) return;
+                walk(pyramid.top);
+                (pyramid.branches || []).forEach(walk);
+            });
+            return link.kpiIds.map(kpiId => lookup[kpiId] || kpiId);
+        }
+        return (link && link.kpis) || [];
+    }
+
+    function addInsights() {
+        let html = '';
+
+        html += '<div style="margin: 24px">';
+
+        if (!customerInsights || customerInsights.length === 0) {
+            html += '<div class="group">No customer-linked insights defined for this domain yet.</div>';
+        } else {
+            customerInsights.forEach(insight => {
+                html += '<div class="group" style="width: 250px; display: inline-block; margin: 8px; padding: 16px; background: white">';
+                html += '<div style="font-size: 150%; color: #1d4ed8; margin-bottom: 8px">' + escapeHtml(insight.title) + '</div>';
+                html += '<div style="margin-bottom: 10px">' + escapeHtml(insight.summary) + '</div>';
+                if (insight.implication) {
+                    html += '<div style="margin-bottom: 10px"><b>Product implication:</b> ' + escapeHtml(insight.implication) + '</div>';
+                }
+                if (insight.link) {
+                    if (insight.link.jobIds && insight.link.jobIds.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>Jobs:</b> ' + escapeHtml(jobNamesForCustomer(insight.link.jobIds).join(', ')) + '</div>';
+                    }
+                    const kpiNames = kpiNamesForLink(insight.link);
+                    if (kpiNames.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>KPIs:</b> ' + escapeHtml(kpiNames.join(', ')) + '</div>';
+                    }
+                }
+                if (insight.tags && insight.tags.length) {
+                    html += '<div style="margin-top: 8px; margin-bottom: 10px">';
+                    insight.tags.forEach(tag => {
+                        html += '<span style="display:inline-block; margin:0 8px 6px 0; padding:4px 10px; border-radius:999px; background:#eef2f6; font-size:12px">' + escapeHtml(tag) + '</span>';
+                    });
+                    html += '</div>';
+                }
+                if (insight.sources && insight.sources.length) {
+                    html += '<div style="margin-top: 8px">';
+                    html += '<div style="font-size: 13px; color: #6b7280; margin-bottom: 4px">Sources</div>';
+                    insight.sources.forEach(source => {
+                        html += '<div style="font-size: 13px; margin-bottom: 4px">';
+                        html += '<a class="activity-link" target="_blank" href="' + escapeHtml(source.url) + '">' + escapeHtml(source.title) + '</a>';
+                        html += '<span class="activity-muted"> (' + escapeHtml(source.publisher || '') + (source.date ? ', ' + escapeHtml(source.date) : '') + ')</span>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        document.getElementById('Insights').innerHTML = html;
+    }
+
+    function addJBTD() {
+        let html = '';
+
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="jobs-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJobsView(\'default\')">Default View</button>';
+        html += '<button id="jobs-view-comic" class="jobs-view-button" onclick="setJobsView(\'comic\')">Comic View</button>';
+        html += '</div>';
+
+        html += '<div id="jobs-default-view">';
+        html += '<table class="job-summary-table">';
+        html += '<tr style="font-size: 80%; color: grey">';
+        html += '<td>Job</td>';
+        html += '<td></td>';
+        html += '<td>Outcome</td>';
+        html += '</tr>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<tr>';
+            html += '<td>';
+            html += '<div style="text-align: left">';
+            html += '<div style="font-size: 100%; color: blue;">' + job.name + '</div>';
+            html += '</div>';
+            html += '<ul style="font-size: 70%">';
+            job.steps.forEach(step => {
+                html += '<li>';
+                html += step.step;
+                html += '</li>';
+            });
+            html += '</ul>';
+            html += '</td>';
+            html += '<td style="width: 20px">';
+            html += '</td>';
+            html += '<td style="vertical-align: top">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">(' + job.whatItIs + ')</div>';
+            html += '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+
+        html += '<div style="height: 50px"></div>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="group job-detail-group">';
+            if (job.media) {
+                html += '<div style="margin-top: 10px">';
+                job.media.forEach(item => {
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + job.name + '</div>';
+            html += '<div style="">' + job.whatItIs + '</div>';
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            html += '<div  class="outcome">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '</div>';
+            html += '<div style=""><img src="../icons/up.png" style="width: 60px"></div>';
+            job.steps.forEach(step => {
+                html += '<div style="" class="step">';
+                html += '<div style="color: blue; font-size: 140%; margin-bottom: 20px">' + step.step + '</div>';
+                html += '<div style="">' + step.description + '</div>';
+                html += '<div style="margin-top: 14px">';
+                html += '<table>';
+                (step.streamsNeeded || []).forEach(stream => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px; border: 1px dashed lightgrey; padding: 6px; ">';
+                    html += '<div style="color: blue; font-size: 80%; overflow-wrap: anywhere;">';
+                    const streamHref = streamBrickHref(stream.id);
+                    html += streamHref
+                        ? '<a href="' + streamHref + '" style="color: blue; text-decoration: none;">' + stream.name + '</a>'
+                        : stream.name;
+                    html += '</div>';
+                    html += '<div style="font-size: 70%;">';
+                    html += stream.howItSupports;
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                (step.bricksNeeded || []).forEach(brick => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px 6px 6px 24px; border-left: 2px solid #eee; padding: 2px 6px; ">';
+                    html += '<div style="color: #888; font-size: 70%; overflow-wrap: anywhere;">';
+                    const brickHref = streamBrickHref(brick.id);
+                    html += '&#8627; ' + (brickHref
+                        ? '<a href="' + brickHref + '" style="color: #888; text-decoration: none;">' + brick.name + '</a>'
+                        : brick.name);
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                html += '</table>';
+                html += '</div>';
+                if (step.media) {
+                    html += '<div style="margin-top: 10px">';
+                    step.media.forEach(item => {
+                        html += '<div class="job-media-frame">';
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="job-step-image" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        html += '<div id="jobs-comic-view" style="display: none">';
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + job.name + '</div>';
+            if (job.media) {
+                html += '<div class="comic-job-media">';
+                job.media.forEach(item => {
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            job.steps.forEach(step => {
+                html += '<div class="comic-step">';
+                html += '<div class="comic-step-title">' + step.step + '</div>';
+                if (step.media) {
+                    html += '<div class="comic-step-media">';
+                    step.media.forEach(item => {
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Jobs').innerHTML = html;
+        setJobsView('default');
+    }
+
+    function addJourneys() {
+        const journeys = customer.customerJourneyStories || [];
+        if (!journeys.length) {
+            document.getElementById('Journeys').innerHTML = '<div class="group">No customer journeys defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="journeys-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJourneysView(\'default\')">Default View</button>';
+        html += '<button id="journeys-view-comic" class="jobs-view-button" onclick="setJourneysView(\'comic\')">Comics View</button>';
+        html += '</div>';
+
+        html += '<div id="journeys-default-view">';
+        html += '<div style="height: 50px"></div>';
+
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="group job-detail-group">';
+            if (journey.media && journey.media.length) {
+                html += '<div style="margin-top: 10px">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="margin-bottom: 12px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.linkedJobIds && journey.linkedJobIds.length) {
+                html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">Linked jobs: ' + escapeHtml(journey.linkedJobIds.join(', ')) + '</div>';
+            }
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            stages.forEach((stage, index) => {
+                html += '<div class="step">';
+                html += '<div style="font-size: 70%; color: grey; margin-bottom: 8px">Stage ' + (index + 1) + '</div>';
+                html += '<div style="font-size: 130%; color: blue; margin-bottom: 12px">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<div style="margin-bottom: 12px">';
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="review-image-small" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                }
+                if (stage.narrative) {
+                    html += '<div style="font-size: 90%; margin-top: 8px">' + escapeHtml(stage.narrative) + '</div>';
+                }
+                html += '</div>';
+                if (index < stages.length - 1) {
+                    html += '<div style="display: inline-block; vertical-align: top; margin-top: 120px;">';
+                    html += '<img src="../icons/right.png" style="width: 32px; margin-left: 8px; margin-right: 8px">';
+                    html += '</div>';
+                }
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+
+        html += '</div>';
+
+        html += '<div id="journeys-comic-view" style="display: none">';
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="text-align: center; margin-bottom: 16px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.media && journey.media.length) {
+                html += '<div class="comic-job-media">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            stages.forEach((stage, index) => {
+                html += '<div class="comic-step">';
+                html += '<div style="font-size: 75%; color: grey; margin-bottom: 8px; text-align: center">Stage ' + (index + 1) + '</div>';
+                html += '<div class="comic-step-title">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    html += '<div class="comic-step-media">';
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Journeys').innerHTML = html;
+        setJourneysView('default');
+    }
+
+    function setJobsView(view) {
+        const defaultView = document.getElementById('jobs-default-view');
+        const comicView = document.getElementById('jobs-comic-view');
+        const defaultButton = document.getElementById('jobs-view-default');
+        const comicButton = document.getElementById('jobs-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function setJourneysView(view) {
+        const defaultView = document.getElementById('journeys-default-view');
+        const comicView = document.getElementById('journeys-comic-view');
+        const defaultButton = document.getElementById('journeys-view-default');
+        const comicButton = document.getElementById('journeys-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function kpiIconFile(node) {
+        return (node && node.icon) ? node.icon : 'kpi.png';
+    }
+
+    function kpiCurrentValue(node) {
+        if (!node || !node.currentValue) {
+            return '';
+        }
+        return String(node.currentValue) + (node.unit ? ' (' + String(node.unit) + ')' : '');
+    }
+
+    function kpiValueStatusLabel(node) {
+        if (!node || !node.valueStatus) {
+            return '';
+        }
+        const labels = {
+            example: 'illustrative example',
+            baseline: 'measured baseline',
+            target: 'target',
+            placeholder: 'placeholder'
+        };
+        return labels[node.valueStatus] || String(node.valueStatus);
+    }
+
+    function renderKpiMeta(node) {
+        let html = '';
+        if (node && node.currentValue) {
+            const statusLabel = kpiValueStatusLabel(node);
+            const valueLabel = (node.valueStatus === 'target') ? 'Target:' : 'Current:';
+            html += '<div style="font-size: 80%; color: #1d4ed8; margin-top: 10px"><b>' + valueLabel + '</b> ' + escapeHtml(kpiCurrentValue(node));
+            if (statusLabel) {
+                html += ' <span style="color:#888; font-style: italic;">(' + escapeHtml(statusLabel) + ')</span>';
+            }
+            html += '</div>';
+        }
+        if (node && node.target) {
+            html += '<div style="font-size: 80%; color: #047857; margin-top: 2px"><b>Target:</b> ' + escapeHtml(String(node.target)) + '</div>';
+        }
+        if (node && node.guardrailRole) {
+            html += '<div style="font-size: 78%; color: #b91c1c; margin-top: 2px"><b>Guardrail:</b> ' + escapeHtml(String(node.guardrailRole)) + '</div>';
+        }
+        if (node && (node.period || node.calculationMethod || node.valueSource)) {
+            html += '<div style="font-size: 76%; color: #6b7280; margin-top: 3px">';
+            if (node.period) { html += '<div><b>Period:</b> ' + escapeHtml(String(node.period)) + '</div>'; }
+            if (node.calculationMethod) { html += '<div><b>How measured:</b> ' + escapeHtml(String(node.calculationMethod)) + '</div>'; }
+            if (node.valueSource) { html += '<div><b>Value source:</b> ' + escapeHtml(String(node.valueSource)) + '</div>'; }
+            html += '</div>';
+        }
+        if (node && node.guardrail) {
+            html += '<div style="font-size: 76%; color: #7c3aed; margin-top: 3px"><b>Composite guardrail:</b> ' + escapeHtml(String(node.guardrail)) + '</div>';
+        }
+        if (node && node.link) {
+            html += '<div style="font-size: 80%; margin-top: 4px"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(node.link) + '">' + escapeHtml(node.linkLabel || 'Open link') + '</a></div>';
+        }
+        return html;
+    }
+
+    function renderKpiTitle(node) {
+        let html = '';
+        html += '<div class="kpi-title">';
+        html += '<div><img class="kpi-icon" src="../icons/' + escapeHtml(kpiIconFile(node)) + '" onerror="this.onerror=null;this.src=\'../icons/kpi.png\'"></div>';
+        html += '<div><div>' + escapeHtml(node.name || '') + '</div>' + renderKpiMeta(node) + '</div>';
+        html += '</div>';
+        return html;
+    }
+
+    function addKPIChild(child, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '|';
+        html += '<table style="vertical-align: top; width: 100%; max-width:800px">';
+        html += '<tr>';
+        html += '<td colspan="' + (child.children ? child.children.length : 1) + '" style="vertical-align: top">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 100%; padding: 4px">';
+        html += renderKpiTitle(child);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px; padding-top: 8px; padding-bottom: 8px">';
+        html += child.description ? child.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        if (child.children) {
+            child.children.forEach(c => {
+                html += '<td style="vertical-align: top">';
+                html += addKPIChild(c, color);
+                html += '</td>';
+            });
+        }
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIPyramid(pyramid, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '<table style="vertical-align: top">';
+        html += '<tr>';
+        html += '<td colspan="' + pyramid.branches.length + '">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 120%; padding: 4px">';
+        html += renderKpiTitle(pyramid.top);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px">';
+        html += pyramid.top.description ? pyramid.top.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        pyramid.branches.forEach(c => {
+            html += '<td style="vertical-align: top;">';
+            html += addKPIChild(c, color);
+            html += '</td>';
+        });
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIs() {
+        if (!customer.kpiPyramids || !customer.kpiPyramids.customerOutcomes || !customer.kpiPyramids.businessOutcomes) {
+            document.getElementById('KPI').innerHTML = '<div class="group">No KPI pyramid defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Customer Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.customerOutcomes, '#C0F3EA');
+        html += '</div>'
+
+        html += '<div class="group">'
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Business Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.businessOutcomes, '#B7BDF7');
+        html += '</div>'
+
+        document.getElementById('KPI').innerHTML = html;
+    }
+
+    function normalizeRoadmapKpi(value, supportingKey) {
+        if (!value) {
+            return {northStar: '', [supportingKey]: []};
+        }
+        if (typeof value === 'string') {
+            return {northStar: value, [supportingKey]: []};
+        }
+        const normalized = Object.assign({}, value);
+        normalized.northStar = normalized.northStar || normalized.name || '';
+        normalized[supportingKey] = normalized[supportingKey] || [];
+        return normalized;
+    }
+
+    function renderCategoryGate(horizon) {
+        if (!horizon || !horizon.categoryGate) {
+            return '';
+        }
+        return '<div style="padding: 8px 10px; margin: 4px 6px; font-size: 72%; background:#fff8e1; border-left: 3px solid #f0b429; color:#5c4400">'
+            + '<b>Category gate:</b> ' + horizon.categoryGate + '</div>';
+    }
+
+    function addProductVision() {
+        if (!customer.productStrategy || !customer.productStrategy.timeHorizons) {
+            document.getElementById('Roadmap').innerHTML = '<div class="group">No product vision defined for this customer yet.</div>';
+            return;
+        }
+
+        let strategy = customer.productStrategy;
+        const timeHorizon1 = strategy.timeHorizons['year1'];
+        const timeHorizon2 = strategy.timeHorizons['year3'];
+        const timeHorizon3 = strategy.timeHorizons['year5'];
+        const businessKpi1 = normalizeRoadmapKpi(timeHorizon1.businessKPI, 'revenueStreams');
+        const businessKpi2 = normalizeRoadmapKpi(timeHorizon2.businessKPI, 'revenueStreams');
+        const businessKpi3 = normalizeRoadmapKpi(timeHorizon3.businessKPI, 'revenueStreams');
+        const customerKpi1 = normalizeRoadmapKpi(timeHorizon1.customerKPI, 'supporting');
+        const customerKpi2 = normalizeRoadmapKpi(timeHorizon2.customerKPI, 'supporting');
+        const customerKpi3 = normalizeRoadmapKpi(timeHorizon3.customerKPI, 'supporting');
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<table>';
+        html += '<tr style="font-size: 80%; color: #a0a0a0">';
+        html += '<td></td>';
+        html += '<td style="padding-left: 16px">Year 1</td>';
+        html += '<td style="padding-left: 16px">Year 3</td>';
+        html += '<td style="padding-left: 16px">Year 5</td>';
+        html += '<td style="padding-left: 16px"></td>';
+        html += '<td rowspan="10" style="width: 280px; vertical-align: top; padding: 20px">';
+        html += '<div style="font-size: 120%; margin-bottom: 24px">';
+        html += 'VISION';
+        html += '</div>';
+        html += '<div style="font-size: 120%">';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 100px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '<div style="font-size: 140%">';
+        html += strategy.vision;
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon1.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon1.focus + '</div>';
+        html += renderCategoryGate(timeHorizon1);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon2.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon2.focus + '</div>';
+        html += renderCategoryGate(timeHorizon2);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon3.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon3.focus + '</div>';
+        html += renderCategoryGate(timeHorizon3);
+        html += '</td>';
+        html += '<td style="padding: 10px"></td>';
+        html += '<td>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 1 (Year 1)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 2 (Year 3)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 3 (Year 5)</td>';
+        html += '<td><div class="triangle"></div></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Business<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi1.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi2.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi3.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Customer<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi1.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi2.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi3.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td>';
+        html += '';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>'
+
+
+        document.getElementById('Roadmap').innerHTML = html;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return 'No date';
+        const date = new Date(dateValue + 'T00:00:00');
+        if (isNaN(date.getTime())) return dateValue;
+        return date.toLocaleDateString('en-GB', {year: 'numeric', month: 'short', day: 'numeric'});
+    }
+
+    function renderKpis(items) {
+        let html = '';
+        items.forEach(item => {
+            html += '<div><b>' + escapeHtml(item.kpi) + '</b>';
+            if (item.unit) {
+                html += ' <span class="activity-muted">(' + escapeHtml(item.unit) + ')</span>';
+            }
+            if (item.expectedImpact) {
+                html += ': ' + escapeHtml(item.expectedImpact);
+            }
+            if (item.currentValue) {
+                html += '<div class="activity-muted"><b>Current:</b> ' + escapeHtml(String(item.currentValue)) + '</div>';
+            }
+            if (item.description) {
+                html += '<div class="activity-muted">' + escapeHtml(item.description) + '</div>';
+            }
+            if (item.link) {
+                html += '<div class="activity-muted"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.link) + '">' + escapeHtml(item.linkLabel || 'Open link') + '</a></div>';
+            }
+            html += '</div>';
+        });
+        return html;
+    }
+
+    function renderImpactCell(item, currentCustomerId) {
+        let html = '';
+        (item.customerImpact || []).forEach(impact => {
+            const isCurrent = impact.customerId === currentCustomerId;
+            html += '<div class="activity-block' + (isCurrent ? ' activity-pill-highlight' : '') + '">';
+            html += '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">';
+            html += '<img class="activity-icon activity-icon-round" src="../icons/' + escapeHtml(impact.customer.icon) + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '<div><div style="font-weight:bold; color:' + (isCurrent ? '#1d4ed8' : '#111827') + '">' + escapeHtml(impact.customer.name) + ' <span class="activity-muted">(' + escapeHtml(impact.customerId) + ')</span></div></div>';
+            html += '</div>';
+            html += renderKpis(impact.customerKPIs || []);
+            html += renderKpis(impact.businessKPIs || []);
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No customer impact listed</span>';
+    }
+
+    function renderBrickCell(item) {
+        let html = '';
+        (item.productBricks || []).forEach(brick => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-bricks/icons/' + escapeHtml(brick.brick.icon) + '" onerror="this.onerror=null;this.src=\'../../product-bricks/icons/logo.png\'">';
+            html += '<div><div><b>' + escapeHtml(brick.brick.name) + '</b> <span class="activity-muted">(#' + escapeHtml(brick.brickId) + ')</span></div><div class="activity-muted">' + escapeHtml(brick.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No product bricks listed</span>';
+    }
+
+    function renderChannelCell(item) {
+        let html = '';
+        (item.deliveryChannels || []).forEach(channel => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-deployments/icons/' + escapeHtml(channel.channel.icon) + '" onerror="this.onerror=null;this.src=\'../../product-deployments/icons/product.png\'">';
+            html += '<div><div><b>' + escapeHtml(channel.channel.name) + '</b> <span class="activity-muted">(' + escapeHtml(channel.channelId) + ')</span></div><div class="activity-muted">' + escapeHtml(channel.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No delivery channels listed</span>';
+    }
+
+    function renderActivityTable(data, kind, currentCustomerId) {
+        const items = (data && data.items) ? data.items : [];
+        let html = '';
+        html += '<div class="activity-summary">';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.length + '</div><div class="activity-stat-label">' + kind + '</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.customerImpact || []).length > 0).length + '</div><div class="activity-stat-label">With customer impact</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.productBricks || []).length > 0).length + '</div><div class="activity-stat-label">With bricks</div></div>';
+        html += '</div>';
+
+        if (!items.length) {
+            html += '<div class="group" style="margin-top:0">No related ' + kind.toLowerCase() + ' found for this customer.</div>';
+            return html;
+        }
+
+        html += '<table class="activity-table">';
+        html += '<tr><th>Date</th><th>Description</th><th>Customer Impact</th><th>Product Bricks</th><th>Delivery Channels</th></tr>';
+        items.forEach(item => {
+            html += '<tr>';
+            html += '<td style="white-space:nowrap">' + escapeHtml(formatDate(item.date)) + '</td>';
+            html += '<td><a class="activity-link" target="_blank" rel="noopener noreferrer" href="../../' + kind.toLowerCase() + '/landing_pages/' + item.landingPageIndex + '.html">' + escapeHtml(item.description || item.name || kind) + '</a></td>';
+            html += '<td>' + renderImpactCell(item, currentCustomerId) + '</td>';
+            html += '<td>' + renderBrickCell(item) + '</td>';
+            html += '<td>' + renderChannelCell(item) + '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+        return html;
+    }
+
+    addHeader();
+    addHome();
+    addJBTD();
+    addJourneys();
+    addKPIs();
+    addProductVision();
+    addInsights();
+
+
+</script>
+
+<script>
+    const breadcrumbs_context = {
+  "breadcrumbs": [
+    {
+      "link": "../../start/index.html",
+      "label": "Artone Home"
+    },
+    {
+      "link": "../index.html",
+      "label": "Customers"
+    },
+    {
+      "label": "Artist Manager Running D2C Campaigns"
+    }
+  ]
+};
+    const divId = "breadcrumbs";
+
+    function renderBreadcrumbs() {
+        const container = document.getElementById(divId);
+        if (!container) {
+            console.log('Breadcrumbs container with id "' + divId + '" not found.');
+            return;
+        }
+        container.innerHTML = '';
+        let html = '';
+        html += '<div class="breadcrumbs-container">';
+        if (breadcrumbs_context && breadcrumbs_context.breadcrumbs && breadcrumbs_context.breadcrumbs.length) {
+            breadcrumbs_context.breadcrumbs.forEach((crumb, index) => {
+                html += '<div class="breadcrumb">';
+                let suffix = index < breadcrumbs_context.breadcrumbs.length - 1 ? '&nbsp;&nbsp;>&nbsp;&nbsp;' : '';
+                if (crumb.link) {
+                    html += '<a href="' + crumb.link + '">' + crumb.label + '</a>';
+                } else {
+                    html += '<span>' + crumb.label + '</span>';
+                }
+                html += '<span>' + suffix + '</span>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    renderBreadcrumbs();
+</script>
+
+</body>
+</html>

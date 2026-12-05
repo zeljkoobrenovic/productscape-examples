@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Artone</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>Artone</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>Artone</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">The Artone domain covers the end-to-end physical music value chain of the Dutch independent Artone group: vinyl pressing and printing (Record Industry, StyleMathôt), European and UK sales and distribution (Bertus, Proper), direct-to-consumer artist stores (Townsend), and label, artist and catalogue services (Artone Label Group, V2, Music On Vinyl, Music On CD).</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Overview of Artone. customers: Labels and Rightsholders, Artists and Artist Teams, Retail and E-commerce Buyers, Music Fans. products: Record Industry Vinyl Manufacturing, StyleMathôt Print and Packaging, Online Pressing Quote Tool, Bertus and Proper Sales and Distribution, B2B Retail Ordering. building blocks: Sales and Distribution, Direct-to-Consumer Commerce, Label, Artist and Rights Services, Manufacturing and Production. external systems: Sales channels, Payment providers, Financial, Shipping and logistics, Supply."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Labels and Rightsholders", "items": [{"name": "Independent Label Manager", "link": "../customers/landing_pages/inlb.html", "icon": "../customers/icons/customer-inlb-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Runs releases for an independent label (from a handful to dozens of releases a year) and needs one partner to press, distribute across Europe and the UK, delive"}, {"name": "Catalogue Owner and Licensor", "link": "../customers/landing_pages/ctow.html", "icon": "../customers/icons/customer-ctow-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Business-affairs or catalogue manager at a major label, estate or rightsholder who licenses back-catalogue titles for premium reissues, special editions and out"}]}, {"name": "Artists and Artist Teams", "items": [{"name": "Self-Releasing Artist", "link": "../customers/landing_pages/dart.html", "icon": "../customers/icons/customer-dart-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "An independent artist or small team releasing their own music who wants a professional-quality vinyl pressing and a store to sell it, without a label. Uses the "}, {"name": "Artist Manager Running D2C Campaigns", "link": "../customers/landing_pages/arma.html", "icon": "../customers/icons/customer-arma-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Manager or e-commerce lead for an established artist who runs the official store and release campaigns with pre-orders, bundles, exclusive variants and chart pu"}]}, {"name": "Retail and E-commerce Buyers", "items": [{"name": "Independent Record Store Buyer", "link": "../customers/landing_pages/idsh.html", "icon": "../customers/icons/customer-idsh-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Owner or buyer at an independent record shop (one of 5,000+ retail stores served) who orders new releases and catalogue weekly from Bertus/Proper and depends on"}, {"name": "Chain and E-tailer Category Buyer", "link": "../customers/landing_pages/chbu.html", "icon": "../customers/icons/customer-chbu-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Music category buyer or supply-chain manager at a retail chain, online retailer or marketplace seller that buys at scale and integrates via API, feeds and EDI."}]}, {"name": "Music Fans", "items": [{"name": "Collector Fan", "link": "../customers/landing_pages/fanc.html", "icon": "../customers/icons/customer-fanc-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "A fan who buys physical music and merchandise directly from artists' official stores \u2014 pre-orders, signed copies, colour variants and bundles \u2014 from anywhere in"}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "global leader", "items": [{"name": "GZ Media", "link": "../competition/landing_pages/gz-media.html", "icon": "../competition/logos/gz-media.png", "fallback": "../competition/icons/logo.png", "description": "The world's largest vinyl manufacturer, also producing CDs, print and premium packaging, with plants in Czechia, the US (Memphis Record Pressing, Nashville Reco"}, {"name": "optimal media (edel SE & Co. KGaA)", "link": "../competition/landing_pages/optimal-media-edel.html", "icon": "../competition/logos/optimal-media-edel.png", "fallback": "../competition/icons/logo.png", "description": "edel's in-house plant for vinyl, CD, DVD and Blu-ray with printing, bindery, mastering and logistics/fulfilment; edel also runs a leading German physical distri"}, {"name": "Alliance Entertainment (Nasdaq: AENT)", "link": "../competition/landing_pages/alliance-entertainment.html", "icon": "../competition/logos/alliance-entertainment.png", "fallback": "../competition/icons/logo.png", "description": "Listed wholesaler and one-stop describing itself as one of the largest physical media and entertainment distributors in the world, with retail and e-commerce fu"}, {"name": "[PIAS] / Integral (Universal Music Group)", "link": "../competition/landing_pages/pias-integral.html", "icon": "../competition/logos/pias-integral.png", "fallback": "../competition/icons/logo.png", "description": "[PIAS]'s Integral label-services arm provides physical and digital distribution to independent labels and is being merged into UMG's Virgin Music Group. Compete"}, {"name": "Bravado", "link": "../competition/landing_pages/bravado.html", "icon": "../competition/logos/bravado.png", "fallback": "../competition/icons/logo.png", "description": "Merchandising and brand-management company running artist-branded stores; its site notices indicate it is part of Universal Music Group (inferred). Competes wit"}, {"name": "BMG (Bertelsmann)", "link": "../competition/landing_pages/bmg.html", "icon": "../competition/logos/bmg.png", "fallback": "../competition/icons/logo.png", "description": "Bertelsmann's music company combining recordings and publishing with an active catalogue-acquisition strategy. Competes with Artone Label Group, Music On Vinyl "}]}, {"name": "regional", "items": [{"name": "Schallplattenfabrik Pallas (Pallas Group)", "link": "../competition/landing_pages/pallas.html", "icon": "../competition/logos/pallas.png", "fallback": "../competition/icons/logo.png", "description": "Fourth-generation family-owned German vinyl plant operating for over 75 years, also offering CD/DVD, print, packaging and full-service production. Competes with"}, {"name": "MPO", "link": "../competition/landing_pages/mpo.html", "icon": "../competition/icons/logo.png", "fallback": "../competition/icons/logo.png", "description": "French manufacturer of vinyl, CD and packaging, described in trade press as France's largest vinyl factory. Competes with Record Industry and StyleMath\u00f4t for co"}]}, {"name": "challenger", "items": [{"name": "Cargo Independent Distribution", "link": "../competition/landing_pages/cargo-independent.html", "icon": "../competition/logos/cargo-independent.png", "fallback": "../competition/icons/logo.png", "description": "UK independent distributor offering physical distribution to shops, digital distribution, manufacturing, warehousing, international sales via partners and D2C w"}, {"name": "Music Glue", "link": "../competition/landing_pages/music-glue.html", "icon": "../competition/logos/music-glue.png", "fallback": "../competition/icons/logo.png", "description": "Direct-to-fan platform where artists sell music, merch and tickets in branded stores and keep fan data, with partner fulfilment in the UK, US, Australia and Eur"}]}, {"name": "niche", "items": [{"name": "Plastic Head Distribution", "link": "../competition/landing_pages/plastic-head.html", "icon": "../competition/logos/plastic-head.png", "fallback": "../competition/icons/logo.png", "description": "UK independent distributor of music and merchandise strong in metal, punk and alternative, which also runs a large online megastore. Competes with Proper in UK "}]}, {"name": "substitute", "items": [{"name": "Believe", "link": "../competition/landing_pages/believe.html", "icon": "../competition/logos/believe.png", "fallback": "../competition/icons/logo.png", "description": "Digital-first distributor and label/artist-services company (owner of TuneCore), taken private in July 2025. Competes with V2 and Artone's digital distribution "}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 5, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 11, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "Manufacturing and Production", "items": [{"name": "Online Pressing Quote and Order", "link": "../product-bricks/landing_pages/quot.html", "icon": "../product-bricks/icons/quot.png", "fallback": "../product-bricks/icons/brick.png", "description": "Self-service quote tool and order intake for vinyl pressings: format (7\", 10\", 12\"), weight, colour and effect, sleeve and packaging options, quantities and del"}, {"name": "Production Planning and Press Scheduling", "link": "../product-bricks/landing_pages/prpl.html", "icon": "../product-bricks/icons/prpl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Plans pressing jobs across the plant's 44 presses (capacity up to 15 million records a year), sequencing by colour, weight and stamper availability, and committ"}, {"name": "Mastering, Cutting and Test Pressing Workflow", "link": "../product-bricks/landing_pages/mast.html", "icon": "../product-bricks/icons/mast.png", "fallback": "../product-bricks/icons/brick.png", "description": "Tracks audio masters through lacquer or DMM cutting, galvanics (stamper production) and test pressings, including customer approval of test pressings before mas"}, {"name": "Print and Packaging Production", "link": "../product-bricks/landing_pages/prnt.html", "icon": "../product-bricks/icons/prnt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Artwork intake, preflight and proofing for labels, sleeves, inserts and packaging printed by StyleMath\u00f4t, plus final packing (shrink-wrap, hype stickers, bundle"}]}, {"name": "Sales and Distribution", "items": [{"name": "Product Catalogue and Release Metadata", "link": "../product-bricks/landing_pages/ctlg.html", "icon": "../product-bricks/icons/ctlg.png", "fallback": "../product-bricks/icons/brick.png", "description": "Master product data for every physical (and digitally distributed) release: barcode, format, variant, tracklist, artwork, release date, price class and territor"}, {"name": "New Release Solicitation and Pre-order Book", "link": "../product-bricks/landing_pages/solc.html", "icon": "../product-bricks/icons/solc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Presents upcoming releases to retail buyers per territory (new-release sheets, highlights, limited variants), captures pre-orders and fair allocations before th"}, {"name": "B2B Order Portal", "link": "../product-bricks/landing_pages/b2bp.html", "icon": "../product-bricks/icons/b2bp.png", "fallback": "../product-bricks/icons/brick.png", "description": "Web ordering portal for retailers with real-time inventory status, search across the catalogue, pre-orders, back-orders and order history in local language and "}, {"name": "API, Feeds and EDI Gateway", "link": "../product-bricks/landing_pages/edia.html", "icon": "../product-bricks/icons/edia.png", "fallback": "../product-bricks/icons/brick.png", "description": "Machine-to-machine trading with chains, e-tailers and marketplaces: product and stock feeds, order API, EDI orders/ASNs/invoices, with partner onboarding and me"}, {"name": "Customer Accounts, Terms and Pricing", "link": "../product-bricks/landing_pages/acct.html", "icon": "../product-bricks/icons/acct.png", "fallback": "../product-bricks/icons/brick.png", "description": "Retail and label customer accounts across sales offices: price classes, dealer discounts, campaign pricing, credit limits, payment terms and account-manager own"}, {"name": "Marketplace Channel Management", "link": "../product-bricks/landing_pages/mkpl.html", "icon": "../product-bricks/icons/mkpl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Lists and sells catalogue on third-party online marketplaces: listing syndication, price and stock sync, order import and marketplace performance \u2014 the remit th"}, {"name": "Inventory and Allocation", "link": "../product-bricks/landing_pages/invt.html", "icon": "../product-bricks/icons/invt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Stock positions per warehouse, title and variant, reservations for pre-orders and limited editions, consignment vs owned stock, and replenishment signals to lab"}, {"name": "Warehouse Fulfilment", "link": "../product-bricks/landing_pages/whse.html", "icon": "../product-bricks/icons/whse.png", "fallback": "../product-bricks/icons/brick.png", "description": "Inbound receipt of pressings and label deliveries, put-away, picking and packing of retail orders (from single records for indie shops to pallets for chains), a"}, {"name": "Shipping and Territory Logistics", "link": "../product-bricks/landing_pages/ship.html", "icon": "../product-bricks/icons/ship.png", "fallback": "../product-bricks/icons/brick.png", "description": "Carrier selection, labels, customs documents and tracking for shipments to retail customers in more than 75 territories, including consolidated shipments to sal"}, {"name": "Returns and Claims", "link": "../product-bricks/landing_pages/rtrn.html", "icon": "../product-bricks/icons/rtrn.png", "fallback": "../product-bricks/icons/brick.png", "description": "Retail returns authorisations, damaged-in-transit and faulty-pressing claims, credit notes and quality feedback to the plant and labels."}]}, {"name": "Direct-to-Consumer Commerce", "items": [{"name": "Artist Webstore Builder", "link": "../product-bricks/landing_pages/stor.html", "icon": "../product-bricks/icons/stor.png", "fallback": "../product-bricks/icons/brick.png", "description": "Branded artist and label webstores with multi-currency (GBP, USD, EUR) and multi-language storefronts, product pages for physical music and merchandise, and per"}, {"name": "Campaign and Pre-order Engine", "link": "../product-bricks/landing_pages/camp.html", "icon": "../product-bricks/icons/camp.png", "fallback": "../product-bricks/icons/brick.png", "description": "Release campaign mechanics offered natively: pre-orders, bundles, exclusive variants, signed editions, campaign countdowns and stock caps, with release-week thr"}, {"name": "Chart Eligibility and Sales Reporting", "link": "../product-bricks/landing_pages/chrt.html", "icon": "../product-bricks/icons/chrt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Applies chart-compiler rules to D2C configurations (price floors, bundle rules, territory) and reports eligible sales to chart companies for chart-eligible stor"}, {"name": "D2C Checkout and Payments", "link": "../product-bricks/landing_pages/chko.html", "icon": "../product-bricks/icons/chko.png", "fallback": "../product-bricks/icons/brick.png", "description": "Basket, checkout, taxes, multi-currency payments and order management for D2C stores, including split shipments for pre-orders and in-stock items."}, {"name": "Fan CRM, Social Commerce and Affiliates", "link": "../product-bricks/landing_pages/fcrm.html", "icon": "../product-bricks/icons/fcrm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Fan profiles and consent, email marketing, and product catalogue sync to Facebook, Instagram, Google Shopping and YouTube Merch Shelf, CRM platforms and an affi"}, {"name": "D2C Fulfilment Network", "link": "../product-bricks/landing_pages/dful.html", "icon": "../product-bricks/icons/dful.png", "fallback": "../product-bricks/icons/brick.png", "description": "Fan-order fulfilment from centres in the UK, EU, US and Australia: stock placement per region, single-parcel picking, careful packing of vinyl, release-day disp"}, {"name": "Customer Care and Order Support", "link": "../product-bricks/landing_pages/care.html", "icon": "../product-bricks/icons/care.png", "fallback": "../product-bricks/icons/brick.png", "description": "One case-handling capability for fans (where is my order, damaged record, pre-order delay) and trade customers (order status, claims), with order and shipment c"}]}, {"name": "Label, Artist and Rights Services", "items": [{"name": "Release Planning and Product Management", "link": "../product-bricks/landing_pages/rlpl.html", "icon": "../product-bricks/icons/rlpl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Shared release plan per project owned by a personal product manager: formats and variants, pressing quantities, street dates per territory, marketing milestones"}, {"name": "Digital Distribution Delivery", "link": "../product-bricks/landing_pages/digi.html", "icon": "../product-bricks/icons/digi.png", "fallback": "../product-bricks/icons/brick.png", "description": "Delivers audio, artwork and metadata to streaming and download services for 600+ labels, manages takedowns and ingests usage reports."}, {"name": "Territory Promotion and Marketing", "link": "../product-bricks/landing_pages/prom.html", "icon": "../product-bricks/icons/prom.png", "fallback": "../product-bricks/icons/brick.png", "description": "Plans and tracks promotion, marketing and PR per territory: retail campaigns, press and radio, in-store placement and D2C campaign coordination, with spend and "}, {"name": "Rights, Licensing and Catalogue Deals", "link": "../product-bricks/landing_pages/rght.html", "icon": "../product-bricks/icons/rght.png", "fallback": "../product-bricks/icons/brick.png", "description": "Licences and deals for catalogue exploitation (3,500+ titles released), distribution agreements and JV/record deals: territories, terms, formats, advances, roya"}, {"name": "Royalty and Settlement Statements", "link": "../product-bricks/landing_pages/roya.html", "icon": "../product-bricks/icons/roya.png", "fallback": "../product-bricks/icons/brick.png", "description": "Calculates what is owed to labels, artists and licensors from physical, D2C and digital sales minus returns, fees and recoupable costs, and issues periodic stat"}, {"name": "Partner Sales and Performance Analytics", "link": "../product-bricks/landing_pages/insi.html", "icon": "../product-bricks/icons/insi.png", "fallback": "../product-bricks/icons/brick.png", "description": "Real-time backend access to sales, stock and performance data for labels and artists across retail, D2C and digital, including territory breakdowns and pre-orde"}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Rightsholder Journeys", "items": [{"name": "Press a Vinyl Release On Time", "link": "../product-bricks/stream_pages/press-a-vinyl-release-on-time.html", "icon": "../product-bricks/icons/press-a-vinyl-release-on-time.png", "fallback": "../product-bricks/icons/stream.png", "description": "From quote to finished, packed records: a label or artist gets the pressing they specified, at the agreed quality, in time for the street date."}, {"name": "Sell In a New Release to Retail", "link": "../product-bricks/stream_pages/sell-in-a-new-release-to-retail.html", "icon": "../product-bricks/icons/sell-in-a-new-release-to-retail.png", "fallback": "../product-bricks/icons/stream.png", "description": "A new release is presented to retail buyers in every territory, pre-ordered, allocated fairly and on shelves on release day."}, {"name": "Reissue a Catalogue Title", "link": "../product-bricks/stream_pages/reissue-a-catalogue-title.html", "icon": "../product-bricks/icons/reissue-a-catalogue-title.png", "fallback": "../product-bricks/icons/stream.png", "description": "A rightsholder's back-catalogue title becomes a premium reissue or special edition \u2014 licensed, remastered, packaged, manufactured and distributed \u2014 with income "}, {"name": "Run a Release with Label Services", "link": "../product-bricks/stream_pages/run-a-release-with-label-services.html", "icon": "../product-bricks/icons/run-a-release-with-label-services.png", "fallback": "../product-bricks/icons/stream.png", "description": "An artist or label hands release planning, A&R support, digital distribution and territory promotion to a personal product manager while keeping their rights mo"}, {"name": "Get Paid and See Performance", "link": "../product-bricks/stream_pages/get-paid-and-see-performance.html", "icon": "../product-bricks/icons/get-paid-and-see-performance.png", "fallback": "../product-bricks/icons/stream.png", "description": "Labels, artists and licensors see sales, stock and performance in near real time and receive accurate, timely statements."}]}, {"name": "Retail Journeys", "items": [{"name": "Order and Replenish Catalogue Stock", "link": "../product-bricks/stream_pages/order-and-replenish-catalogue-stock.html", "icon": "../product-bricks/icons/order-and-replenish-catalogue-stock.png", "fallback": "../product-bricks/icons/stream.png", "description": "Retailers find and order from a 600K+ title catalogue \u2014 through the portal or integrated API/feeds/EDI \u2014 with reliable availability and delivery."}, {"name": "Receive Orders Reliably", "link": "../product-bricks/stream_pages/receive-orders-reliably.html", "icon": "../product-bricks/icons/receive-orders-reliably.png", "fallback": "../product-bricks/icons/stream.png", "description": "Retail orders are picked, shipped to more than 75 territories, tracked and \u2014 when something goes wrong \u2014 credited quickly."}]}, {"name": "Direct-to-Fan Journeys", "items": [{"name": "Launch a D2C Release Campaign", "link": "../product-bricks/stream_pages/launch-a-d2c-release-campaign.html", "icon": "../product-bricks/icons/launch-a-d2c-release-campaign.png", "fallback": "../product-bricks/icons/stream.png", "description": "An artist store opens pre-orders with bundles, exclusive variants and countdowns, survives the drop traffic and counts towards the charts."}, {"name": "Buy and Receive a Collectible Release", "link": "../product-bricks/stream_pages/buy-and-receive-a-collectible-release.html", "icon": "../product-bricks/icons/buy-and-receive-a-collectible-release.png", "fallback": "../product-bricks/icons/stream.png", "description": "A fan secures a limited or signed release from the artist's official store and receives it undamaged, on release day where possible, wherever they live."}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Release and Rights Data", "items": [{"name": "Release Product Master", "link": "../product-bricks/data_pages/release-product-master.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Product records for each release: barcode, format, variant, tracklist, artwork reference, release date and price class."}, {"name": "Release Plan", "link": "../product-bricks/data_pages/release-plan.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Project plan for a release: formats, quantities, street dates and marketing milestones."}, {"name": "Rights and Licences", "link": "../product-bricks/data_pages/rights-and-licences.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Distribution, licence and deal contracts with territories, terms, rates and approvals."}, {"name": "Digital Delivery Package", "link": "../product-bricks/data_pages/digital-delivery-package.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Audio, artwork and metadata packages delivered to digital services and their status."}]}, {"name": "Manufacturing Data", "items": [{"name": "Pressing Order", "link": "../product-bricks/data_pages/pressing-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Customer pressing order with specification versions, quantities, price and approvals."}, {"name": "Production Schedule", "link": "../product-bricks/data_pages/production-schedule.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Press slots, job status, output and scrap per press."}, {"name": "Master and Stamper Library", "link": "../product-bricks/data_pages/master-and-stamper-library.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Masters, lacquers, mothers and stampers per release with condition and location."}, {"name": "Artwork and Print Files", "link": "../product-bricks/data_pages/artwork-and-print-files.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Print-ready artwork for labels, sleeves and inserts with proof approvals."}]}, {"name": "Trade and Logistics Data", "items": [{"name": "Trade Account", "link": "../product-bricks/data_pages/trade-account.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Retail and label accounts with terms, price classes, credit and contacts."}, {"name": "B2B Sales Order", "link": "../product-bricks/data_pages/b2b-sales-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Orders from portal, API, EDI and marketplaces with lines, pre-orders and status."}, {"name": "Solicitation and Pre-order Book", "link": "../product-bricks/data_pages/solicitation-and-preorder-book.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Pre-orders and allocations per upcoming release, account and territory."}, {"name": "Marketplace Listing", "link": "../product-bricks/data_pages/marketplace-listing.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Listing, price and stock state per marketplace."}, {"name": "Inventory Position", "link": "../product-bricks/data_pages/inventory-position.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Stock per warehouse, title, variant and owner with reservations."}, {"name": "Shipment and Tracking", "link": "../product-bricks/data_pages/shipment-and-tracking.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Shipments, carriers, tracking events and proof of delivery for trade and fan parcels."}, {"name": "Return and Claim", "link": "../product-bricks/data_pages/return-and-claim.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Returns authorisations, damage and quality claims and credits."}]}, {"name": "Fan and D2C Data", "items": [{"name": "D2C Store Configuration", "link": "../product-bricks/data_pages/d2c-store-configuration.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Stores, themes, assortments, currencies and languages per artist/label."}, {"name": "Campaign and Pre-order", "link": "../product-bricks/data_pages/campaign-and-preorder.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Campaign rules, bundles, variants, caps and pre-order commitments."}, {"name": "Fan Profile", "link": "../product-bricks/data_pages/fan-profile.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Fan identity, addresses, consent and purchase history per store."}, {"name": "D2C Order", "link": "../product-bricks/data_pages/d2c-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Fan orders, payment references, split shipments and refunds."}, {"name": "Chart Sales Report", "link": "../product-bricks/data_pages/chart-sales-report.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Chart-eligible sales submitted per chart week and territory."}, {"name": "Care Case", "link": "../product-bricks/data_pages/care-case.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Customer care cases for fans and trade customers."}]}, {"name": "Money and Performance Data", "items": [{"name": "Sales and Royalty Ledger", "link": "../product-bricks/data_pages/sales-and-royalty-ledger.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Income, costs, recoupment and balances per contract across physical, D2C and digital."}, {"name": "Promotion Campaign", "link": "../product-bricks/data_pages/promotion-campaign.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Territory promotion plans, spend and results."}, {"name": "Partner Performance Metrics", "link": "../product-bricks/data_pages/partner-performance-metrics.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Aggregated sales, stock and campaign metrics per label/artist, territory and channel."}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "B2B Manufacturing Service", "items": [{"name": "Record Industry Vinyl Manufacturing", "link": "../product-deployments/landing_pages/rimf.html", "icon": "../product-deployments/icons/rimf.png", "fallback": "../product-deployments/icons/product.png", "description": ""}, {"name": "StyleMath\u00f4t Print and Packaging", "link": "../product-deployments/landing_pages/smpp.html", "icon": "../product-deployments/icons/smpp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Self-service B2B / Creator", "items": [{"name": "Online Pressing Quote Tool", "link": "../product-deployments/landing_pages/diyp.html", "icon": "../product-deployments/icons/diyp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Distribution Service", "items": [{"name": "Bertus and Proper Sales and Distribution", "link": "../product-deployments/landing_pages/bdis.html", "icon": "../product-deployments/icons/bdis.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Commerce Platform", "items": [{"name": "B2B Retail Ordering (Portal, API, Feeds and EDI)", "link": "../product-deployments/landing_pages/b2bo.html", "icon": "../product-deployments/icons/b2bo.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Managed D2C Commerce Service", "items": [{"name": "Townsend D2C Artist Stores", "link": "../product-deployments/landing_pages/twsd.html", "icon": "../product-deployments/icons/twsd.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2C Storefront", "items": [{"name": "Official Artist Storefronts", "link": "../product-deployments/landing_pages/fstr.html", "icon": "../product-deployments/icons/fstr.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Label Services", "items": [{"name": "Artist and Label Services", "link": "../product-deployments/landing_pages/alsv.html", "icon": "../product-deployments/icons/alsv.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Licensing and Label", "items": [{"name": "Catalogue Exploitation and Reissues", "link": "../product-deployments/landing_pages/cexp.html", "icon": "../product-deployments/icons/cexp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Digital Distribution Service", "items": [{"name": "Digital Distribution", "link": "../product-deployments/landing_pages/digd.html", "icon": "../product-deployments/icons/digd.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Partner Self-service Portal", "items": [{"name": "Partner Sales and Royalty Portal", "link": "../product-deployments/landing_pages/ppor.html", "icon": "../product-deployments/icons/ppor.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Group Cloud Runtime", "items": [{"name": "Manufacturing Services", "link": "../product-deployments/deployment/cloud-manufacturing.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Quoting, ordering and print services."}, {"name": "Distribution and Trade Services", "link": "../product-deployments/deployment/cloud-distribution.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Catalogue, ordering, accounts, inventory and logistics services."}, {"name": "D2C Commerce", "link": "../product-deployments/deployment/cloud-d2c.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Townsend store, campaign, checkout, CRM, fulfilment routing and care."}, {"name": "Label, Rights and Data Services", "link": "../product-deployments/deployment/cloud-label-services.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Release planning, digital delivery, promotion, rights, royalties and analytics."}]}, {"name": "Plant and Warehouse Sites", "items": [{"name": "Record Industry Pressing Plant (Haarlem)", "link": "../product-deployments/deployment/site-pressing-plant.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Planning and cutting-room systems integrated with presses."}, {"name": "Central Distribution Warehouse", "link": "../product-deployments/deployment/site-central-warehouse.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Warehouse execution and scanning."}]}, {"name": "Web Channels", "items": [{"name": "Partner and Retail Portals", "link": "../product-deployments/deployment/web-partner-portals.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Portals for retailers, labels, artists and licensors."}, {"name": "Artist Storefronts", "link": "../product-deployments/deployment/web-artist-storefronts.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Fan-facing artist and label stores."}]}, {"name": "B2B Integration Channels", "items": [{"name": "API, Feeds and EDI", "link": "../product-deployments/deployment/b2b-api-feeds-edi.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Retail partner integrations."}, {"name": "DSP and Chart Feeds", "link": "../product-deployments/deployment/b2b-dsp-and-charts.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Deliveries to digital services and chart returns."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Bertus</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>Bertus</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>Bertus</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">The Bertus domain covers European physical music sales and distribution by Bertus (Capelle aan den IJssel, part of the Artone group since 2022): exclusive label representation through local sales offices, a one-stop wholesale catalogue of about 400,000 products, the MyBertus B2B platform and API/feed/EDI integrations, marketplaces, export to 75+ territories, centralised warehousing, label settlement and digital distribution.</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Overview of Bertus. customers: Retail Customers, Labels and Suppliers. products: Bertus Exclusive Label Distribution, Bertus One-Stop Wholesale, MyBertus B2B Platform, Retail Integration Services, Export Sales and Fulfilment. building blocks: Sales and Customer Channels, Label and Catalogue Management, Supply Chain and Logistics. external systems: Sales channels, Financial, Supply, Cloud infrastructure, Marketing."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Labels and Suppliers", "items": [{"name": "Exclusive Label Manager", "link": "../customers/landing_pages/exlb.html", "icon": "../customers/icons/customer-exlb-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Sales or product manager at a national or international indie label (or a major's local catalogue team) that Bertus represents exclusively for continental Europ"}, {"name": "Non-Exclusive Supplier Account Manager", "link": "../customers/landing_pages/nxsp.html", "icon": "../customers/icons/customer-nxsp-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Key-account or export manager at a major label, import distributor or independent catalogue owner whose products Bertus buys or takes on consignment for its one"}]}, {"name": "Retail Customers", "items": [{"name": "Independent Record Store Owner", "link": "../customers/landing_pages/idsh.html", "icon": "../customers/icons/customer-idsh-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Owns or buys for an independent record shop in continental Europe (for example in the Netherlands, Germany, Spain or Hungary). Orders weekly from Bertus via MyB"}, {"name": "E-tailer and Chain Category Buyer", "link": "../customers/landing_pages/etcb.html", "icon": "../customers/icons/customer-etcb-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Category or supply-chain lead at a chain or e-commerce retailer (media chains, online music retailers, general marketplaces sellers) who buys from Bertus throug"}, {"name": "Export Buyer Outside Europe", "link": "../customers/landing_pages/exbr.html", "icon": "../customers/icons/customer-exbr-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Importer, one-stop or retailer in Australia and New Zealand, the USA and Canada, the UK or other territories who buys European releases and in-house label title"}, {"name": "Marketplace Collector Buyer", "link": "../customers/landing_pages/mkcs.html", "icon": "../customers/icons/customer-mkcs-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Consumer collector who buys a specific CD or LP on an online marketplace and, without knowing it, is served by Bertus as the seller or fulfilling partner from C"}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "global leader", "items": [{"name": "OPEN \u2013 Orchard Physical European Network (The Orchard / Napalm)", "link": "../competition/landing_pages/open-orchard.html", "icon": "../competition/logos/open-orchard.png", "fallback": "../competition/icons/logo.png", "description": "Physical distribution entity formed in 2025 by merging Germany's SPV Distribution and Membran under The Orchard (Sony Music), reported as co-owned with Napalm R"}, {"name": "[PIAS] Integral / Virgin Music Group (Universal Music Group)", "link": "../competition/landing_pages/pias-integral.html", "icon": "../competition/logos/pias-integral.png", "fallback": "../competition/icons/logo.png", "description": "Integral, [PIAS]'s label-services division providing physical and digital distribution to independent labels, is merged into UMG's Virgin Music Group after UMG'"}, {"name": "Alliance Entertainment (Nasdaq: AENT)", "link": "../competition/landing_pages/alliance-entertainment.html", "icon": "../competition/logos/alliance-entertainment.png", "fallback": "../competition/icons/logo.png", "description": "Listed wholesale distributor and fulfilment provider for entertainment and collectibles. Competes with Bertus's export business for North American retailers and"}]}, {"name": "regional", "items": [{"name": "Edel Distribution / Kontor New Media (edel SE & Co. KGaA)", "link": "../competition/landing_pages/edel-distribution.html", "icon": "../competition/logos/edel-distribution.png", "fallback": "../competition/icons/logo.png", "description": "edel runs one of the leading physical distributors in Germany (Edel Distribution), Kontor New Media digital distribution, and optimal media production and logis"}, {"name": "Groove Attack / Rough Trade Distribution (Believe)", "link": "../competition/landing_pages/groove-attack-believe.html", "icon": "../competition/logos/groove-attack-believe.png", "fallback": "../competition/icons/logo.png", "description": "German independent distributor acquired by Believe in 2018, owner of Rough Trade Distribution (acquired 2008) and the GoodToGo sales-force-for-hire service. Com"}]}, {"name": "niche", "items": [{"name": "Cargo Records Germany", "link": "../competition/landing_pages/cargo-records-germany.html", "icon": "../competition/logos/cargo-records-germany.png", "fallback": "../competition/icons/logo.png", "description": "Independent physical and digital distributor founded in 1998 with an Austrian warehouse hub, label and product management, D2C webstore logistics, international"}, {"name": "Plastic Head Distribution", "link": "../competition/landing_pages/plastic-head.html", "icon": "../competition/logos/plastic-head.png", "fallback": "../competition/icons/logo.png", "description": "Independent distributor of music and merchandise with a large online megastore describing itself as one of Europe's leading retailers of music, merchandise and "}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 5, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 10, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "Label and Catalogue Management", "items": [{"name": "Label Onboarding and Distribution Agreements", "link": "../product-bricks/landing_pages/lonb.html", "icon": "../product-bricks/icons/lonb.png", "fallback": "../product-bricks/icons/brick.png", "description": "Signs and onboards exclusive and non-exclusive suppliers: distribution agreements with territories, formats, fee and consignment terms, supplier master data and"}, {"name": "Product Information and Catalogue Master", "link": "../product-bricks/landing_pages/pinf.html", "icon": "../product-bricks/icons/pinf.png", "fallback": "../product-bricks/icons/brick.png", "description": "Product master for the one-stop catalogue: barcodes, formats (LP, CD, box set, cassette), variants, release dates, genres, dealer price classes and territory re"}, {"name": "Artwork and Sample Asset Service", "link": "../product-bricks/landing_pages/mass.html", "icon": "../product-bricks/icons/mass.png", "fallback": "../product-bricks/icons/brick.png", "description": "Stores and serves cover images, product shots and audio samples that retailers, e-tailers and marketplaces need to list a product, in the resolutions each chann"}, {"name": "Label Sales Reporting and Settlement", "link": "../product-bricks/landing_pages/lstm.html", "icon": "../product-bricks/icons/lstm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Calculates what each supplier is owed: net sales per product and territory, returns reserves, distribution fees, consignment and purchase settlements, and produ"}, {"name": "Label Partner Portal", "link": "../product-bricks/landing_pages/lprt.html", "icon": "../product-bricks/icons/lprt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Self-service web portal where suppliers see sales, stock, pre-orders, open purchase orders and statements per territory and account type, and download reports, "}, {"name": "Digital Distribution Delivery", "link": "../product-bricks/landing_pages/dgdl.html", "icon": "../product-bricks/icons/dgdl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Delivers audio, artwork and metadata of label releases to digital services and imports usage reports, for labels that take digital distribution alongside physic"}, {"name": "Sales Analytics and Demand Insight", "link": "../product-bricks/landing_pages/anly.html", "icon": "../product-bricks/icons/anly.png", "fallback": "../product-bricks/icons/brick.png", "description": "Aggregates orders, pre-orders, stock and returns into sales performance per product, label, account and territory, and produces demand signals for purchasing an"}]}, {"name": "Sales and Customer Channels", "items": [{"name": "New Release Solicitation", "link": "../product-bricks/landing_pages/solc.html", "icon": "../product-bricks/icons/solc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Prepares new-release information (sell sheets, release lists, highlights per genre and territory) for the local sales offices and inside sales, and publishes th"}, {"name": "Pre-order Book and Allocation", "link": "../product-bricks/landing_pages/prbk.html", "icon": "../product-bricks/icons/prbk.png", "fallback": "../product-bricks/icons/brick.png", "description": "Collects pre-orders from shops, chains, e-tailers and export accounts per release, shares the totals with labels to set quantities, and allocates scarce stock ("}, {"name": "Trade Promotions and Retail Marketing", "link": "../product-bricks/landing_pages/prmo.html", "icon": "../product-bricks/icons/prmo.png", "fallback": "../product-bricks/icons/brick.png", "description": "Plans and runs trade promotions (price campaigns, mid-price catalogue actions, in-store displays, Record Store Day style events) with labels and retail partners"}, {"name": "MyBertus B2B Ordering Platform", "link": "../product-bricks/landing_pages/mybp.html", "icon": "../product-bricks/icons/mybp.png", "fallback": "../product-bricks/icons/brick.png", "description": "The B2B e-commerce platform (shop.bertus.com, launched 2017) where customers search the catalogue, see real-time availability, place orders and pre-orders 24 ho"}, {"name": "Retail Integration Hub (API, Feeds and EDI)", "link": "../product-bricks/landing_pages/intg.html", "icon": "../product-bricks/icons/intg.png", "fallback": "../product-bricks/icons/brick.png", "description": "Connects customers' POS, webshop and stock systems: product and availability feeds, an ordering API, EDI order/confirmation/despatch/invoice messages, and drops"}, {"name": "Marketplace Channel", "link": "../product-bricks/landing_pages/mkpl.html", "icon": "../product-bricks/icons/mkpl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Lists catalogue on online marketplaces, keeps price and stock in sync, imports marketplace orders for fulfilment from the Capelle warehouse and handles marketpl"}, {"name": "Trade Account and Sales CRM", "link": "../product-bricks/landing_pages/tacc.html", "icon": "../product-bricks/icons/tacc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Trade accounts for shops, chains, e-tailers, export customers and suppliers: onboarding via the 'Become customer' form, credit and payment terms, account manage"}, {"name": "Pricing and Terms Engine", "link": "../product-bricks/landing_pages/prce.html", "icon": "../product-bricks/icons/prce.png", "fallback": "../product-bricks/icons/brick.png", "description": "Calculates the price a customer pays: dealer price class, account discounts, promotions, currency, export price lists and shipping charges, so the same order is"}, {"name": "Order Management and Orchestration", "link": "../product-bricks/landing_pages/ordm.html", "icon": "../product-bricks/icons/ordm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Single order pipeline for all channels: validation, credit check, allocation against stock, back-orders, street-date holds, combining labels in one shipment and"}, {"name": "Customer Care Desk", "link": "../product-bricks/landing_pages/care.html", "icon": "../product-bricks/icons/care.png", "fallback": "../product-bricks/icons/brick.png", "description": "Customer Care team tooling: cases from phone, email and MyBertus about order status, missing or damaged items, invoices and pre-orders, with order and shipment "}]}, {"name": "Supply Chain and Logistics", "items": [{"name": "Inventory and Availability", "link": "../product-bricks/landing_pages/invt.html", "icon": "../product-bricks/icons/invt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Stock positions per product, owner (consignment or owned), location and status, with reservations and expected receipts; publishes the real-time availability th"}, {"name": "Supplier Purchasing and Replenishment", "link": "../product-bricks/landing_pages/purc.html", "icon": "../product-bricks/icons/purc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Decides what to buy or call off from labels, majors and other suppliers: initial quantities from pre-orders, replenishment of catalogue from sales velocity, bac"}, {"name": "Warehouse Management (Capelle aan den IJssel)", "link": "../product-bricks/landing_pages/whse.html", "icon": "../product-bricks/icons/whse.png", "fallback": "../product-bricks/icons/brick.png", "description": "Warehouse execution at the Capelle Trade Center site: goods receipt and quality checks, put-away, pick waves by carrier cut-off and street date, packing for fra"}, {"name": "Transport and Carrier Management", "link": "../product-bricks/landing_pages/ship.html", "icon": "../product-bricks/icons/ship.png", "fallback": "../product-bricks/icons/brick.png", "description": "Selects carriers and services among pan-European and local transport partners by destination, weight and service level, prints labels, consolidates pallets for "}, {"name": "Export and Customs Compliance", "link": "../product-bricks/landing_pages/expt.html", "icon": "../product-bricks/icons/expt.png", "fallback": "../product-bricks/icons/brick.png", "description": "Prepares export shipments outside the EU (UK, USA, Canada, Australia, New Zealand and other territories): customs declarations, commodity codes, origin, VAT tre"}, {"name": "Returns and Claims Processing", "link": "../product-bricks/landing_pages/rtrn.html", "icon": "../product-bricks/icons/rtrn.png", "fallback": "../product-bricks/icons/brick.png", "description": "Return authorisations, damage and wrong-item claims, faulty-product claims back to suppliers, inspection on receipt, credits to customers and charge-backs to la"}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Supplier Journeys", "items": [{"name": "Onboard a Label for Distribution", "link": "../product-bricks/stream_pages/onboard-a-label-for-distribution.html", "icon": "../product-bricks/icons/onboard-a-label-for-distribution.png", "fallback": "../product-bricks/icons/stream.png", "description": "A label, catalogue owner or independent artist applies, agrees terms and has its catalogue live and orderable across Bertus channels."}, {"name": "Sell In a New Release Across Europe", "link": "../product-bricks/stream_pages/sell-in-a-new-release-across-europe.html", "icon": "../product-bricks/icons/sell-in-a-new-release-across-europe.png", "fallback": "../product-bricks/icons/stream.png", "description": "A new release is presented by local sales offices and inside sales, pre-ordered by shops, chains, e-tailers and export accounts, allocated fairly and delivered "}, {"name": "Deliver a Release to Digital Services", "link": "../product-bricks/stream_pages/deliver-a-release-to-digital-services.html", "icon": "../product-bricks/icons/deliver-a-release-to-digital-services.png", "fallback": "../product-bricks/icons/stream.png", "description": "A label that distributes physical product through Bertus also gets its release delivered to streaming and download services, with usage income on the same state"}, {"name": "See Sales and Get Settled", "link": "../product-bricks/stream_pages/see-sales-and-get-settled.html", "icon": "../product-bricks/icons/see-sales-and-get-settled.png", "fallback": "../product-bricks/icons/stream.png", "description": "Suppliers see sales, stock and pre-orders by territory and channel without asking, and receive accurate, timely statements and payments."}]}, {"name": "Retail Journeys", "items": [{"name": "Order from the One-Stop Catalogue", "link": "../product-bricks/stream_pages/order-from-the-one-stop-catalogue.html", "icon": "../product-bricks/icons/order-from-the-one-stop-catalogue.png", "fallback": "../product-bricks/icons/stream.png", "description": "A shop or e-tailer finds products across labels in a catalogue of about 400,000 products, sees real-time availability and its own prices, and orders or pre-orde"}, {"name": "Integrate Retail Systems", "link": "../product-bricks/stream_pages/integrate-retail-systems.html", "icon": "../product-bricks/icons/integrate-retail-systems.png", "fallback": "../product-bricks/icons/stream.png", "description": "Chains and e-tailers connect their POS, webshop and stock systems so product data, stock and orders flow automatically, including dropship orders."}, {"name": "Ship Orders to 75+ Territories", "link": "../product-bricks/stream_pages/ship-orders-to-75-territories.html", "icon": "../product-bricks/icons/ship-orders-to-75-territories.png", "fallback": "../product-bricks/icons/stream.png", "description": "Orders are picked in Capelle aan den IJssel, packed to protect vinyl, shipped with the right carrier and customs documents and tracked to delivery anywhere Bert"}, {"name": "Resolve Claims and Returns", "link": "../product-bricks/stream_pages/resolve-claims-and-returns.html", "icon": "../product-bricks/icons/resolve-claims-and-returns.png", "fallback": "../product-bricks/icons/stream.png", "description": "When a delivery is damaged, short, wrong or faulty, the customer gets a fast answer and credit, and the cost lands with the right party."}, {"name": "Sell Catalogue on Marketplaces", "link": "../product-bricks/stream_pages/sell-catalogue-on-marketplaces.html", "icon": "../product-bricks/icons/sell-catalogue-on-marketplaces.png", "fallback": "../product-bricks/icons/stream.png", "description": "Catalogue stock reaches consumers on online marketplaces with accurate listings and prices, and marketplace orders ship from the Capelle warehouse."}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Supplier and Catalogue Data", "items": [{"name": "Distribution Agreement", "link": "../product-bricks/data_pages/distribution-agreement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Exclusive and non-exclusive supplier agreements: territories, formats, fee, consignment or purchase terms, settlement period."}, {"name": "Supplier Account", "link": "../product-bricks/data_pages/supplier-account.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Supplier identity, contacts, bank details and label manager."}, {"name": "Label Sales Statement", "link": "../product-bricks/data_pages/label-sales-statement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Periodic statements of net sales, returns, fees, reserves and payments per supplier."}, {"name": "Digital Delivery Record", "link": "../product-bricks/data_pages/digital-delivery-record.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Digital releases delivered to DSPs, status and usage reports."}, {"name": "Product Master", "link": "../product-bricks/data_pages/product-master.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Product records for about 400,000 physical products: barcode, format, variant, release date, genre, price class, territory restrictions."}, {"name": "Product Media Asset", "link": "../product-bricks/data_pages/product-media-asset.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Cover art, product images and audio samples per product."}, {"name": "Release Solicitation", "link": "../product-bricks/data_pages/release-solicitation.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Upcoming releases with priorities, selling points and territory focus."}]}, {"name": "Trade and Order Data", "items": [{"name": "Trade Account", "link": "../product-bricks/data_pages/trade-account.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Shops, chains, e-tailers and export customers with terms, credit, tier, territory and contacts."}, {"name": "Sales Activity", "link": "../product-bricks/data_pages/sales-activity.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Rep visits, calls, opportunities and notes."}, {"name": "Price and Terms", "link": "../product-bricks/data_pages/price-and-terms.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Dealer price classes, account discounts, export price lists and freight rules."}, {"name": "Trade Promotion", "link": "../product-bricks/data_pages/trade-promotion.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Promotions, budgets and label co-funding."}, {"name": "Pre-order and Allocation", "link": "../product-bricks/data_pages/preorder-and-allocation.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Pre-orders per release and account, and allocations of limited stock."}, {"name": "Sales Order", "link": "../product-bricks/data_pages/sales-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Orders from MyBertus, integrations, inside sales and marketplaces with lines, holds, status and invoices."}, {"name": "Integration Message", "link": "../product-bricks/data_pages/integration-message.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "EDI, API and feed messages with partners and their processing status."}, {"name": "Marketplace Listing", "link": "../product-bricks/data_pages/marketplace-listing.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Listing, offer price and stock per marketplace."}, {"name": "Consumer Order Contact", "link": "../product-bricks/data_pages/consumer-order-contact.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Name, address and contact of marketplace end customers for delivery."}]}, {"name": "Logistics Data", "items": [{"name": "Inventory Position", "link": "../product-bricks/data_pages/inventory-position.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Stock per product, owner, location and status with reservations."}, {"name": "Purchase Order", "link": "../product-bricks/data_pages/purchase-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Purchase orders and call-offs to suppliers with expected delivery."}, {"name": "Warehouse Task", "link": "../product-bricks/data_pages/warehouse-task.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Receipt, put-away, pick and count tasks."}, {"name": "Shipment", "link": "../product-bricks/data_pages/shipment.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Parcels and pallets, carriers, tracking events and proof of delivery."}, {"name": "Customs Declaration", "link": "../product-bricks/data_pages/customs-declaration.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Export declarations, commercial invoices, commodity codes and duty data."}, {"name": "Return and Claim", "link": "../product-bricks/data_pages/return-and-claim.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Return authorisations, damage and quality claims, credits and supplier charge-backs."}, {"name": "Care Case", "link": "../product-bricks/data_pages/care-case.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Customer care cases with resolution."}]}, {"name": "Performance Data", "items": [{"name": "Sales Performance Dataset", "link": "../product-bricks/data_pages/sales-performance-dataset.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Aggregated sales, returns and stock per product, label, account, territory and channel."}, {"name": "Demand Forecast", "link": "../product-bricks/data_pages/demand-forecast.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Projected demand per product from pre-orders, velocity and returns."}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "B2B Distribution Service", "items": [{"name": "Bertus Exclusive Label Distribution", "link": "../product-deployments/landing_pages/excl.html", "icon": "../product-deployments/icons/excl.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Wholesale", "items": [{"name": "Bertus One-Stop Wholesale", "link": "../product-deployments/landing_pages/onst.html", "icon": "../product-deployments/icons/onst.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Commerce Platform", "items": [{"name": "MyBertus B2B Platform", "link": "../product-deployments/landing_pages/mybt.html", "icon": "../product-deployments/icons/mybt.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Integration Service", "items": [{"name": "Retail Integration Services (API, Feeds, EDI, Dropship)", "link": "../product-deployments/landing_pages/rint.html", "icon": "../product-deployments/icons/rint.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "B2B Export Service", "items": [{"name": "Export Sales and Fulfilment", "link": "../product-deployments/landing_pages/expo.html", "icon": "../product-deployments/icons/expo.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Marketplace Seller Operation", "items": [{"name": "Bertus Marketplace Stores", "link": "../product-deployments/landing_pages/mktp.html", "icon": "../product-deployments/icons/mktp.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Partner Self-service Portal", "items": [{"name": "Label Partner Portal and Statements", "link": "../product-deployments/landing_pages/lpor.html", "icon": "../product-deployments/icons/lpor.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}, {"name": "Digital Distribution Service", "items": [{"name": "Digital Distribution for Bertus Labels", "link": "../product-deployments/landing_pages/digd.html", "icon": "../product-deployments/icons/digd.png", "fallback": "../product-deployments/icons/product.png", "description": ""}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Cloud Runtime", "items": [{"name": "Catalogue and Sell-in Services", "link": "../product-deployments/deployment/cloud-catalogue.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Supplier onboarding, product data, assets, solicitation, pre-orders and promotions."}, {"name": "Trade and Order Services", "link": "../product-deployments/deployment/cloud-trade.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Accounts, pricing, orders, inventory, purchasing, care, returns and export compliance."}, {"name": "Label Accounting and Data Services", "link": "../product-deployments/deployment/cloud-label-services.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Settlement, analytics, label portal back-end and digital delivery."}]}, {"name": "Warehouse Site", "items": [{"name": "Capelle aan den IJssel Distribution Centre", "link": "../product-deployments/deployment/site-capelle-dc.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Warehouse execution, scanners, label printing and carrier hand-over at Capelle Trade Center."}]}, {"name": "Web Channels", "items": [{"name": "MyBertus (shop.bertus.com)", "link": "../product-deployments/deployment/web-mybertus.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "B2B ordering platform for shops, e-tailers and export accounts."}, {"name": "bertus.com and Label Portal", "link": "../product-deployments/deployment/web-bertus-com.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Public forms and the supplier portal."}]}, {"name": "B2B Integration Channels", "items": [{"name": "API, Feeds and EDI", "link": "../product-deployments/deployment/b2b-api-feeds-edi.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Retail partner integrations."}, {"name": "Marketplace Seller APIs", "link": "../product-deployments/deployment/b2b-marketplaces.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Listings and orders with marketplaces."}, {"name": "DSP Deliveries", "link": "../product-deployments/deployment/b2b-dsp.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Digital deliveries and usage reports."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

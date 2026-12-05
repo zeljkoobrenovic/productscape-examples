@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore how Bertus should change when customers, markets, regulation, operations, or competitors change unexpectedly.">
+    <link rel="icon" href="icons/logo.png" type="image/png">
+    <title>Residuality Stress Test (Bertus)</title>
+    <style>
+    .breadcrumbs-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        padding: 6px 4px;
+        font-size: 80%;
+        color: #5b6472;
+    }
+
+    .breadcrumb {
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #343434;
+    }
+</style>
+<script>
+    // Pages shown inside the start page's viewer get their section links,
+    // breadcrumbs and sibling-page icon strips from its sidebar and top bar,
+    // so hide their own.
+    if (window.self !== window.top) {
+        document.documentElement.classList.add('embedded');
+        // Keep links to other Productscape pages inside the viewer instead of a new
+        // browser tab, where they would show without the sidebar.
+        document.addEventListener('click', event => {
+            const link = event.target.closest && event.target.closest('a[target="_blank"]');
+            const href = link && link.getAttribute('href');
+            if (!href || href.startsWith('#') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.location.href = link.href;
+        }, true);
+    }
+</script>
+<style>
+    html.embedded .site-nav,
+    html.embedded #breadcrumbs,
+    html.embedded .image-tabs,
+    html.embedded .nav-strip,
+    html.embedded .channel-nav,
+    html.embedded .section-tabs {
+        display: none !important;
+    }
+</style>
+
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <style>
+    .tab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+
+    .tab button {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 11px 16px;
+        margin-bottom: -1px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab button:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
+    }
+
+    .tab button:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+
+    .tab button.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .tabcontent {
+        display: none;
+        padding: 2px 2px;
+        animation: tabContentFade 0.2s ease;
+    }
+
+    @keyframes tabContentFade {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tab {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tab button {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 0;
+        }
+
+        .tab button.active {
+            border-bottom-color: #1d4ed8;
+        }
+    }
+</style>
+
+    <style>:root {
+    --accent-dark: var(--accent-ink);
+    --amber: #b45309;
+    --amber-soft: #fff7ed;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --blue: var(--accent-ink);
+    --blue-soft: var(--accent-soft);
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 8px 28px 28px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: Vollkorn, Ubuntu, Optima, Segoe, "Segoe UI", Candara, Calibri, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+    margin: 2px 0 10px;
+    padding: 4px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-family: Ubuntu, Optima, Segoe, sans-serif;
+    font-size: 13px;
+}
+
+.site-nav a {
+    color: #6b7280;
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.site-nav a:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.site-nav a.active {
+    color: #1d4ed8;
+    background: #dbeafe;
+    font-weight: 600;
+}
+
+main {
+    width: 100%;
+    margin: 0;
+    padding: 0 0 36px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 10px;
+    padding: 20px 0 6px;
+}
+
+.hero-mark {
+    width: 116px;
+    height: 116px;
+    object-fit: contain;
+    border: 1px solid #d8e0ea;
+    border-radius: 20px;
+    background: white;
+    padding: 12px;
+    box-shadow: var(--shadow);
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    color: #6b7280;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: clamp(42px, 5vw, 58px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+}
+
+h2 {
+    margin: 4px 0 6px;
+    font-size: 31px;
+    letter-spacing: -0.025em;
+}
+
+h3 {
+    line-height: 1.25;
+}
+
+.hero-description {
+    max-width: 980px;
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.hero-scope {
+    max-width: 980px;
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    border-left: 3px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.hero-scope strong {
+    color: var(--ink);
+}
+
+.principle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.principle-row span {
+    padding: 4px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 11px;
+    margin: 12px 0 18px;
+}
+
+.metric-card {
+    min-height: 102px;
+    padding: 13px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    margin: 4px 0 1px;
+    color: var(--accent-dark);
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.metric-note {
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.metric-card.looping .metric-value {
+    color: var(--green);
+}
+
+.metric-card.index .metric-value {
+    color: var(--accent);
+}
+
+.view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.view-tab {
+    position: relative;
+    padding: 11px 16px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.view-tab:hover {
+    color: #1f2937;
+    background: #f3f4f6;
+}
+
+.view-tab.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent-dark);
+    background: transparent;
+    box-shadow: none;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin: 13px 0 19px;
+}
+
+.search-field {
+    position: relative;
+    flex: 1 1 360px;
+    max-width: 570px;
+}
+
+.search-field svg {
+    position: absolute;
+    top: 12px;
+    left: 13px;
+    width: 18px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+
+.search-field input,
+.filter-bar select {
+    width: 100%;
+    height: 43px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: white;
+    color: var(--ink);
+}
+
+.search-field input {
+    padding: 0 13px 0 40px;
+}
+
+.filter-bar select {
+    min-width: 190px;
+    padding: 0 34px 0 11px;
+}
+
+.search-field input:focus,
+.filter-bar select:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: 2px;
+}
+
+.secondary-button {
+    height: 43px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+
+.secondary-button:hover {
+    background: #eef2f7;
+}
+
+.filter-summary {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.view {
+    animation: view-in 0.18s ease-out;
+}
+
+@keyframes view-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.architecture-grid {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 19px;
+}
+
+.architecture-card {
+    padding: 19px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.architecture-card.residual {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+}
+
+.architecture-label {
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.architecture-card h3 {
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.architecture-card p {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.architecture-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.stressor-list {
+    display: grid;
+    gap: 15px;
+}
+
+.stressor-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--amber);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.stressor-card.integrated {
+    border-left-color: var(--blue);
+}
+
+.stressor-card.already-survived {
+    border-left-color: var(--green);
+    background: white;
+}
+
+.stressor-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 17px 20px 13px;
+    border-bottom: 1px solid var(--line);
+}
+
+.stressor-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.sequence {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+}
+
+.context-chip,
+.status-chip,
+.type-chip,
+.count-chip,
+.reuse-chip {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.context-chip {
+    color: #4b5563;
+    background: #eef2f7;
+}
+
+.status-chip.candidate {
+    color: var(--amber);
+    background: var(--amber-soft);
+}
+
+.status-chip.integrated {
+    color: var(--blue);
+    background: var(--blue-soft);
+}
+
+.status-chip.already-survived {
+    color: var(--green);
+    background: var(--green-soft);
+}
+
+.stressor-head h3 {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    letter-spacing: -0.018em;
+}
+
+.impact-count {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 70px;
+    text-align: right;
+}
+
+.impact-count strong {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.impact-count span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-media {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.stressor-media img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.stressor-media figcaption {
+    padding: 8px 20px 9px;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-chain {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+}
+
+.chain-step {
+    position: relative;
+    min-height: 146px;
+    padding: 16px 20px 18px;
+    border-right: 1px solid var(--line);
+}
+
+.chain-step:last-child {
+    border-right: 0;
+    background: var(--accent-soft);
+}
+
+.chain-step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    z-index: 2;
+    top: 21px;
+    right: -10px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.chain-label {
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.chain-step p {
+    margin-bottom: 0;
+    color: #39465b;
+    font-size: 13px;
+}
+
+.reuse-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    padding: 10px 20px;
+    border-top: 1px solid #bce8d6;
+    border-bottom: 1px solid #bce8d6;
+    background: var(--green-soft);
+    color: #16624c;
+    font-size: 12px;
+}
+
+.reuse-row strong {
+    margin-right: 2px;
+}
+
+.reuse-chip {
+    border: 1px solid #a7dcc8;
+    background: white;
+    color: var(--green);
+}
+
+.stressor-impacts {
+    padding: 15px 20px 18px;
+}
+
+.impact-section-label {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.stressor-impact-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stressor-impact-group {
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: white;
+}
+
+.stressor-impact-group-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+    margin-bottom: 9px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--line);
+}
+
+.stressor-impact-group-head strong {
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.stressor-impact-group-head span,
+.stressor-impact-group-empty {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-impact-group-description {
+    margin: -2px 0 9px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.stressor-impact-group .impact-columns {
+    grid-template-columns: 1fr;
+}
+
+.stressor-impact-group-empty {
+    padding: 8px 2px;
+    font-style: italic;
+}
+
+.impact-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+}
+
+.impact-line {
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.impact-line-head {
+    display: flex;
+    gap: 7px;
+    align-items: baseline;
+    margin-bottom: 4px;
+}
+
+.impact-line a,
+.impact-line strong {
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.impact-line a:hover {
+    text-decoration: underline;
+}
+
+.type-chip {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    color: #596579;
+    background: #e8edf4;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.impact-line p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.change-prefix {
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    margin: 7px 0 16px;
+}
+
+.section-heading p {
+    max-width: 890px;
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.impact-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.impact-summary-card {
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+}
+
+.impact-summary-card strong {
+    display: block;
+    font-size: 23px;
+}
+
+.impact-summary-card span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.impact-groups {
+    display: grid;
+    gap: 17px;
+}
+
+.impact-group {
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.impact-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 11px;
+}
+
+.impact-group h3 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.count-chip {
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+}
+
+.target-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+}
+
+.target-card {
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+}
+
+.target-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.target-card-title {
+    min-width: 0;
+}
+
+.target-card-title a,
+.target-card-title strong {
+    color: var(--accent-dark);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.target-card-title a:hover {
+    text-decoration: underline;
+}
+
+.target-context {
+    overflow: hidden;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.target-impact-list {
+    display: grid;
+    gap: 7px;
+}
+
+.target-impact {
+    padding-top: 7px;
+    border-top: 1px solid #edf0f5;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.target-impact strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #344056;
+}
+
+.split-heading {
+    align-items: flex-end;
+}
+
+.matrix-type-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+    max-width: 570px;
+}
+
+.matrix-type-button {
+    padding: 6px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: white;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.matrix-type-button.active {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+.matrix-callouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.matrix-callout {
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+.matrix-callout strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+    font-size: 18px;
+}
+
+.matrix-scroll {
+    overflow: auto;
+    max-height: 680px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: white;
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.matrix-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: 11px;
+}
+
+.matrix-table th,
+.matrix-table td {
+    border-right: 1px solid #e9edf3;
+    border-bottom: 1px solid #e9edf3;
+    text-align: center;
+}
+
+.matrix-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 170px;
+    background: #f8fafc;
+    vertical-align: bottom;
+}
+
+.matrix-table .row-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 245px;
+    min-width: 245px;
+    padding: 9px 11px;
+    background: white;
+    text-align: left;
+}
+
+.matrix-table thead .row-label {
+    z-index: 6;
+    background: #f8fafc;
+    vertical-align: bottom;
+}
+
+.matrix-column-label {
+    display: inline-block;
+    overflow: hidden;
+    width: 28px;
+    max-height: 150px;
+    padding: 5px 0;
+    color: #48556b;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.matrix-cell {
+    width: 38px;
+    min-width: 38px;
+    height: 37px;
+    color: #b7c0ce;
+}
+
+.matrix-cell.hit {
+    background: #dbeafe;
+    color: var(--accent-dark);
+    font-weight: 900;
+}
+
+.matrix-row.coupled .row-label {
+    box-shadow: inset 4px 0 0 var(--amber);
+}
+
+.matrix-total {
+    min-width: 58px;
+    padding: 7px;
+    background: #f8fafc;
+    font-weight: 850;
+}
+
+.matrix-total.high {
+    background: var(--amber-soft);
+    color: var(--amber);
+}
+
+.matrix-table tfoot th,
+.matrix-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    height: 38px;
+    background: #f8fafc;
+    font-weight: 850;
+}
+
+.matrix-table tfoot .row-label {
+    z-index: 5;
+    background: #f8fafc;
+}
+
+.matrix-table tfoot td.zero {
+    color: var(--red);
+    background: var(--red-soft);
+}
+
+.matrix-table tfoot td.high {
+    color: var(--amber);
+    background: var(--amber-soft);
+}
+
+.trigger-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.trigger-card {
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.trigger-card strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink);
+}
+
+.empty-state {
+    padding: 30px;
+    border: 1px dashed #b9c4d3;
+    border-radius: var(--radius);
+    background: white;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.empty-state strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ink);
+    font-size: 18px;
+}
+
+.empty-state code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #edf0f5;
+    color: var(--accent-dark);
+}
+
+.method-intro {
+    display: flex;
+    justify-content: space-between;
+    gap: 22px;
+    align-items: flex-start;
+    margin: 13px 0 20px;
+    padding: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.method-intro p {
+    max-width: 960px;
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.source-link {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    background: white;
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.concept-chain {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr);
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.concept-chain article {
+    min-height: 174px;
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: white;
+}
+
+.concept-chain article > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.concept-chain h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+.concept-chain p {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.chain-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.method-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    margin-bottom: 13px;
+}
+
+.method-card,
+.distinction-card,
+.index-card {
+    padding: 21px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.method-number {
+    float: right;
+    color: #dbeafe;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.method-card h3,
+.distinction-card h3,
+.index-card h3 {
+    margin-bottom: 7px;
+    font-size: 21px;
+}
+
+.method-card p,
+.method-card li,
+.distinction-card span,
+.index-card p {
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.method-card ul {
+    margin: 10px 0 0;
+    padding-left: 19px;
+}
+
+.method-card li + li {
+    margin-top: 5px;
+}
+
+.distinction-card {
+    margin-bottom: 13px;
+}
+
+.distinction-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.distinction-grid div {
+    padding: 12px;
+    border-radius: 11px;
+    background: var(--surface);
+}
+
+.distinction-grid strong,
+.distinction-grid span {
+    display: block;
+}
+
+.distinction-grid strong {
+    margin-bottom: 4px;
+    color: var(--accent-dark);
+}
+
+.index-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(170px, auto);
+    gap: 25px;
+    align-items: center;
+}
+
+.index-card p {
+    margin-bottom: 0;
+}
+
+.formula {
+    padding: 14px 18px;
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    white-space: nowrap;
+}
+
+.formula span {
+    border-bottom: 1px solid var(--accent-dark);
+}
+
+.index-result {
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.index-result strong {
+    display: block;
+    color: var(--accent);
+    font-size: 29px;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+    .metric-grid,
+    .impact-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stressor-chain {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .chain-step:nth-child(2) {
+        border-right: 0;
+    }
+
+    .chain-step:nth-child(2)::after {
+        content: "↓";
+        top: auto;
+        right: 18px;
+        bottom: -10px;
+    }
+
+    .chain-step:nth-child(3),
+    .chain-step:nth-child(4) {
+        border-top: 1px solid var(--line);
+    }
+
+    .concept-chain {
+        grid-template-columns: repeat(5, minmax(140px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .concept-chain .chain-arrow {
+        display: none;
+    }
+
+    .distinction-grid,
+    .trigger-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stressor-impact-groups {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        margin: 12px;
+    }
+
+    main {
+        padding: 0 0 36px;
+    }
+
+    .site-nav {
+        padding-inline: 0;
+    }
+
+    .hero {
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 13px;
+        padding-top: 19px;
+    }
+
+    .hero-mark {
+        width: 70px;
+        height: 70px;
+        border-radius: 14px;
+        padding: 8px;
+    }
+
+    .hero-description,
+    .principle-row {
+        grid-column: 1 / -1;
+    }
+
+    .metric-grid,
+    .impact-summary,
+    .matrix-callouts {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-bar label,
+    .filter-bar select,
+    .secondary-button {
+        width: 100%;
+        max-width: none;
+    }
+
+    .filter-summary {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .architecture-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .architecture-arrow {
+        height: 24px;
+        transform: rotate(90deg);
+    }
+
+    .stressor-head {
+        grid-template-columns: 1fr;
+    }
+
+    .impact-count {
+        flex-direction: row;
+        gap: 5px;
+        justify-content: flex-start;
+        align-items: baseline;
+        text-align: left;
+    }
+
+    .stressor-chain,
+    .method-grid,
+    .distinction-grid,
+    .trigger-grid,
+    .index-card {
+        grid-template-columns: 1fr;
+    }
+
+    .chain-step {
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .chain-step:nth-child(3),
+    .chain-step:nth-child(4) {
+        border-top: 0;
+    }
+
+    .chain-step:not(:last-child)::after,
+    .chain-step:nth-child(2)::after {
+        content: "↓";
+        top: auto;
+        right: 18px;
+        bottom: -10px;
+    }
+
+    .section-heading,
+    .method-intro {
+        flex-direction: column;
+    }
+
+    .split-heading {
+        align-items: flex-start;
+    }
+
+    .matrix-type-picker {
+        justify-content: flex-start;
+    }
+
+    .source-link {
+        align-self: flex-start;
+    }
+
+    .formula {
+        width: fit-content;
+    }
+
+    footer {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 470px) {
+    .metric-grid,
+    .impact-summary,
+    .matrix-callouts {
+        grid-template-columns: 1fr;
+    }
+
+    .view-tab {
+        flex: 1 1 45%;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+    }
+
+    .site-nav,
+    .view-tabs,
+    .filter-bar,
+    .matrix-type-picker {
+        display: none !important;
+    }
+
+    .view[hidden] {
+        display: block !important;
+    }
+
+    .stressor-card,
+    .target-card,
+    .method-card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+}
+</style>
+    <link rel="stylesheet" target="_blank" href="https://fonts.googleapis.com/css?family=Ubuntu">
+</head>
+<body>
+<nav class="site-nav" aria-label="Productscape sections">
+    <a href="../start/index.html">Home</a>
+    <a href="../customers/index.html">Customers</a>
+    <a href="../product-bricks/index.html">Product Bricks</a>
+    <a href="../product-deployments/index.html">Products</a>
+    <a href="../competition/index.html">Competition</a>
+    <a href="../customers/index.html#insights">Insights</a>
+    <a href="../customers/index.html#kpi-tree">KPI Tree</a>
+    <a href="../residuality/index.html" class="active" aria-current="page">Stress Test</a>
+    <a href="../tutorial/index.html">Domain Tutorial</a>
+</nav>
+<div id="breadcrumbs"></div>
+
+<main>
+    <header class="hero">
+        <img class="hero-mark" src="icons/logo.png" alt="Residuality Stress Test">
+        <div class="hero-copy">
+            <div class="eyebrow">Designing for unexpected change</div>
+            <h1>Residuality Stress Test</h1>
+            <p class="hero-description">Ask a practical question: if the world around this product changed in a way we did not plan for, what would the business need to do and what would we need to change? Each test connects an outside change to a business response, a concrete product or architecture change, and the affected parts of the productscape.</p>
+            <p class="hero-scope"><strong>Focus for this domain:</strong> <span id="heroDescription"></span></p>
+            <div class="principle-row" aria-label="Method principles">
+                <span>Explore before judging likelihood</span>
+                <span>Keep every credible outside change</span>
+                <span>Describe the business situation first</span>
+                <span>Reuse earlier changes when they already work</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="metric-grid" id="metricGrid" aria-label="Stress-test summary"></section>
+
+    <nav class="view-tabs tab" aria-label="Residuality views">
+        <button type="button" class="view-tab tablinks active" data-view="analysis" aria-selected="true">Stress tests</button>
+        <button type="button" class="view-tab tablinks" data-view="impacts" aria-selected="false">What changes</button>
+        <button type="button" class="view-tab tablinks" data-view="contagion" aria-selected="false">Shared impact</button>
+        <button type="button" class="view-tab tablinks" data-view="method" aria-selected="false">How it works</button>
+    </nav>
+
+    <section class="filter-bar" id="filterBar" aria-label="Filter stress tests">
+        <label class="search-field">
+            <span class="sr-only">Search outside changes, responses, and affected items</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
+            <input id="searchInput" type="search" placeholder="Search outside changes, business responses, design changes, or impacts…">
+        </label>
+        <label>
+            <span class="sr-only">Filter by business context</span>
+            <select id="groupFilter"><option value="">All business contexts</option></select>
+        </label>
+        <label>
+            <span class="sr-only">Filter by change status</span>
+            <select id="statusFilter">
+                <option value="">All change states</option>
+                <option value="candidate">Proposed change</option>
+                <option value="integrated">Built into the design</option>
+                <option value="already-survived">Already handled</option>
+            </select>
+        </label>
+        <button type="button" class="secondary-button" id="clearFilters">Clear</button>
+        <div class="filter-summary" id="filterSummary" aria-live="polite"></div>
+    </section>
+
+    <section class="view active" id="view-analysis" data-view-panel="analysis">
+        <div class="architecture-grid" id="architectureGrid"></div>
+        <div class="empty-state" id="analysisEmpty" hidden></div>
+        <div class="stressor-list" id="stressorList"></div>
+    </section>
+
+    <section class="view" id="view-impacts" data-view-panel="impacts" hidden>
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">See exactly what would be different</div>
+                <h2>Changes across the productscape</h2>
+                <p>Each affected item includes a concrete change. Strategy &amp; Vision covers customer goals, journeys, measures, and competitors, and Implementation covers products, streams, and bricks.</p>
+            </div>
+        </div>
+        <div class="impact-summary" id="impactSummary"></div>
+        <div class="empty-state" id="impactEmpty" hidden></div>
+        <div class="impact-groups" id="impactGroups"></div>
+    </section>
+
+    <section class="view" id="view-contagion" data-view-panel="contagion" hidden>
+        <div class="section-heading split-heading">
+            <div>
+                <div class="eyebrow">Where one outside change affects several parts</div>
+                <h2>Shared-impact matrix</h2>
+                <p>A marked cell means that the outside change affects that part of the productscape. Several marks in one row show work that must be coordinated. A column with many marks needs extra attention; a column with none may simply need more tests.</p>
+            </div>
+            <div class="matrix-type-picker" id="matrixTypePicker" aria-label="Matrix target type"></div>
+        </div>
+        <div class="matrix-callouts" id="matrixCallouts"></div>
+        <div class="matrix-scroll" id="matrixContainer"></div>
+        <div class="empty-state" id="matrixEmpty" hidden></div>
+        <div class="trigger-grid" id="triggerGrid"></div>
+    </section>
+
+    <section class="view" id="view-method" data-view-panel="method" hidden>
+        <div class="method-intro">
+            <div>
+                <div class="eyebrow">Based on Barry M. O'Reilly's Residuality Theory</div>
+                <h2>A practical way to design for unexpected change</h2>
+                <p>Start with the simplest design that works today. Introduce an outside change, describe the new situation it creates for the business, decide how the business would respond, and record the concrete change needed in the product or architecture. Repeat until new situations can often be handled by changes already made.</p>
+            </div>
+            <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer">Open source ↗</a>
+        </div>
+
+        <div class="concept-chain" aria-label="Residuality method">
+            <article><span>1</span><h3>Current design</h3><p>The simplest product and architecture that solve today’s stated problem—the happy path.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>2</span><h3>Outside change</h3><p>A credible change in customers, markets, regulation, society, operations, or competition. Residuality calls this a stressor.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>3</span><h3>New business situation</h3><p>The situation the business would repeatedly face after that change. The theory calls this an attractor.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>4</span><h3>Required change</h3><p>The specific product or architecture change needed to handle the new situation. The theory calls this a residue.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>5</span><h3>More adaptable design</h3><p>The current design plus the useful changes, combined into one coherent product and architecture.</p></article>
+        </div>
+
+        <div class="method-grid">
+            <article class="method-card">
+                <div class="method-number">01</div>
+                <h3>Explore outside changes</h3>
+                <p>Try varied changes in the business environment. For each one, record what would reveal it, the situation it creates, the business response, and the exact product or architecture change.</p>
+                <ul>
+                    <li>Use changes in customers, markets, regulation, economics, politics, society, and the physical world.</li>
+                    <li>If the list only says that servers or databases fail, the business context is missing.</li>
+                    <li>Do not score likelihood; first use the change to expose assumptions and weak points.</li>
+                    <li>Keep unusual but credible changes long enough to learn from them.</li>
+                    <li>Discuss cost only after the design weakness and possible change are understood.</li>
+                </ul>
+            </article>
+            <article class="method-card">
+                <div class="method-number">02</div>
+                <h3>Find shared impact</h3>
+                <p>Map each outside change to the productscape items it affects. This shows where strategy and implementation must change together.</p>
+                <ul>
+                    <li>Many marks in one row: the change crosses several boundaries and needs coordination.</li>
+                    <li>Many marks in one column: that item carries many responsibilities or is central to adaptation.</li>
+                    <li>Columns that change together may share an unclear boundary or duplicated responsibility.</li>
+                    <li>No marks in a column means “not tested yet,” not “safe.”</li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="distinction-card">
+            <h3>An outside change is not just a renamed risk</h3>
+            <div class="distinction-grid">
+                <div><strong>Requirement</strong><span>What someone says the product should do today. The stress test asks how that need might change.</span></div>
+                <div><strong>Risk</strong><span>Usually estimates likelihood and impact. Here, likelihood is deliberately left aside so the design can be explored first.</span></div>
+                <div><strong>Scenario</strong><span>A planned story about a possible future. An outside change can be stranger; it only needs a credible path to a meaningful business situation.</span></div>
+                <div><strong>Technical failure drill</strong><span>Checks a known system failure such as a database outage. This exercise starts with a change outside the technical system.</span></div>
+            </div>
+        </div>
+
+        <div class="index-card">
+            <div>
+                <div class="eyebrow">Optional evidence check · use only new tests</div>
+                <h3>Did the design become more adaptable?</h3>
+                <p>After making the changes, test both the original and adapted designs against a fresh set of outside changes. X is the number handled by the original design, Y by the adapted design, and S is the number of new tests.</p>
+            </div>
+            <div class="formula">R<sub>i</sub> = <span>(Y − X)</span> / S</div>
+            <div class="index-result" id="methodIndexResult"></div>
+        </div>
+
+        <footer>
+            <span>Generated 2026-12-05</span>
+            <span id="sourceCitation"></span>
+        </footer>
+    </section>
+</main>
+
+<script>
+    window.RESIDUALITY_MODEL = {"metadata": {"domainId": "bertus", "title": "Bertus Residuality Stress Test", "description": "How Bertus's product domain would need to change when demand, competition, logistics, trade rules, marketplaces, customer credit or packaging rules behave differently from today's assumptions.", "modelVersion": "1.0", "naiveArchitecture": "One ERP handles everything: orders arrive by phone, email and EDI into the same queue; stock is a nightly number; one carrier per lane; export documents are made by hand; marketplaces are managed in their own seller portals; labels get spreadsheets; credit checks happen after the fact.", "residualArchitecture": "Separate what changes independently: demand signals from purchasing, order priority from warehouse waves, carrier choice from shipping, trade rules from export documents, each marketplace from the others, credit exposure from order capture, and packaging data from shipments. Each shock then changes data or rules instead of the chain.", "note": "A teaching stress test on the authored Bertus model, not a claim about Bertus's actual systems.", "source": {"title": "Residues: Time, Change, and Uncertainty in Software Architecture", "author": "Barry M. O'Reilly", "year": "2024", "url": "https://leanpub.com/residuality"}}, "stressors": [{"id": "physical-demand-decline", "name": "Physical demand declines in core continental markets", "group": "Market", "detection": "Falling pre-orders per release, rising returns, slower stock turns; BVMI already reports German physical revenue \u22125.9% in 2025.", "attractor": "Labels cut quantities and order late; shops order less catalogue; aged stock builds up in Capelle.", "businessReaction": "Shift effort to growing markets (Netherlands, export), marketplaces and catalogue; tighten purchasing.", "residue": "Make demand signals (pre-orders, sell-through, returns) drive purchasing and label quantity advice, and keep channel mix flexible so lost shop demand can be served through marketplaces and export.", "status": "integrated", "impacts": [{"targetType": "brick", "targetId": "anly", "effect": "Demand signals become the main input to buying."}, {"targetType": "brick", "targetId": "purc", "effect": "Replenishment advisor reacts to slower velocity."}, {"targetType": "kpi", "targetId": "exlb/exlb-co-b1x", "effect": "Early-warning KPI."}, {"targetType": "stream", "targetId": "sell-in-a-new-release-across-europe", "effect": "Quantity decisions are data-led."}, {"targetType": "product", "targetId": "mktp", "effect": "Marketplaces absorb catalogue demand."}], "media": [{"type": "image", "src": "media/stressor-physical-demand-decline.jpg", "title": "Residuality stressor illustration: Physical demand declines in core continental markets", "alt": "Illustration of the residuality stressor 'Physical demand declines in core continental markets', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "major-backed-distribution", "name": "Major-backed networks win independent labels", "group": "Competition", "detection": "Labels approached by OPEN or Integral with advances; exclusive labels reviewing contracts at renewal.", "attractor": "Bertus loses exclusive labels it cannot match on advances or global reach.", "businessReaction": "Lead with independence, local sales presence, transparent data and group vinyl capacity.", "residue": "Make label data and statements fully transparent and self-service, so trust is a product feature that survives price competition.", "status": "candidate", "impacts": [{"targetType": "competitor", "targetId": "open-orchard", "effect": "Major-backed competitor in Germany."}, {"targetType": "competitor", "targetId": "pias-integral", "effect": "Integral within Virgin Music Group."}, {"targetType": "brick", "targetId": "lprt", "effect": "Self-service data supports the independence claim."}, {"targetType": "brick", "targetId": "lstm", "effect": "Statement clarity becomes a differentiator."}, {"targetType": "kpi", "targetId": "exlb/exlb-bo-a1", "effect": "Retention under pressure."}, {"targetType": "vision", "targetId": "exlb", "effect": "'Never chase' promise is the defence."}], "media": [{"type": "image", "src": "media/stressor-major-backed-distribution.jpg", "title": "Residuality stressor illustration: Major-backed networks win independent labels", "alt": "Illustration of the residuality stressor 'Major-backed networks win independent labels', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "capelle-warehouse-outage", "name": "Central warehouse or carrier disruption", "group": "Operations", "detection": "WMS outage, fire, strike or carrier failure stopping outbound shipments from Capelle for days.", "attractor": "Release-day deliveries fail in every territory at once; marketplace ratings drop.", "businessReaction": "Prioritise street-date and integrated orders, switch carriers, inform customers and pause marketplace listings.", "residue": "Keep order priority (street date, account, channel) and carrier choice as data, and let availability publish 'paused' states per channel, so recovery is re-planning rather than manual triage.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "whse", "effect": "Priority-aware wave planning."}, {"targetType": "brick", "targetId": "ship", "effect": "Carrier selector already abstracts carriers."}, {"targetType": "brick", "targetId": "invt", "effect": "Channel-level availability pause."}, {"targetType": "stream", "targetId": "ship-orders-to-75-territories", "effect": "Recovery path for all customers."}, {"targetType": "kpi", "targetId": "idsh/idsh-co-a2x", "effect": "Most exposed KPI."}], "media": [{"type": "image", "src": "media/stressor-capelle-warehouse-outage.jpg", "title": "Residuality stressor illustration: Central warehouse or carrier disruption", "alt": "Illustration of the residuality stressor 'Central warehouse or carrier disruption', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "tariffs-and-customs", "name": "New tariffs or customs friction on exports", "group": "Regulation", "detection": "Tariff announcements for the US, rule changes for UK imports, rising customs holds and duty complaints from export buyers.", "attractor": "Export orders become uncompetitive or stuck at customs; buyers switch to local sources.", "businessReaction": "Show landed cost on quotes, consolidate shipments, adjust export price lists and use partners for in-region stock.", "residue": "Keep trade compliance rules (commodity codes, origin, duty rates) as data per destination and compute landed cost per order, so a tariff change is a rules update.", "status": "integrated", "impacts": [{"targetType": "brick", "targetId": "expt", "effect": "Rules store absorbs tariff changes."}, {"targetType": "brick", "targetId": "prce", "effect": "Export price lists adjusted per region."}, {"targetType": "kpi", "targetId": "exbr/exbr-co-a1x", "effect": "Kept high by rule updates."}, {"targetType": "product", "targetId": "expo", "effect": "Landed-cost transparency becomes part of the offer."}], "media": [{"type": "image", "src": "media/stressor-tariffs-and-customs.jpg", "title": "Residuality stressor illustration: New tariffs or customs friction on exports", "alt": "Illustration of the residuality stressor 'New tariffs or customs friction on exports', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "marketplace-policy-change", "name": "Marketplace changes fees, rules or delists sellers", "group": "Channel", "detection": "Fee increases, new seller performance thresholds, product-safety or EPR registration demands, listing suspensions.", "attractor": "Marketplace margin disappears or listings are blocked overnight.", "businessReaction": "Re-price, fix compliance data, shift volume to other marketplaces or to e-tailer integrations.", "residue": "Isolate each marketplace behind its own connector with channel-specific rules, so one marketplace can be tuned or dropped without affecting others.", "status": "integrated", "impacts": [{"targetType": "brick", "targetId": "mkpl", "effect": "Connector per marketplace."}, {"targetType": "kpi", "targetId": "mkcs/mkcs-bo-b1", "effect": "Seller health thresholds."}, {"targetType": "product", "targetId": "mktp", "effect": "Channel mix diversified."}], "media": [{"type": "image", "src": "media/stressor-marketplace-policy-change.jpg", "title": "Residuality stressor illustration: Marketplace changes fees, rules or delists sellers", "alt": "Illustration of the residuality stressor 'Marketplace changes fees, rules or delists sellers', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "key-account-insolvency", "name": "A large chain or e-tailer becomes insolvent", "group": "Customer", "detection": "Late payments, reduced order volumes, credit insurer limits cut.", "attractor": "Unpaid receivables and stranded consignment stock; labels ask who carries the loss.", "businessReaction": "Stop shipments, reclaim stock, enforce credit limits and inform labels.", "residue": "Make credit limits and exposure per account visible in the order pipeline, and agreement terms explicit about bad-debt allocation, so credit decisions are automatic and settlements are predictable.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "tacc", "effect": "Credit exposure per account."}, {"targetType": "brick", "targetId": "ordm", "effect": "Credit holds in orchestration."}, {"targetType": "brick", "targetId": "lstm", "effect": "Bad-debt terms in settlement."}, {"targetType": "kpi", "targetId": "etcb/etcb-bo-a1", "effect": "Concentration risk visible."}], "media": [{"type": "image", "src": "media/stressor-key-account-insolvency.jpg", "title": "Residuality stressor illustration: A large chain or e-tailer becomes insolvent", "alt": "Illustration of the residuality stressor 'A large chain or e-tailer becomes insolvent', showing its signal, attractor, business response, and surviving residue."}]}, {"id": "packaging-regulation", "name": "EU packaging rules tighten for shipping and shrink-wrap", "group": "Sustainability", "detection": "EU packaging regulation obligations, retailer requests for plastic-free shipments, extended producer responsibility registrations per country.", "attractor": "Packaging materials and reporting change across territories; costs per parcel rise.", "businessReaction": "Qualify compliant packaging, record packaging per shipment and report per country.", "residue": "Treat packaging as data on the shipment (material, weight, country), so compliance reporting and packaging changes do not require new processes.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "whse", "effect": "Packaging recorded at pack station."}, {"targetType": "brick", "targetId": "ship", "effect": "Packaging data per shipment for reporting."}, {"targetType": "kpi", "targetId": "mkcs/mkcs-co-b2x", "effect": "New materials must not raise damage."}], "media": [{"type": "image", "src": "media/stressor-packaging-regulation.jpg", "title": "Residuality stressor illustration: EU packaging rules tighten for shipping and shrink-wrap", "alt": "Illustration of the residuality stressor 'EU packaging rules tighten for shipping and shrink-wrap', showing its signal, attractor, business response, and surviving residue."}]}]};
+    window.RESIDUALITY_CATALOG = [{"type": "vision", "id": "exlb", "name": "Exclusive Label Manager product vision", "description": "Be the European partner an exclusive label never has to chase: one brief, every territory, numbers it trusts.", "href": "../customers/landing_pages/exlb.html", "context": "Labels and Suppliers"}, {"type": "job", "id": "exlb/launch", "name": "Launch a release across continental Europe", "description": "Getting a new release presented, pre-ordered and delivered to retail in every country the label is represented in.", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "journey", "id": "exlb/launch/brief-the-distributor", "name": "Brief the distributor", "description": "Hand over release data, assets and priorities.", "href": "../customers/landing_pages/exlb.html", "context": "Launch a release across continental Europe"}, {"type": "journey", "id": "exlb/launch/watch-pre-orders", "name": "Watch pre-orders", "description": "Follow pre-orders per territory and decide the pressing quantity.", "href": "../customers/landing_pages/exlb.html", "context": "Launch a release across continental Europe"}, {"type": "journey", "id": "exlb/launch/release-day", "name": "Release day", "description": "Make sure stock is everywhere on the date.", "href": "../customers/landing_pages/exlb.html", "context": "Launch a release across continental Europe"}, {"type": "job", "id": "exlb/account", "name": "Track performance and get paid", "description": "Following sales, stock and returns and receiving statements and digital income.", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "journey", "id": "exlb/account/track", "name": "Track", "description": "See sales and stock by territory and channel.", "href": "../customers/landing_pages/exlb.html", "context": "Track performance and get paid"}, {"type": "journey", "id": "exlb/account/deliver-digital", "name": "Deliver digital", "description": "Release the same product on streaming services.", "href": "../customers/landing_pages/exlb.html", "context": "Track performance and get paid"}, {"type": "journey", "id": "exlb/account/settle", "name": "Settle", "description": "Receive and check statements.", "href": "../customers/landing_pages/exlb.html", "context": "Track performance and get paid"}, {"type": "kpi", "id": "exlb/exlb-co", "name": "Release-day availability across territories", "description": "Share of solicited territories where the release is in stock at retail on street date (modeled).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a", "name": "Sell-in strength", "description": "Sell-in strength (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a1", "name": "Pre-order volume per priority release", "description": "Pre-order volume per priority release (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a1x", "name": "Accounts pre-ordering a priority release", "description": "Accounts pre-ordering a priority release (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a1y", "name": "Pre-order lead days", "description": "Pre-order lead days (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a2", "name": "Territory coverage", "description": "Territory coverage (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a2x", "name": "Territories with active rep coverage", "description": "Territories with active rep coverage (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-a2y", "name": "Priority releases with sell sheet in local language", "description": "Priority releases with sell sheet in local language (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b", "name": "Stock fit", "description": "Stock fit (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b1", "name": "Quantity accuracy", "description": "Quantity accuracy (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b1x", "name": "Returns rate on new releases", "description": "Returns rate on new releases (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b1y", "name": "Re-order lead time", "description": "Re-order lead time (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b2", "name": "Data transparency", "description": "Data transparency (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b2x", "name": "Portal self-service share of label questions", "description": "Portal self-service share of label questions (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-co-b2y", "name": "Statement disputes per year", "description": "Statement disputes per year (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo", "name": "Exclusive label revenue retained", "description": "Net sales of exclusive labels retained year over year (modeled).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-a", "name": "Label retention", "description": "Label retention (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-a1", "name": "Exclusive label annual retention", "description": "Exclusive label annual retention (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-a2", "name": "Territories added per retained label", "description": "Territories added per retained label (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-b", "name": "Label growth", "description": "Label growth (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-b1", "name": "Net sales growth per exclusive label", "description": "Net sales growth per exclusive label (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "kpi", "id": "exlb/exlb-bo-b2", "name": "Labels adding pressing or digital", "description": "Labels adding pressing or digital (modeled assumption).", "href": "../customers/landing_pages/exlb.html", "context": "Exclusive Label Manager"}, {"type": "vision", "id": "nxsp", "name": "Non-Exclusive Supplier Account Manager product vision", "description": "The easiest way for any supplier to reach every European record shop and e-tailer.", "href": "../customers/landing_pages/nxsp.html", "context": "Labels and Suppliers"}, {"type": "job", "id": "nxsp/place", "name": "Get catalogue stocked and re-ordered", "description": "Having the supplier's products listed, bought and replenished by a one-stop wholesaler.", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "journey", "id": "nxsp/place/list", "name": "List", "description": "Load products and keep data accurate.", "href": "../customers/landing_pages/nxsp.html", "context": "Get catalogue stocked and re-ordered"}, {"type": "journey", "id": "nxsp/place/receive-orders", "name": "Receive orders", "description": "Receive purchase orders based on demand.", "href": "../customers/landing_pages/nxsp.html", "context": "Get catalogue stocked and re-ordered"}, {"type": "journey", "id": "nxsp/place/monitor", "name": "Monitor", "description": "See sell-through and returns.", "href": "../customers/landing_pages/nxsp.html", "context": "Get catalogue stocked and re-ordered"}, {"type": "kpi", "id": "nxsp/nxsp-co", "name": "Catalogue in stock at the one-stop", "description": "Share of the supplier's active catalogue in stock at Bertus (modeled).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a", "name": "Listing quality", "description": "Listing quality (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a1", "name": "Products live with complete data", "description": "Products live with complete data (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a1x", "name": "Products with images and samples", "description": "Products with images and samples (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a1y", "name": "Data errors per 1,000 products", "description": "Data errors per 1,000 products (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a2", "name": "Visibility", "description": "Visibility (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a2x", "name": "Products featured in solicitations", "description": "Products featured in solicitations (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-a2y", "name": "Search impressions per product", "description": "Search impressions per product (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b", "name": "Ordering reliability", "description": "Ordering reliability (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b1", "name": "Purchase order regularity", "description": "Purchase order regularity (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b1x", "name": "Weeks with a purchase order", "description": "Weeks with a purchase order (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b1y", "name": "PO lead time to supplier", "description": "PO lead time to supplier (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b2", "name": "Commercial trust", "description": "Commercial trust (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b2x", "name": "Invoices paid on terms", "description": "Invoices paid on terms (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-co-b2y", "name": "Returns to supplier rate", "description": "Returns to supplier rate (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo", "name": "Non-exclusive purchase volume", "description": "Annual purchases from non-exclusive suppliers (modeled index).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-a", "name": "Supplier breadth", "description": "Supplier breadth (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-a1", "name": "Active non-exclusive suppliers", "description": "Active non-exclusive suppliers (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-a2", "name": "New suppliers per year", "description": "New suppliers per year (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-b", "name": "Turn", "description": "Turn (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-b1", "name": "Stock turns on non-exclusive catalogue", "description": "Stock turns on non-exclusive catalogue (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "kpi", "id": "nxsp/nxsp-bo-b2", "name": "Aged stock share", "description": "Aged stock share (modeled assumption).", "href": "../customers/landing_pages/nxsp.html", "context": "Non-Exclusive Supplier Account Manager"}, {"type": "vision", "id": "idsh", "name": "Independent Record Store Owner product vision", "description": "The supplier an independent shop trusts for everything physical, ordered in minutes.", "href": "../customers/landing_pages/idsh.html", "context": "Retail Customers"}, {"type": "job", "id": "idsh/stock", "name": "Keep the shop stocked with what customers want", "description": "Ordering new releases, pre-orders and catalogue every week across labels.", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "journey", "id": "idsh/stock/discover", "name": "Discover", "description": "See upcoming releases and promotions.", "href": "../customers/landing_pages/idsh.html", "context": "Keep the shop stocked with what customers want"}, {"type": "journey", "id": "idsh/stock/order", "name": "Order", "description": "Order and pre-order in one basket.", "href": "../customers/landing_pages/idsh.html", "context": "Keep the shop stocked with what customers want"}, {"type": "journey", "id": "idsh/stock/receive", "name": "Receive", "description": "Receive complete, undamaged deliveries.", "href": "../customers/landing_pages/idsh.html", "context": "Keep the shop stocked with what customers want"}, {"type": "journey", "id": "idsh/stock/fix-problems", "name": "Fix problems", "description": "Claim damaged or missing items.", "href": "../customers/landing_pages/idsh.html", "context": "Keep the shop stocked with what customers want"}, {"type": "kpi", "id": "idsh/idsh-co", "name": "Weekly order delivered complete and on time", "description": "Share of weekly orders delivered complete and on time (modeled).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a", "name": "Availability", "description": "Availability (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a1", "name": "First-time fill rate", "description": "First-time fill rate (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a1x", "name": "Order lines available at order time", "description": "Order lines available at order time (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a1y", "name": "Back-order lines delivered within 14 days", "description": "Back-order lines delivered within 14 days (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a2", "name": "Release-day delivery", "description": "Release-day delivery (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a2x", "name": "Pre-ordered lines delivered for street date", "description": "Pre-ordered lines delivered for street date (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-a2y", "name": "Limited-variant allocation fill", "description": "Limited-variant allocation fill (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b", "name": "Ordering ease", "description": "Ordering ease (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b1", "name": "Effort to order", "description": "Effort to order (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b1x", "name": "Minutes per weekly order", "description": "Minutes per weekly order (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b1y", "name": "Labels combined per order", "description": "Labels combined per order (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b2", "name": "Problem resolution", "description": "Problem resolution (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b2x", "name": "Claims credited within 5 days", "description": "Claims credited within 5 days (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-co-b2y", "name": "Damaged lines per 1,000 shipped", "description": "Damaged lines per 1,000 shipped (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo", "name": "Active independent shop accounts", "description": "Shops ordering at least monthly (modeled).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-a", "name": "Account retention", "description": "Account retention (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-a1", "name": "Shop annual retention", "description": "Shop annual retention (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-a2", "name": "Share of orders via MyBertus", "description": "Share of orders via MyBertus (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-b", "name": "Spend per shop", "description": "Spend per shop (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-b1", "name": "Order lines per shop per month", "description": "Order lines per shop per month (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "kpi", "id": "idsh/idsh-bo-b2", "name": "Pre-order share of spend", "description": "Pre-order share of spend (modeled assumption).", "href": "../customers/landing_pages/idsh.html", "context": "Independent Record Store Owner"}, {"type": "vision", "id": "etcb", "name": "E-tailer and Chain Category Buyer product vision", "description": "Bertus is the music back-end of every European e-tailer and chain.", "href": "../customers/landing_pages/etcb.html", "context": "Retail Customers"}, {"type": "job", "id": "etcb/range", "name": "Offer a deep music range without holding the stock", "description": "Listing Bertus's catalogue on their own webshop or stores, synced and ordered automatically.", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "journey", "id": "etcb/range/integrate", "name": "Integrate", "description": "Connect systems via API, feeds or EDI.", "href": "../customers/landing_pages/etcb.html", "context": "Offer a deep music range without holding the stock"}, {"type": "journey", "id": "etcb/range/sync", "name": "Sync", "description": "Keep products, prices and stock current.", "href": "../customers/landing_pages/etcb.html", "context": "Offer a deep music range without holding the stock"}, {"type": "journey", "id": "etcb/range/order-and-deliver", "name": "Order and deliver", "description": "Send orders and receive deliveries or dropship parcels.", "href": "../customers/landing_pages/etcb.html", "context": "Offer a deep music range without holding the stock"}, {"type": "kpi", "id": "etcb/etcb-co", "name": "Automated in-stock range", "description": "Products listed by the retailer from Bertus feeds that are actually available (modeled).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a", "name": "Feed accuracy", "description": "Feed accuracy (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a1", "name": "Stock feed freshness", "description": "Stock feed freshness (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a1x", "name": "Feed update interval", "description": "Feed update interval (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a1y", "name": "Cancellations due to stock", "description": "Cancellations due to stock (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a2", "name": "Product data completeness", "description": "Product data completeness (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a2x", "name": "Products with images", "description": "Products with images (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-a2y", "name": "Products with correct release dates", "description": "Products with correct release dates (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b", "name": "Order automation", "description": "Order automation (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b1", "name": "Straight-through orders", "description": "Straight-through orders (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b1x", "name": "EDI straight-through rate", "description": "EDI straight-through rate (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b1y", "name": "Orders needing manual fix", "description": "Orders needing manual fix (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b2", "name": "Delivery performance", "description": "Delivery performance (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b2x", "name": "Dropship parcels shipped same day", "description": "Dropship parcels shipped same day (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-co-b2y", "name": "Orders delivered complete", "description": "Orders delivered complete (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo", "name": "Integrated customer revenue", "description": "Revenue from customers ordering via API, feeds and EDI (modeled index).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-a", "name": "Integrated accounts", "description": "Integrated accounts (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-a1", "name": "Live integrations", "description": "Live integrations (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-a2", "name": "Onboarding time", "description": "Onboarding time (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-b", "name": "Share of wallet", "description": "Share of wallet (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-b1", "name": "Share of retailer's physical music purchases", "description": "Share of retailer's physical music purchases (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "kpi", "id": "etcb/etcb-bo-b2", "name": "Dropship share of orders", "description": "Dropship share of orders (modeled assumption).", "href": "../customers/landing_pages/etcb.html", "context": "E-tailer and Chain Category Buyer"}, {"type": "vision", "id": "exbr", "name": "Export Buyer Outside Europe product vision", "description": "Europe's records, delivered anywhere at a cost the buyer can predict.", "href": "../customers/landing_pages/exbr.html", "context": "Retail Customers"}, {"type": "job", "id": "exbr/import", "name": "Import European releases profitably", "description": "Buying European releases and catalogue in consolidated shipments for their market.", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "journey", "id": "exbr/import/select", "name": "Select", "description": "Choose releases with the inside sales rep.", "href": "../customers/landing_pages/exbr.html", "context": "Import European releases profitably"}, {"type": "journey", "id": "exbr/import/order", "name": "Order", "description": "Order with export prices.", "href": "../customers/landing_pages/exbr.html", "context": "Import European releases profitably"}, {"type": "journey", "id": "exbr/import/ship", "name": "Ship", "description": "Receive a cleared consolidated shipment.", "href": "../customers/landing_pages/exbr.html", "context": "Import European releases profitably"}, {"type": "kpi", "id": "exbr/exbr-co", "name": "Landed on time at planned cost", "description": "Shipments arriving within the planned window and landed-cost estimate (modeled).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a", "name": "Cost predictability", "description": "Cost predictability (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a1", "name": "Landed cost accuracy", "description": "Landed cost accuracy (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a1x", "name": "Duty estimate accuracy", "description": "Duty estimate accuracy (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a1y", "name": "Freight cost per unit", "description": "Freight cost per unit (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a2", "name": "Price competitiveness", "description": "Price competitiveness (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a2x", "name": "Export price vs local alternative", "description": "Export price vs local alternative (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-a2y", "name": "Orders above free-freight threshold", "description": "Orders above free-freight threshold (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b", "name": "Transit reliability", "description": "Transit reliability (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b1", "name": "On-time arrival", "description": "On-time arrival (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b1x", "name": "Customs holds per 100 shipments", "description": "Customs holds per 100 shipments (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b1y", "name": "Transit days", "description": "Transit days (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b2", "name": "Allocation fairness", "description": "Allocation fairness (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b2x", "name": "Export share of limited allocations", "description": "Export share of limited allocations (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-co-b2y", "name": "Pre-order lines confirmed", "description": "Pre-order lines confirmed (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo", "name": "Export revenue", "description": "Revenue from non-European accounts (modeled index).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-a", "name": "Export accounts", "description": "Export accounts (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-a1", "name": "Active export accounts", "description": "Active export accounts (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-a2", "name": "New export accounts per year", "description": "New export accounts per year (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-b", "name": "Export order value", "description": "Export order value (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-b1", "name": "Average export order value", "description": "Average export order value (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "kpi", "id": "exbr/exbr-bo-b2", "name": "Orders per account per year", "description": "Orders per account per year (modeled assumption).", "href": "../customers/landing_pages/exbr.html", "context": "Export Buyer Outside Europe"}, {"type": "vision", "id": "mkcs", "name": "Marketplace Collector Buyer product vision", "description": "On every marketplace, the most reliable seller of physical music.", "href": "../customers/landing_pages/mkcs.html", "context": "Retail Customers"}, {"type": "job", "id": "mkcs/buy", "name": "Buy a specific record online", "description": "Finding and buying a precise edition on a marketplace.", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "journey", "id": "mkcs/buy/find", "name": "Find", "description": "Find the exact edition at a fair price.", "href": "../customers/landing_pages/mkcs.html", "context": "Buy a specific record online"}, {"type": "journey", "id": "mkcs/buy/receive", "name": "Receive", "description": "Get it delivered undamaged.", "href": "../customers/landing_pages/mkcs.html", "context": "Buy a specific record online"}, {"type": "journey", "id": "mkcs/buy/return-if-needed", "name": "Return if needed", "description": "Return a wrong or damaged item.", "href": "../customers/landing_pages/mkcs.html", "context": "Buy a specific record online"}, {"type": "kpi", "id": "mkcs/mkcs-co", "name": "Right edition delivered undamaged", "description": "Marketplace orders delivered correct and undamaged (modeled).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a", "name": "Listing accuracy", "description": "Listing accuracy (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a1", "name": "Edition match", "description": "Edition match (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a1x", "name": "Wrong-item rate", "description": "Wrong-item rate (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a1y", "name": "Listings with edition images", "description": "Listings with edition images (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a2", "name": "Stock truth", "description": "Stock truth (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a2x", "name": "Seller cancellation rate", "description": "Seller cancellation rate (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-a2y", "name": "Stock sync delay", "description": "Stock sync delay (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b", "name": "Delivery quality", "description": "Delivery quality (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b1", "name": "Speed", "description": "Speed (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b1x", "name": "Handover within 1 business day", "description": "Handover within 1 business day (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b1y", "name": "Delivery days in EU", "description": "Delivery days in EU (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b2", "name": "Condition", "description": "Condition (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b2x", "name": "Damage rate", "description": "Damage rate (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-co-b2y", "name": "Returns rate", "description": "Returns rate (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo", "name": "Marketplace net sales", "description": "Net sales through marketplaces (modeled index).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-a", "name": "Reach", "description": "Reach (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-a1", "name": "Listed products", "description": "Listed products (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-a2", "name": "Marketplaces live", "description": "Marketplaces live (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-b", "name": "Seller health", "description": "Seller health (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-b1", "name": "Positive feedback rate", "description": "Positive feedback rate (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "kpi", "id": "mkcs/mkcs-bo-b2", "name": "Marketplace contribution margin", "description": "Marketplace contribution margin (modeled assumption).", "href": "../customers/landing_pages/mkcs.html", "context": "Marketplace Collector Buyer"}, {"type": "product", "id": "excl", "name": "Bertus Exclusive Label Distribution", "description": "", "href": "../product-deployments/landing_pages/excl.html", "context": "B2B Distribution Service"}, {"type": "product", "id": "onst", "name": "Bertus One-Stop Wholesale", "description": "", "href": "../product-deployments/landing_pages/onst.html", "context": "B2B Wholesale"}, {"type": "product", "id": "mybt", "name": "MyBertus B2B Platform", "description": "", "href": "../product-deployments/landing_pages/mybt.html", "context": "B2B Commerce Platform"}, {"type": "product", "id": "rint", "name": "Retail Integration Services (API, Feeds, EDI, Dropship)", "description": "", "href": "../product-deployments/landing_pages/rint.html", "context": "B2B Integration Service"}, {"type": "product", "id": "expo", "name": "Export Sales and Fulfilment", "description": "", "href": "../product-deployments/landing_pages/expo.html", "context": "B2B Export Service"}, {"type": "product", "id": "mktp", "name": "Bertus Marketplace Stores", "description": "", "href": "../product-deployments/landing_pages/mktp.html", "context": "Marketplace Seller Operation"}, {"type": "product", "id": "lpor", "name": "Label Partner Portal and Statements", "description": "", "href": "../product-deployments/landing_pages/lpor.html", "context": "Partner Self-service Portal"}, {"type": "product", "id": "digd", "name": "Digital Distribution for Bertus Labels", "description": "", "href": "../product-deployments/landing_pages/digd.html", "context": "Digital Distribution Service"}, {"type": "brick", "id": "lonb", "name": "Label Onboarding and Distribution Agreements", "description": "Signs and onboards exclusive and non-exclusive suppliers: distribution agreements with territories, formats, fee and consignment terms, supplier master data and the label manager assignment. Starts from the 'Become supplier' contact form on bertus.com.", "href": "../product-bricks/landing_pages/lonb.html", "context": "full-stack"}, {"type": "brick", "id": "pinf", "name": "Product Information and Catalogue Master", "description": "Product master for the one-stop catalogue: barcodes, formats (LP, CD, box set, cassette), variants, release dates, genres, dealer price classes and territory restrictions for about 400,000 products from exclusive labels, in-house labels and other suppliers. Feeds every ordering channel.", "href": "../product-bricks/landing_pages/pinf.html", "context": "service"}, {"type": "brick", "id": "mass", "name": "Artwork and Sample Asset Service", "description": "Stores and serves cover images, product shots and audio samples that retailers, e-tailers and marketplaces need to list a product, in the resolutions each channel requires.", "href": "../product-bricks/landing_pages/mass.html", "context": "service"}, {"type": "brick", "id": "lstm", "name": "Label Sales Reporting and Settlement", "description": "Calculates what each supplier is owed: net sales per product and territory, returns reserves, distribution fees, consignment and purchase settlements, and produces periodic statements and payments.", "href": "../product-bricks/landing_pages/lstm.html", "context": "service"}, {"type": "brick", "id": "lprt", "name": "Label Partner Portal", "description": "Self-service web portal where suppliers see sales, stock, pre-orders, open purchase orders and statements per territory and account type, and download reports, instead of asking their label manager.", "href": "../product-bricks/landing_pages/lprt.html", "context": "full-stack"}, {"type": "brick", "id": "dgdl", "name": "Digital Distribution Delivery", "description": "Delivers audio, artwork and metadata of label releases to digital services and imports usage reports, for labels that take digital distribution alongside physical (Artone states 600+ labels).", "href": "../product-bricks/landing_pages/dgdl.html", "context": "integration"}, {"type": "brick", "id": "anly", "name": "Sales Analytics and Demand Insight", "description": "Aggregates orders, pre-orders, stock and returns into sales performance per product, label, account and territory, and produces demand signals for purchasing and pressing decisions.", "href": "../product-bricks/landing_pages/anly.html", "context": "service"}, {"type": "brick", "id": "solc", "name": "New Release Solicitation", "description": "Prepares new-release information (sell sheets, release lists, highlights per genre and territory) for the local sales offices and inside sales, and publishes them to MyBertus and customer feeds ahead of release.", "href": "../product-bricks/landing_pages/solc.html", "context": "full-stack"}, {"type": "brick", "id": "prbk", "name": "Pre-order Book and Allocation", "description": "Collects pre-orders from shops, chains, e-tailers and export accounts per release, shares the totals with labels to set quantities, and allocates scarce stock (limited variants, short pressings) across accounts by agreed rules.", "href": "../product-bricks/landing_pages/prbk.html", "context": "service"}, {"type": "brick", "id": "prmo", "name": "Trade Promotions and Retail Marketing", "description": "Plans and runs trade promotions (price campaigns, mid-price catalogue actions, in-store displays, Record Store Day style events) with labels and retail partners, including co-funded marketing and its settlement.", "href": "../product-bricks/landing_pages/prmo.html", "context": "service"}, {"type": "brick", "id": "mybp", "name": "MyBertus B2B Ordering Platform", "description": "The B2B e-commerce platform (shop.bertus.com, launched 2017) where customers search the catalogue, see real-time availability, place orders and pre-orders 24 hours a day, combine labels in one shipment, check order status and contact customer care.", "href": "../product-bricks/landing_pages/mybp.html", "context": "full-stack"}, {"type": "brick", "id": "intg", "name": "Retail Integration Hub (API, Feeds and EDI)", "description": "Connects customers' POS, webshop and stock systems: product and availability feeds, an ordering API, EDI order/confirmation/despatch/invoice messages, and dropship order intake for e-tailers. Artone lists 'API, feeds and EDI solutions'; Bertus lists 'various integration solutions'.", "href": "../product-bricks/landing_pages/intg.html", "context": "integration"}, {"type": "brick", "id": "mkpl", "name": "Marketplace Channel", "description": "Lists catalogue on online marketplaces, keeps price and stock in sync, imports marketplace orders for fulfilment from the Capelle warehouse and handles marketplace performance metrics. Inferred from Bertus's open Head of Marketplaces role.", "href": "../product-bricks/landing_pages/mkpl.html", "context": "integration"}, {"type": "brick", "id": "tacc", "name": "Trade Account and Sales CRM", "description": "Trade accounts for shops, chains, e-tailers, export customers and suppliers: onboarding via the 'Become customer' form, credit and payment terms, account manager and territory, visit and call notes of field and inside sales.", "href": "../product-bricks/landing_pages/tacc.html", "context": "full-stack"}, {"type": "brick", "id": "prce", "name": "Pricing and Terms Engine", "description": "Calculates the price a customer pays: dealer price class, account discounts, promotions, currency, export price lists and shipping charges, so the same order is priced identically across portal, integrations and inside sales.", "href": "../product-bricks/landing_pages/prce.html", "context": "service"}, {"type": "brick", "id": "ordm", "name": "Order Management and Orchestration", "description": "Single order pipeline for all channels: validation, credit check, allocation against stock, back-orders, street-date holds, combining labels in one shipment and one invoice, release to the warehouse, invoicing.", "href": "../product-bricks/landing_pages/ordm.html", "context": "service"}, {"type": "brick", "id": "care", "name": "Customer Care Desk", "description": "Customer Care team tooling: cases from phone, email and MyBertus about order status, missing or damaged items, invoices and pre-orders, with order and shipment context and links to claims.", "href": "../product-bricks/landing_pages/care.html", "context": "full-stack"}, {"type": "brick", "id": "invt", "name": "Inventory and Availability", "description": "Stock positions per product, owner (consignment or owned), location and status, with reservations and expected receipts; publishes the real-time availability that MyBertus, feeds and marketplaces show.", "href": "../product-bricks/landing_pages/invt.html", "context": "service"}, {"type": "brick", "id": "purc", "name": "Supplier Purchasing and Replenishment", "description": "Decides what to buy or call off from labels, majors and other suppliers: initial quantities from pre-orders, replenishment of catalogue from sales velocity, back-order coverage, and purchase orders with expected delivery.", "href": "../product-bricks/landing_pages/purc.html", "context": "full-stack"}, {"type": "brick", "id": "whse", "name": "Warehouse Management (Capelle aan den IJssel)", "description": "Warehouse execution at the Capelle Trade Center site: goods receipt and quality checks, put-away, pick waves by carrier cut-off and street date, packing for fragile vinyl, cycle counts and despatch.", "href": "../product-bricks/landing_pages/whse.html", "context": "service"}, {"type": "brick", "id": "ship", "name": "Transport and Carrier Management", "description": "Selects carriers and services among pan-European and local transport partners by destination, weight and service level, prints labels, consolidates pallets for chains, tracks shipments and settles freight costs.", "href": "../product-bricks/landing_pages/ship.html", "context": "service"}, {"type": "brick", "id": "expt", "name": "Export and Customs Compliance", "description": "Prepares export shipments outside the EU (UK, USA, Canada, Australia, New Zealand and other territories): customs declarations, commodity codes, origin, VAT treatment, licence restrictions and duty estimates for export price quotes.", "href": "../product-bricks/landing_pages/expt.html", "context": "service"}, {"type": "brick", "id": "rtrn", "name": "Returns and Claims Processing", "description": "Return authorisations, damage and wrong-item claims, faulty-product claims back to suppliers, inspection on receipt, credits to customers and charge-backs to labels.", "href": "../product-bricks/landing_pages/rtrn.html", "context": "service"}, {"type": "stream", "id": "onboard-a-label-for-distribution", "name": "Onboard a Label for Distribution", "description": "A label, catalogue owner or independent artist applies, agrees terms and has its catalogue live and orderable across Bertus channels.", "href": "../product-bricks/stream_pages/onboard-a-label-for-distribution.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "sell-in-a-new-release-across-europe", "name": "Sell In a New Release Across Europe", "description": "A new release is presented by local sales offices and inside sales, pre-ordered by shops, chains, e-tailers and export accounts, allocated fairly and delivered for release day.", "href": "../product-bricks/stream_pages/sell-in-a-new-release-across-europe.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "deliver-a-release-to-digital-services", "name": "Deliver a Release to Digital Services", "description": "A label that distributes physical product through Bertus also gets its release delivered to streaming and download services, with usage income on the same statement.", "href": "../product-bricks/stream_pages/deliver-a-release-to-digital-services.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "see-sales-and-get-settled", "name": "See Sales and Get Settled", "description": "Suppliers see sales, stock and pre-orders by territory and channel without asking, and receive accurate, timely statements and payments.", "href": "../product-bricks/stream_pages/see-sales-and-get-settled.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "order-from-the-one-stop-catalogue", "name": "Order from the One-Stop Catalogue", "description": "A shop or e-tailer finds products across labels in a catalogue of about 400,000 products, sees real-time availability and its own prices, and orders or pre-orders in one basket for one shipment and one invoice.", "href": "../product-bricks/stream_pages/order-from-the-one-stop-catalogue.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "integrate-retail-systems", "name": "Integrate Retail Systems", "description": "Chains and e-tailers connect their POS, webshop and stock systems so product data, stock and orders flow automatically, including dropship orders.", "href": "../product-bricks/stream_pages/integrate-retail-systems.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "ship-orders-to-75-territories", "name": "Ship Orders to 75+ Territories", "description": "Orders are picked in Capelle aan den IJssel, packed to protect vinyl, shipped with the right carrier and customs documents and tracked to delivery anywhere Bertus serves.", "href": "../product-bricks/stream_pages/ship-orders-to-75-territories.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "resolve-claims-and-returns", "name": "Resolve Claims and Returns", "description": "When a delivery is damaged, short, wrong or faulty, the customer gets a fast answer and credit, and the cost lands with the right party.", "href": "../product-bricks/stream_pages/resolve-claims-and-returns.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "sell-catalogue-on-marketplaces", "name": "Sell Catalogue on Marketplaces", "description": "Catalogue stock reaches consumers on online marketplaces with accurate listings and prices, and marketplace orders ship from the Capelle warehouse.", "href": "../product-bricks/stream_pages/sell-catalogue-on-marketplaces.html", "context": "outcome-based-stream"}, {"type": "competitor", "id": "open-orchard", "name": "OPEN \u2013 Orchard Physical European Network (The Orchard / Napalm)", "description": "Physical distribution entity formed in 2025 by merging Germany's SPV Distribution and Membran under The Orchard (Sony Music), reported as co-owned with Napalm Records, serving online retail, mail order and brick-and-mortar retail in the UK, Europe and Asia. Competes directly with Bertus for exclusive label distribution in continental Europe, with major-label backing.", "href": "../competition/landing_pages/open-orchard.html", "context": "global leader"}, {"type": "competitor", "id": "pias-integral", "name": "[PIAS] Integral / Virgin Music Group (Universal Music Group)", "description": "Integral, [PIAS]'s label-services division providing physical and digital distribution to independent labels, is merged into UMG's Virgin Music Group after UMG's 2024 acquisition. Competes with Bertus for European independent-label distribution with major backing.", "href": "../competition/landing_pages/pias-integral.html", "context": "global leader"}, {"type": "competitor", "id": "edel-distribution", "name": "Edel Distribution / Kontor New Media (edel SE & Co. KGaA)", "description": "edel runs one of the leading physical distributors in Germany (Edel Distribution), Kontor New Media digital distribution, and optimal media production and logistics. Competes with Bertus for label distribution in German-speaking markets and for digital distribution.", "href": "../competition/landing_pages/edel-distribution.html", "context": "regional"}, {"type": "competitor", "id": "groove-attack-believe", "name": "Groove Attack / Rough Trade Distribution (Believe)", "description": "German independent distributor acquired by Believe in 2018, owner of Rough Trade Distribution (acquired 2008) and the GoodToGo sales-force-for-hire service. Competes with Bertus for label distribution in Germany and with Bertus's digital distribution through Believe.", "href": "../competition/landing_pages/groove-attack-believe.html", "context": "regional"}, {"type": "competitor", "id": "cargo-records-germany", "name": "Cargo Records Germany", "description": "Independent physical and digital distributor founded in 1998 with an Austrian warehouse hub, label and product management, D2C webstore logistics, international sales through the 375 Media joint venture with Indigo, and its own vinyl press. A close like-for-like independent alternative to Bertus for smaller labels.", "href": "../competition/landing_pages/cargo-records-germany.html", "context": "niche"}, {"type": "competitor", "id": "alliance-entertainment", "name": "Alliance Entertainment (Nasdaq: AENT)", "description": "Listed wholesale distributor and fulfilment provider for entertainment and collectibles. Competes with Bertus's export business for North American retailers and as the reference one-stop model with e-commerce fulfilment.", "href": "../competition/landing_pages/alliance-entertainment.html", "context": "global leader"}, {"type": "competitor", "id": "plastic-head", "name": "Plastic Head Distribution", "description": "Independent distributor of music and merchandise with a large online megastore describing itself as one of Europe's leading retailers of music, merchandise and pop culture. Competes with Bertus's marketplace and e-tail fulfilment for collector spend and in genre niches.", "href": "../competition/landing_pages/plastic-head.html", "context": "niche"}];
+</script>
+<script>(function () {
+    'use strict';
+
+    const model = window.RESIDUALITY_MODEL || {};
+    const catalog = Array.isArray(window.RESIDUALITY_CATALOG) ? window.RESIDUALITY_CATALOG : [];
+    const metadata = model.metadata || {};
+    const stressors = Array.isArray(model.stressors) ? model.stressors : [];
+
+    const TYPE_META = {
+        vision: { label: 'Vision', plural: 'Visions', category: 'strategy', order: 1 },
+        job: { label: 'Job to be done', plural: 'Jobs to be done', category: 'strategy', order: 2 },
+        journey: { label: 'Journey step', plural: 'Journey steps', category: 'strategy', order: 3 },
+        kpi: { label: 'KPI', plural: 'KPIs', category: 'strategy', order: 4 },
+        product: { label: 'Product', plural: 'Products', category: 'implementation', order: 5 },
+        stream: { label: 'Product stream', plural: 'Product streams', category: 'implementation', order: 6 },
+        brick: { label: 'Product brick', plural: 'Product bricks', category: 'implementation', order: 7 },
+        competitor: { label: 'Competitor', plural: 'Competition', category: 'strategy', order: 8 }
+    };
+
+    const CATEGORY_META = {
+        strategy: {
+            label: 'Strategy & Vision',
+            description: 'Customer goals, journeys, measures, and competitive positioning.',
+            order: 1
+        },
+        implementation: {
+            label: 'Implementation',
+            description: 'Products, product streams, and product bricks that must work differently.',
+            order: 2
+        }
+    };
+
+    const STATUS_META = {
+        candidate: { label: 'Proposed change', short: 'Proposed' },
+        integrated: { label: 'Built into the design', short: 'Built in' },
+        'already-survived': { label: 'Already handled', short: 'Already handled' }
+    };
+
+    const catalogMap = new Map(catalog.map(function (item) {
+        return [targetKey(item.type, item.id), item];
+    }));
+    const stressorMap = new Map(stressors.map(function (stressor) {
+        return [stressor.id, stressor];
+    }));
+
+    const state = {
+        view: 'analysis',
+        search: '',
+        group: '',
+        status: '',
+        matrixType: catalog.some(function (item) { return item.type === 'brick'; }) ? 'brick' : firstCatalogType()
+    };
+
+    function targetKey(type, id) {
+        return String(type || '') + ':' + String(id || '');
+    }
+
+    function firstCatalogType() {
+        const ordered = Object.keys(TYPE_META).sort(function (a, b) {
+            return TYPE_META[a].order - TYPE_META[b].order;
+        });
+        return ordered.find(function (type) {
+            return catalog.some(function (item) { return item.type === type; });
+        }) || 'brick';
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function typeMeta(type) {
+        return TYPE_META[type] || { label: type || 'Target', plural: type || 'Targets', category: 'strategy', order: 99 };
+    }
+
+    function categoryMeta(category) {
+        return CATEGORY_META[category] || {
+            label: category || 'Other',
+            description: 'Other affected parts of the productscape.',
+            order: 99
+        };
+    }
+
+    function statusMeta(status) {
+        return STATUS_META[status] || STATUS_META.candidate;
+    }
+
+    function catalogTarget(impact) {
+        return catalogMap.get(targetKey(impact.targetType, impact.targetId)) || {
+            type: impact.targetType,
+            id: impact.targetId,
+            name: impact.targetId,
+            description: '',
+            href: '',
+            context: ''
+        };
+    }
+
+    function targetNameHtml(target) {
+        const name = escapeHtml(target.name || target.id);
+        if (target.href) {
+            return '<a href="' + escapeHtml(target.href) + '">' + name + '</a>';
+        }
+        return '<strong>' + name + '</strong>';
+    }
+
+    function allImpactTargets(sourceStressors) {
+        const keys = new Set();
+        sourceStressors.forEach(function (stressor) {
+            (stressor.impacts || []).forEach(function (impact) {
+                keys.add(targetKey(impact.targetType, impact.targetId));
+            });
+        });
+        return keys;
+    }
+
+    function residualIndex() {
+        const test = model.freshStressorTest;
+        if (!test || !test.stressors) return null;
+        return (Number(test.residualSurvivals) - Number(test.naiveSurvivals)) / Number(test.stressors);
+    }
+
+    function formatIndex(value) {
+        if (value == null || Number.isNaN(value)) return 'Not run';
+        const normalized = Math.abs(value) < 0.005 ? 0 : value;
+        return (normalized > 0 ? '+' : '') + normalized.toFixed(2);
+    }
+
+    function renderMetrics() {
+        const candidateCount = stressors.filter(function (item) { return (item.status || 'candidate') === 'candidate'; }).length;
+        const integratedCount = stressors.filter(function (item) { return item.status === 'integrated'; }).length;
+        const loopingCount = stressors.filter(function (item) { return item.status === 'already-survived'; }).length;
+        const impactedCount = allImpactTargets(stressors).size;
+        const ri = residualIndex();
+        const test = model.freshStressorTest;
+        const cards = [
+            { label: 'Situations tested', value: stressors.length, note: 'Outside changes explored' },
+            { label: 'Changes identified', value: candidateCount + integratedCount, note: candidateCount + ' proposed · ' + integratedCount + ' built in' },
+            { label: 'Already handled', value: loopingCount, note: 'Covered by changes made for earlier tests', className: 'looping' },
+            { label: 'Affected items', value: impactedCount, note: 'Across strategy and implementation' },
+            {
+                label: 'Adaptability score',
+                value: formatIndex(ri),
+                note: test
+                    ? test.stressors + ' new tests · ' + test.naiveSurvivals + ' handled before / ' + test.residualSurvivals + ' handled after'
+                    : 'Run with a fresh set of tests after adapting the design',
+                className: 'index'
+            }
+        ];
+        document.getElementById('metricGrid').innerHTML = cards.map(function (card) {
+            return '<article class="metric-card ' + escapeHtml(card.className || '') + '">' +
+                '<div class="metric-label">' + escapeHtml(card.label) + '</div>' +
+                '<div class="metric-value">' + escapeHtml(card.value) + '</div>' +
+                '<div class="metric-note">' + escapeHtml(card.note) + '</div>' +
+                '</article>';
+        }).join('');
+    }
+
+    function renderArchitecture() {
+        const naive = metadata.naiveArchitecture || 'Describe the simplest product and architecture that satisfies the currently stated problem.';
+        const residual = metadata.residualArchitecture || 'Combine the useful changes into one coherent, more adaptable product and architecture.';
+        document.getElementById('architectureGrid').innerHTML =
+            '<article class="architecture-card naive">' +
+            '<div class="architecture-label">Before the stress test</div>' +
+            '<h3>Current design</h3>' +
+            '<p>' + escapeHtml(naive) + '</p>' +
+            '</article>' +
+            '<div class="architecture-arrow" aria-hidden="true">→</div>' +
+            '<article class="architecture-card residual">' +
+            '<div class="architecture-label">After applying the useful changes</div>' +
+            '<h3>Adapted design</h3>' +
+            '<p>' + escapeHtml(residual) + '</p>' +
+            '</article>';
+    }
+
+    function stressorSearchText(stressor) {
+        const targetText = (stressor.impacts || []).map(function (impact) {
+            const target = catalogTarget(impact);
+            return [target.name, target.context, impact.effect, typeMeta(impact.targetType).label].join(' ');
+        }).join(' ');
+        const reusedText = (stressor.reusesResidueIds || []).map(function (id) {
+            const reused = stressorMap.get(id);
+            return reused ? reused.name : id;
+        }).join(' ');
+        return [
+            stressor.id,
+            stressor.name,
+            stressor.group,
+            stressor.detection,
+            stressor.attractor,
+            stressor.businessReaction,
+            stressor.residue,
+            targetText,
+            reusedText
+        ].join(' ').toLowerCase();
+    }
+
+    function filteredStressors() {
+        return stressors.filter(function (stressor) {
+            if (state.group && String(stressor.group || '') !== state.group) return false;
+            if (state.status && String(stressor.status || 'candidate') !== state.status) return false;
+            if (state.search && stressorSearchText(stressor).indexOf(state.search) === -1) return false;
+            return true;
+        });
+    }
+
+    function sortedImpacts(impacts) {
+        return (impacts || []).slice().sort(function (a, b) {
+            const typeDifference = typeMeta(a.targetType).order - typeMeta(b.targetType).order;
+            if (typeDifference) return typeDifference;
+            return String(catalogTarget(a).name).localeCompare(String(catalogTarget(b).name));
+        });
+    }
+
+    function renderImpactLine(impact) {
+        const target = catalogTarget(impact);
+        return '<div class="impact-line">' +
+            '<div class="impact-line-head">' +
+            '<span class="type-chip">' + escapeHtml(typeMeta(impact.targetType).label) + '</span>' +
+            targetNameHtml(target) +
+            '</div>' +
+            '<p><span class="change-prefix">What changes:</span> ' + escapeHtml(impact.effect) + '</p>' +
+            '</div>';
+    }
+
+    function renderStressorImpactGroups(impacts) {
+        const grouped = {};
+        impacts.forEach(function (impact) {
+            const category = typeMeta(impact.targetType).category;
+            if (!grouped[category]) grouped[category] = [];
+            grouped[category].push(impact);
+        });
+
+        return '<div class="stressor-impact-groups">' + Object.keys(CATEGORY_META)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                const categoryImpacts = grouped[category] || [];
+                return '<section class="stressor-impact-group">' +
+                    '<div class="stressor-impact-group-head">' +
+                    '<strong>' + escapeHtml(categoryMeta(category).label) + '</strong>' +
+                    '<span>' + categoryImpacts.length + ' change' + (categoryImpacts.length === 1 ? '' : 's') + '</span>' +
+                    '</div>' +
+                    '<p class="stressor-impact-group-description">' + escapeHtml(categoryMeta(category).description) + '</p>' +
+                    (categoryImpacts.length
+                        ? '<div class="impact-columns">' + categoryImpacts.map(renderImpactLine).join('') + '</div>'
+                        : '<div class="stressor-impact-group-empty">No mapped changes</div>') +
+                    '</section>';
+            }).join('') + '</div>';
+    }
+
+    function renderReuseRow(stressor) {
+        const reusedIds = stressor.reusesResidueIds || [];
+        if (!reusedIds.length) return '';
+        const chips = reusedIds.map(function (id) {
+            const reused = stressorMap.get(id);
+            const label = reused ? reused.name : id;
+            return '<span class="reuse-chip" title="' + escapeHtml(id) + '">' + escapeHtml(label) + '</span>';
+        }).join('');
+        return '<div class="reuse-row"><strong>Already handled using earlier changes</strong>' + chips + '</div>';
+    }
+
+    function renderStressorMedia(stressor) {
+        const media = Array.isArray(stressor.media) ? stressor.media : [];
+        const image = media.find(function (item) {
+            return item && item.type === 'image' && item.src;
+        });
+        if (!image) return '';
+
+        const alt = image.alt || image.title || ('Illustration of ' + stressor.name);
+        return '<figure class="stressor-media">' +
+            '<img src="' + escapeHtml(image.src) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async">' +
+            (image.title ? '<figcaption>' + escapeHtml(image.title) + '</figcaption>' : '') +
+            '</figure>';
+    }
+
+    function renderStressorCard(stressor, originalIndex) {
+        const status = stressor.status || 'candidate';
+        const impacts = sortedImpacts(stressor.impacts);
+        return '<article class="stressor-card ' + escapeHtml(status) + '" id="stressor-' + escapeHtml(stressor.id) + '">' +
+            '<div class="stressor-head">' +
+            '<div>' +
+            '<div class="stressor-kicker">' +
+            '<span class="sequence">#' + String(originalIndex + 1).padStart(2, '0') + ' · ' + escapeHtml(stressor.id) + '</span>' +
+            '<span class="context-chip">' + escapeHtml(stressor.group || 'Business context') + '</span>' +
+            '<span class="status-chip ' + escapeHtml(status) + '">' + escapeHtml(statusMeta(status).label) + '</span>' +
+            '</div>' +
+            '<h3>' + escapeHtml(stressor.name) + '</h3>' +
+            '</div>' +
+            '<div class="impact-count"><strong>' + impacts.length + '</strong><span>affected item' + (impacts.length === 1 ? '' : 's') + '</span></div>' +
+            '</div>' +
+            renderStressorMedia(stressor) +
+            '<div class="stressor-chain">' +
+            '<div class="chain-step"><div class="chain-label">What would tell us</div><p>' + escapeHtml(stressor.detection) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">Situation the business enters</div><p>' + escapeHtml(stressor.attractor) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">What the business does</div><p>' + escapeHtml(stressor.businessReaction) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">What we change</div><p>' + escapeHtml(stressor.residue) + '</p></div>' +
+            '</div>' +
+            renderReuseRow(stressor) +
+            '<div class="stressor-impacts">' +
+            '<div class="impact-section-label">Where that change appears in the productscape</div>' +
+            (impacts.length ? renderStressorImpactGroups(impacts) : '<div class="empty-state"><strong>No affected items mapped</strong>Describe the concrete change, then link it to strategy, products, streams, bricks, or competition.</div>') +
+            '</div>' +
+            '</article>';
+    }
+
+    function renderStressors() {
+        const visible = filteredStressors();
+        const list = document.getElementById('stressorList');
+        const empty = document.getElementById('analysisEmpty');
+        list.innerHTML = visible.map(function (stressor) {
+            return renderStressorCard(stressor, stressors.indexOf(stressor));
+        }).join('');
+        list.querySelectorAll('.stressor-media img').forEach(function (image) {
+            image.addEventListener('error', function () {
+                const figure = image.closest('.stressor-media');
+                if (figure) figure.hidden = true;
+            }, { once: true });
+        });
+
+        if (visible.length) {
+            empty.hidden = true;
+        } else {
+            empty.hidden = false;
+            empty.innerHTML = stressors.length
+                ? '<strong>No stress tests match these filters</strong>Clear a filter or use a broader search term.'
+                : '<strong>No stress tests have been added yet</strong>Add <code>residuality/residuality.json</code> to this domain. Start with a credible outside change—such as a new customer type, regulation, competitor move, or physical event—and describe what the business and product would need to do differently.';
+        }
+    }
+
+    function buildImpactsByTarget(sourceStressors) {
+        const targetMap = new Map();
+        sourceStressors.forEach(function (stressor) {
+            (stressor.impacts || []).forEach(function (impact) {
+                const key = targetKey(impact.targetType, impact.targetId);
+                if (!targetMap.has(key)) {
+                    targetMap.set(key, { target: catalogTarget(impact), entries: [] });
+                }
+                targetMap.get(key).entries.push({ stressor: stressor, impact: impact });
+            });
+        });
+        return Array.from(targetMap.values());
+    }
+
+    function renderImpactSummary(groups) {
+        const counts = {};
+        Object.keys(CATEGORY_META).forEach(function (category) { counts[category] = 0; });
+        groups.forEach(function (entry) {
+            counts[typeMeta(entry.target.type).category] += 1;
+        });
+        document.getElementById('impactSummary').innerHTML = Object.keys(CATEGORY_META)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                return '<div class="impact-summary-card"><strong>' + counts[category] + '</strong><span>' + escapeHtml(categoryMeta(category).label) + ' items affected</span></div>';
+            }).join('');
+    }
+
+    function renderTargetCard(entry) {
+        const target = entry.target;
+        const impacts = entry.entries.slice().sort(function (a, b) {
+            return String(a.stressor.name).localeCompare(String(b.stressor.name));
+        });
+        return '<article class="target-card">' +
+            '<div class="target-card-head">' +
+            '<div class="target-card-title">' +
+            '<span class="type-chip">' + escapeHtml(typeMeta(target.type).label) + '</span> ' +
+            targetNameHtml(target) +
+            (target.context ? '<div class="target-context" title="' + escapeHtml(target.context) + '">' + escapeHtml(target.context) + '</div>' : '') +
+            '</div>' +
+            '<span class="count-chip">' + impacts.length + ' test' + (impacts.length === 1 ? '' : 's') + '</span>' +
+            '</div>' +
+            '<div class="target-impact-list">' + impacts.map(function (item) {
+                return '<div class="target-impact">' +
+                    '<strong>Outside change: ' + escapeHtml(item.stressor.name) + '</strong>' +
+                    '<span class="change-prefix">What changes:</span> ' + escapeHtml(item.impact.effect) +
+                    '</div>';
+            }).join('') + '</div>' +
+            '</article>';
+    }
+
+    function renderImpacts() {
+        const entries = buildImpactsByTarget(filteredStressors());
+        renderImpactSummary(entries);
+        const container = document.getElementById('impactGroups');
+        const empty = document.getElementById('impactEmpty');
+
+        if (!entries.length) {
+            container.innerHTML = '';
+            empty.hidden = false;
+            empty.innerHTML = '<strong>No affected items to show</strong>Each test can explain what changes in visions, jobs, journeys, KPIs, products, streams, bricks, and competition.';
+            return;
+        }
+        empty.hidden = true;
+
+        const grouped = {};
+        entries.forEach(function (entry) {
+            const category = typeMeta(entry.target.type).category;
+            if (!grouped[category]) grouped[category] = [];
+            grouped[category].push(entry);
+        });
+
+        container.innerHTML = Object.keys(grouped)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                const categoryEntries = grouped[category].sort(function (a, b) {
+                    const typeDifference = typeMeta(a.target.type).order - typeMeta(b.target.type).order;
+                    if (typeDifference) return typeDifference;
+                    return String(a.target.name).localeCompare(String(b.target.name));
+                });
+                return '<section class="impact-group">' +
+                    '<div class="impact-group-head"><h3>' + escapeHtml(categoryMeta(category).label) + '</h3><span class="count-chip">' + categoryEntries.length + ' affected</span></div>' +
+                    '<div class="target-grid">' + categoryEntries.map(renderTargetCard).join('') + '</div>' +
+                    '</section>';
+            }).join('');
+    }
+
+    function availableMatrixTypes() {
+        return Object.keys(TYPE_META)
+            .filter(function (type) { return catalog.some(function (item) { return item.type === type; }); })
+            .sort(function (a, b) { return typeMeta(a).order - typeMeta(b).order; });
+    }
+
+    function renderMatrixTypePicker() {
+        const types = availableMatrixTypes();
+        if (types.length && types.indexOf(state.matrixType) === -1) state.matrixType = types[0];
+        document.getElementById('matrixTypePicker').innerHTML = types.map(function (type) {
+            const count = catalog.filter(function (item) { return item.type === type; }).length;
+            return '<button type="button" class="matrix-type-button ' + (state.matrixType === type ? 'active' : '') + '" data-matrix-type="' + escapeHtml(type) + '">' + escapeHtml(typeMeta(type).plural) + ' · ' + count + '</button>';
+        }).join('');
+        document.querySelectorAll('[data-matrix-type]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                state.matrixType = button.getAttribute('data-matrix-type');
+                renderMatrixTypePicker();
+                renderMatrix();
+            });
+        });
+    }
+
+    function renderMatrixCallouts(rows, targets, rowTotals, columnTotals) {
+        const coupledRows = rowTotals.filter(function (total) { return total > 1; }).length;
+        const maxColumn = columnTotals.length ? Math.max.apply(null, columnTotals) : 0;
+        const mostSensitive = targets.filter(function (_, index) { return columnTotals[index] === maxColumn && maxColumn > 0; });
+        const zeroCount = columnTotals.filter(function (total) { return total === 0; }).length;
+        const sensitiveText = mostSensitive.length
+            ? mostSensitive.slice(0, 2).map(function (item) { return item.name; }).join(', ') + (mostSensitive.length > 2 ? ' +' + (mostSensitive.length - 2) : '')
+            : 'No affected items yet';
+        document.getElementById('matrixCallouts').innerHTML =
+            '<div class="matrix-callout"><strong>' + coupledRows + '</strong>outside change' + (coupledRows === 1 ? '' : 's') + ' affect multiple ' + escapeHtml(typeMeta(state.matrixType).plural.toLowerCase()) + '</div>' +
+            '<div class="matrix-callout"><strong>' + escapeHtml(sensitiveText) + '</strong>affected most often · ' + maxColumn + ' test' + (maxColumn === 1 ? '' : 's') + '</div>' +
+            '<div class="matrix-callout"><strong>' + zeroCount + '</strong>' + escapeHtml(typeMeta(state.matrixType).plural.toLowerCase()) + ' not affected by the current tests</div>';
+    }
+
+    function renderMatrix() {
+        const rows = filteredStressors();
+        const targets = catalog.filter(function (item) { return item.type === state.matrixType; })
+            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        const container = document.getElementById('matrixContainer');
+        const empty = document.getElementById('matrixEmpty');
+
+        if (!rows.length || !targets.length) {
+            container.innerHTML = '';
+            container.hidden = true;
+            document.getElementById('matrixCallouts').innerHTML = '';
+            empty.hidden = false;
+            empty.innerHTML = '<strong>No shared-impact matrix can be built for this view</strong>Map at least one visible test to an item in the selected category.';
+            return;
+        }
+
+        container.hidden = false;
+        empty.hidden = true;
+        const rowTotals = [];
+        const columnTotals = targets.map(function () { return 0; });
+        const hits = rows.map(function (stressor) {
+            const impactKeys = new Set((stressor.impacts || []).map(function (impact) {
+                return targetKey(impact.targetType, impact.targetId);
+            }));
+            const rowHits = targets.map(function (target, index) {
+                const hit = impactKeys.has(targetKey(target.type, target.id));
+                if (hit) columnTotals[index] += 1;
+                return hit;
+            });
+            rowTotals.push(rowHits.filter(Boolean).length);
+            return rowHits;
+        });
+        const maxRow = Math.max.apply(null, rowTotals);
+        const maxColumn = Math.max.apply(null, columnTotals);
+
+        let html = '<table class="matrix-table"><thead><tr><th class="row-label">Outside change</th>';
+        targets.forEach(function (target) {
+            html += '<th title="' + escapeHtml(target.name) + '"><span class="matrix-column-label">' + escapeHtml(target.name) + '</span></th>';
+        });
+        html += '<th class="matrix-total">Total</th></tr></thead><tbody>';
+        rows.forEach(function (stressor, rowIndex) {
+            const total = rowTotals[rowIndex];
+            html += '<tr class="matrix-row ' + (total > 1 ? 'coupled' : '') + '"><th class="row-label" title="' + escapeHtml(stressor.attractor) + '">' + escapeHtml(stressor.name) + '</th>';
+            hits[rowIndex].forEach(function (hit) {
+                html += '<td class="matrix-cell ' + (hit ? 'hit' : '') + '">' + (hit ? '1' : '·') + '</td>';
+            });
+            html += '<td class="matrix-total ' + (total === maxRow && maxRow > 1 ? 'high' : '') + '">' + total + '</td></tr>';
+        });
+        html += '</tbody><tfoot><tr><th class="row-label">Tests affecting each item</th>';
+        columnTotals.forEach(function (total) {
+            const className = total === 0 ? 'zero' : (total === maxColumn && maxColumn > 1 ? 'high' : '');
+            html += '<td class="' + className + '">' + total + '</td>';
+        });
+        html += '<td class="matrix-total">Total=' + columnTotals.reduce(function (sum, total) { return sum + total; }, 0) + '</td></tr></tfoot></table>';
+        container.innerHTML = html;
+        renderMatrixCallouts(rows, targets, rowTotals, columnTotals);
+    }
+
+    function renderTriggers() {
+        const triggers = [
+            ['One change affects many items', 'Coordinate the response and check whether responsibilities are too tightly connected.'],
+            ['One item changes repeatedly', 'It may carry too many responsibilities, or it may be intentionally central and need extra protection.'],
+            ['Several items always change together', 'Their boundary may be unclear, duplicated, or missing a layer that could isolate change.'],
+            ['Many items change for many tests', 'The product may be too tightly connected; revisit how it is divided into products, streams, and bricks.'],
+            ['Combine outside changes', 'Test two changed conditions together to reveal effects that neither creates on its own.'],
+            ['Untouched items', 'Add different tests before assuming that these items will never need to change.']
+        ];
+        document.getElementById('triggerGrid').innerHTML = triggers.map(function (trigger, index) {
+            return '<article class="trigger-card"><strong>' + (index + 1) + '. ' + escapeHtml(trigger[0]) + '</strong>' + escapeHtml(trigger[1]) + '</article>';
+        }).join('');
+    }
+
+    function renderMethodMetadata() {
+        const source = metadata.source || {};
+        const sourceLink = document.getElementById('sourceLink');
+        if (source.url) {
+            sourceLink.href = source.url;
+        } else {
+            sourceLink.hidden = true;
+        }
+        document.getElementById('sourceCitation').textContent = [source.author, source.title, source.year].filter(Boolean).join(' · ');
+
+        const result = document.getElementById('methodIndexResult');
+        const ri = residualIndex();
+        if (ri == null) {
+            result.innerHTML = '<strong>Not run</strong>No fresh set of tests has been recorded for this productscape.';
+        } else {
+            const test = model.freshStressorTest;
+            result.innerHTML = '<strong>' + escapeHtml(formatIndex(ri)) + '</strong>' +
+                escapeHtml(test.residualSurvivals + ' handled after minus ' + test.naiveSurvivals + ' handled before, across ' + test.stressors + ' new tests.');
+        }
+    }
+
+    function populateGroupFilter() {
+        const groups = Array.from(new Set(stressors.map(function (stressor) {
+            return String(stressor.group || 'Business context');
+        }))).sort();
+        const select = document.getElementById('groupFilter');
+        select.innerHTML = '<option value="">All business contexts</option>' + groups.map(function (group) {
+            return '<option value="' + escapeHtml(group) + '">' + escapeHtml(group) + '</option>';
+        }).join('');
+    }
+
+    function updateFilterSummary() {
+        const visible = filteredStressors().length;
+        const filtersActive = Boolean(state.search || state.group || state.status);
+        document.getElementById('filterSummary').textContent = filtersActive
+            ? 'Showing ' + visible + ' of ' + stressors.length + ' tests'
+            : stressors.length + ' stress test' + (stressors.length === 1 ? '' : 's');
+    }
+
+    function renderFilteredViews() {
+        renderStressors();
+        renderImpacts();
+        renderMatrix();
+        updateFilterSummary();
+    }
+
+    function activateView(view, updateHash) {
+        if (['analysis', 'impacts', 'contagion', 'method'].indexOf(view) === -1) view = 'analysis';
+        state.view = view;
+        document.querySelectorAll('[data-view-panel]').forEach(function (panel) {
+            const active = panel.getAttribute('data-view-panel') === view;
+            panel.hidden = !active;
+            panel.classList.toggle('active', active);
+        });
+        document.querySelectorAll('[data-view]').forEach(function (button) {
+            const active = button.getAttribute('data-view') === view;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.getElementById('filterBar').hidden = view === 'method';
+        if (updateHash) history.replaceState(null, '', '#' + view);
+    }
+
+    function wireEvents() {
+        document.querySelectorAll('[data-view]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                activateView(button.getAttribute('data-view'), true);
+            });
+        });
+        document.getElementById('searchInput').addEventListener('input', function (event) {
+            state.search = event.target.value.trim().toLowerCase();
+            renderFilteredViews();
+        });
+        document.getElementById('groupFilter').addEventListener('change', function (event) {
+            state.group = event.target.value;
+            renderFilteredViews();
+        });
+        document.getElementById('statusFilter').addEventListener('change', function (event) {
+            state.status = event.target.value;
+            renderFilteredViews();
+        });
+        document.getElementById('clearFilters').addEventListener('click', function () {
+            state.search = '';
+            state.group = '';
+            state.status = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('groupFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            renderFilteredViews();
+        });
+        window.addEventListener('hashchange', function () {
+            activateView(window.location.hash.slice(1) || 'analysis', false);
+        });
+    }
+
+    function initialize() {
+        document.getElementById('heroDescription').textContent = metadata.description || 'Explore how this product would need to change when customers, markets, regulation, operations, or competitors behave differently from today\'s assumptions.';
+        populateGroupFilter();
+        renderMetrics();
+        renderArchitecture();
+        renderMatrixTypePicker();
+        renderTriggers();
+        renderMethodMetadata();
+        renderFilteredViews();
+        wireEvents();
+        activateView(window.location.hash.slice(1) || 'analysis', false);
+    }
+
+    initialize();
+}());
+</script>
+<script>
+    const breadcrumbs_context = {
+  "breadcrumbs": [
+    {
+      "link": "../start/index.html",
+      "label": "Bertus Home"
+    },
+    {
+      "label": "Residuality Stress Test"
+    }
+  ]
+}
+;
+    const divId = "breadcrumbs";
+
+    function renderBreadcrumbs() {
+        const container = document.getElementById(divId);
+        if (!container) {
+            console.log('Breadcrumbs container with id "' + divId + '" not found.');
+            return;
+        }
+        container.innerHTML = '';
+        let html = '';
+        html += '<div class="breadcrumbs-container">';
+        if (breadcrumbs_context && breadcrumbs_context.breadcrumbs && breadcrumbs_context.breadcrumbs.length) {
+            breadcrumbs_context.breadcrumbs.forEach((crumb, index) => {
+                html += '<div class="breadcrumb">';
+                let suffix = index < breadcrumbs_context.breadcrumbs.length - 1 ? '&nbsp;&nbsp;>&nbsp;&nbsp;' : '';
+                if (crumb.link) {
+                    html += '<a href="' + crumb.link + '">' + crumb.label + '</a>';
+                } else {
+                    html += '<span>' + crumb.label + '</span>';
+                }
+                html += '<span>' + suffix + '</span>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    renderBreadcrumbs();
+</script>
+
+</body>
+</html>

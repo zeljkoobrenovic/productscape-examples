@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Record Industry Production Planner</title>
+    <style>
+    .page-type-badge {
+        display: inline-block;
+        padding: 2px 5px;
+        border-radius: 999px;
+        border: 1px dashed #989898;
+        text-transform: uppercase;
+        margin-right: 6px;
+        color: #8c8c8c;
+        font-size: 11px;
+    }
+</style>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <style>
+    .tab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+
+    .tab button {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 11px 16px;
+        margin-bottom: -1px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab button:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
+    }
+
+    .tab button:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+
+    .tab button.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .tabcontent {
+        display: none;
+        padding: 2px 2px;
+        animation: tabContentFade 0.2s ease;
+    }
+
+    @keyframes tabContentFade {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tab {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tab button {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 0;
+        }
+
+        .tab button.active {
+            border-bottom-color: #1d4ed8;
+        }
+    }
+</style>
+
+    <style>
+    .breadcrumbs-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        padding: 6px 4px;
+        font-size: 80%;
+        color: #5b6472;
+    }
+
+    .breadcrumb {
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #343434;
+    }
+</style>
+<script>
+    // Pages shown inside the start page's viewer get their section links,
+    // breadcrumbs and sibling-page icon strips from its sidebar and top bar,
+    // so hide their own.
+    if (window.self !== window.top) {
+        document.documentElement.classList.add('embedded');
+        // Keep links to other Productscape pages inside the viewer instead of a new
+        // browser tab, where they would show without the sidebar.
+        document.addEventListener('click', event => {
+            const link = event.target.closest && event.target.closest('a[target="_blank"]');
+            const href = link && link.getAttribute('href');
+            if (!href || href.startsWith('#') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.location.href = link.href;
+        }, true);
+    }
+</script>
+<style>
+    html.embedded .site-nav,
+    html.embedded #breadcrumbs,
+    html.embedded .image-tabs,
+    html.embedded .nav-strip,
+    html.embedded .channel-nav,
+    html.embedded .section-tabs {
+        display: none !important;
+    }
+</style>
+
+    <style>
+        body {
+            font-family: Vollkorn, Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .review-image {
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+            width: 400px;
+            margin: 10px;
+            padding: 10px
+        }
+
+        .review-image-small {
+            width: 100%;
+        }
+
+        .tab-image {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+        }
+
+        .tab-image-selected {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+            border-bottom: 4px solid blue;
+        }
+
+        .group {
+            margin-top: 2px;
+            margin-bottom: 40px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            vertical-align: top;
+        }
+
+        .kpi {
+            margin-top: -3px;
+            margin-bottom: -6px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border-top: 1px solid black;
+            border-bottom: 1px solid black;
+            vertical-align: top;
+            display: block;
+            background-color: #f0f0f0;
+        }
+
+        .step {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            display: inline-block;
+            width: 280px;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+            vertical-align: top;
+        }
+
+        .outcome {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 3px solid blue;
+            vertical-align: top;
+            font-size: 130%;
+            display: inline-block;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+        }
+
+        .step table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .customer-heading {
+            font-size: 50px;
+            margin-left: 20px;
+        }
+
+        .repo {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+        .aws {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+
+        .person {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: top;
+        }
+
+        .docs {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            vertical-align: top;
+        }
+
+        .number {
+            display: inline-block;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            margin: 8px;
+            width: 100px;
+        }
+
+        .dependency-icon {
+            height: 32px;
+            margin-left: 8px;
+            margin-right: 8px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            padding: 4px;
+            border-radius: 5px;
+        }
+
+        .kpi-title {
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-icon {
+            height: 50px;
+            padding: 0;
+            margin-bottom: 12px;
+        }
+
+        .triangle {
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 40px 0px 40px 80px;
+            border-color: transparent transparent transparent black;
+            transform: rotate(0deg);
+        }
+
+        .activity-summary {
+            margin: 14px 0;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #f8fafc;
+        }
+
+        .activity-stat {
+            display: inline-block;
+            margin-right: 18px;
+            min-width: 110px;
+        }
+
+        .activity-stat-value {
+            font-size: 30px;
+            color: #1d4ed8;
+        }
+
+        .activity-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .activity-table th {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-link {
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .activity-muted {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .activity-block {
+            margin-bottom: 8px;
+            padding-left: 10px;
+            border-left: 3px solid #d7dce1;
+        }
+
+        .activity-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 8px 8px 0;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background-color: #eef2f6;
+            font-size: 12px;
+        }
+
+        .activity-pill-highlight {
+            background-color: #dbeafe;
+            border: 1px solid #60a5fa;
+        }
+
+        .activity-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 4px;
+            border: 1px solid #d7dce1;
+            background-color: white;
+        }
+
+        .activity-icon-round {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .jobs-view-toggle {
+            display: inline-flex;
+            gap: 8px;
+            margin: 0 0 18px 24px;
+            padding: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            background-color: #f8fafc;
+        }
+
+        .jobs-view-button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            background-color: transparent;
+            color: #475569;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .jobs-view-button-active {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .job-summary-table {
+            margin: 24px;
+            font-size: 120%;
+        }
+
+        .job-detail-group {
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+
+        .job-detail-hero {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            object-fit: contain;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-step-image {
+            max-width: min(100%, 240px);
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-media-frame {
+            display: inline-block;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .comic-job {
+            margin: 20px 24px 36px 24px;
+            padding: 24px;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            background-color: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 8px 24px;
+        }
+
+        .comic-job-title {
+            color: #2563eb;
+            font-size: 220%;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .comic-job-media {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .comic-job-media img {
+            width: min(100%, 900px);
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 8px 28px;
+        }
+
+        .comic-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .comic-step {
+            width: 500px;
+            max-width: 100%;
+            padding: 18px;
+            border: 1px solid #d7dce1;
+            border-radius: 14px;
+            background-color: white;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 18px;
+        }
+
+        .comic-step-title {
+            color: #2563eb;
+            font-size: 135%;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .comic-step-media {
+            text-align: center;
+        }
+
+        .comic-step-media img {
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 4px 14px;
+        }
+        @media (max-width: 720px) {
+            #Header table, #Header tbody, #Header tr, #Header td,
+            #Home .doc table, #Home .doc tbody, #Home .doc tr, #Home .doc td {
+                display: block;
+                width: auto !important;
+                max-width: 100%;
+            }
+
+            #Header td > div, #Home .doc {
+                margin-left: 0 !important;
+            }
+
+            .customer-heading {
+                font-size: 32px;
+                overflow-wrap: anywhere;
+            }
+
+            .job-summary-table {
+                margin: 12px 0;
+                width: 100%;
+            }
+
+            .job-summary-table tr, .job-summary-table td {
+                display: block;
+                width: auto !important;
+            }
+
+            .job-summary-table tr {
+                margin-bottom: 20px;
+            }
+
+            .job-summary-table tr:first-child, .job-summary-table td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+</head>
+<body onload="initTab('HomeTab')" onhashchange="initTab('HomeTab')">
+<style>
+    .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        align-items: center;
+        margin: 2px 0 10px 0;
+        padding: 4px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-family: Ubuntu, Optima, Segoe, sans-serif;
+        font-size: 13px;
+    }
+    .site-nav a {
+        color: #6b7280;
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
+    .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
+</style>
+<nav class="site-nav" aria-label="Productscape sections">
+    <a href="../../start/index.html">Home</a>
+    <a href="../../customers/index.html" class="active" aria-current="page">Customers</a>
+    <a href="../../product-bricks/index.html">Product Bricks</a>
+    <a href="../../product-deployments/index.html">Products</a>
+    <a href="../../competition/index.html">Competition</a>
+    <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
+    <a href="../../residuality/index.html">Stress Test</a>
+    <a href="../../tutorial/index.html">Domain Tutorial</a>
+</nav>
+<div id="breadcrumbs" style="margin-left: 18px"></div>
+<script>
+    function resolveHashTabName() {
+        if (window.location.hash) {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+                return hash;
+            }
+        }
+
+        return '';
+    }
+
+    function resolveFallbackTabName(tabName) {
+        if (tabName && document.getElementById('tab_' + tabName) && document.getElementById('tab_content_' + tabName)) {
+            return tabName;
+        }
+
+        const firstTab = document.querySelector('.tablinks[id^="tab_"]');
+        if (firstTab) {
+            return firstTab.id.substring(4);
+        }
+
+        return '';
+    }
+
+    function initTab(tabName) {
+        setupTabAccessibility();
+        const resolvedTabName = resolveHashTabName() || resolveFallbackTabName(tabName);
+        openTab(resolvedTabName, { updateHistory: false });
+    }
+
+    // WAI-ARIA tab pattern: roles, aria-selected, and arrow-key navigation.
+    // Applied once; safe to call repeatedly.
+    function setupTabAccessibility() {
+        document.querySelectorAll('.tab').forEach(bar => {
+            if (bar.dataset.a11yReady) return;
+            bar.dataset.a11yReady = '1';
+            bar.setAttribute('role', 'tablist');
+            const buttons = Array.from(bar.querySelectorAll('.tablinks'));
+            buttons.forEach(btn => {
+                btn.setAttribute('role', 'tab');
+                const name = btn.id && btn.id.startsWith('tab_') ? btn.id.substring(4) : '';
+                if (name && document.getElementById('tab_content_' + name)) {
+                    btn.setAttribute('aria-controls', 'tab_content_' + name);
+                    const panel = document.getElementById('tab_content_' + name);
+                    panel.setAttribute('role', 'tabpanel');
+                }
+            });
+            bar.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                const current = buttons.indexOf(document.activeElement);
+                if (current === -1) return;
+                event.preventDefault();
+                const offset = event.key === 'ArrowRight' ? 1 : -1;
+                const next = buttons[(current + offset + buttons.length) % buttons.length];
+                next.focus();
+                next.click();
+            });
+        });
+    }
+
+    function openTab(tabName, options) {
+        const resolvedTabName = resolveFallbackTabName(tabName);
+        if (!resolvedTabName) {
+            return '';
+        }
+
+        const tabcontent = document.getElementsByClassName('tabcontent');
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = 'none';
+        }
+        const tablinks = document.getElementsByClassName('tablinks');
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(' active', '');
+            tablinks[i].setAttribute('aria-selected', 'false');
+        }
+
+        const shouldUpdateHistory = !options || options.updateHistory !== false;
+        if (shouldUpdateHistory && window.location.hash !== '#' + resolvedTabName) {
+            history.pushState({}, '', '#' + resolvedTabName);
+        }
+
+        document.getElementById('tab_content_' + resolvedTabName).style.display = 'block';
+        const activeTab = document.getElementById('tab_' + resolvedTabName);
+        activeTab.className += ' active';
+        activeTab.setAttribute('aria-selected', 'true');
+        // Overview pages name the open tab in their title, as the start page's sidebar does.
+        const heroTitle = document.querySelector('[data-follows-tab]');
+        if (heroTitle) {
+            if (!heroTitle.dataset.defaultTitle) heroTitle.dataset.defaultTitle = heroTitle.textContent;
+            heroTitle.textContent = activeTab.dataset.tabTitle || heroTitle.dataset.defaultTitle;
+        }
+        // A tab may describe itself; otherwise the page's own subtitle stays.
+        const heroSubtitle = document.querySelector('[data-follows-tab-subtitle]');
+        if (heroSubtitle) {
+            if (!heroSubtitle.dataset.defaultSubtitle) heroSubtitle.dataset.defaultSubtitle = heroSubtitle.textContent.trim();
+            heroSubtitle.textContent = activeTab.dataset.tabSubtitle || heroSubtitle.dataset.defaultSubtitle;
+        }
+        if (typeof window.afterOpenTab === 'function') {
+            window.afterOpenTab(resolvedTabName);
+        }
+
+        return resolvedTabName;
+    }
+
+    // In-page links to another tab (e.g. the top bar's Insights link on the
+    // Customers page) only change the hash; switch to that tab.
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.substring(1);
+        if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+            openTab(hash, {updateHistory: false});
+        }
+    });
+</script>
+
+
+<script>
+    const config = {"domains": [{"id": "stylemathot", "name": "StyleMath\u00f4t", "description": "StyleMath\u00f4t is the Artone group's printing company in Haarlem: it prints the centre labels, sleeves, inserts and special-edition packaging for the sister pressing plant Record Industry, and serves Dutch businesses, agencies and food brands with commercial and promotional print, personalised mailings, design and custom packaging such as chocolate wrappers, gift boxes and advent calendars."}]};
+    const all_customers = [{"id": "rimp", "name": "Record Industry Production Planner", "description": "Planner or order coordinator at Record Industry, the Artone group's vinyl pressing plant in Haarlem (44 presses, up to 15 million records a year). Orders the centre labels, sleeves and inserts for every pressing job from StyleMath\u00f4t \u2014 the plant's main print supplier and the source of most of StyleMath\u00f4t's revenue (60\u201365% from record sleeves, c. 2018).", "customerCount": [{"measures": "market", "estimate": "74", "unit": "vinyl pressing plants", "scope": "Europe, 2026", "basis": "sourced", "note": "Operational pressing plants in Europe (162 worldwide) as reported by a secondary statistics page citing the Making Vinyl industry census, which was not fetched directly. These are the possible buyers of record print; StyleMath\u00f4t serves only the in-group plant.", "sourceTitle": "Vinyl pressing capacity statistics 2026 (Voxbooster, citing Making Vinyl census)", "sourceUrl": "https://voxbooster.com/blog/vinyl-pressing-capacity-statistics-2026/"}, {"measures": "served", "estimate": "1", "unit": "vinyl pressing plant (Record Industry, in-group)", "scope": "Haarlem, Netherlands, 2026", "basis": "estimate", "note": "A single captive customer by definition: the group's own plant, which states it has 43 presses and makes 40,000\u201360,000 records a day; the number of individual planners there is not published.", "sourceTitle": "Record Industry", "sourceUrl": "https://www.recordindustry.com/"}], "icon": "customer-rimp-portrait.jpg", "careAbout": ["Labels and sleeves at the plant before the press slot", "Labels that survive the heat of pressing", "Not re-keying specs and dates twice", "Knowing early when a part will be late"], "winsThem": ["A print shop that sees the pressing schedule", "One job feed for labels, sleeves and inserts", "Parts-ready signals per pressing job"], "theirFear": ["A press standing idle because labels are missing", "A whole run scrapped because a label blistered", "Record Store Day peaks swamping the printer"], "jobsToBeDone": [{"id": "parts", "name": "Have print parts ready for every pressing job", "whatItIs": "Getting labels, sleeves and inserts for each pressing job printed, converted and delivered before pressing and assembly.", "outcome": "No press slot or assembly lost to missing or faulty print parts.", "steps": [{"step": "Hand over the job", "description": "Pass the job's title, format, label size, sleeve type and needed-by date to the printer.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Pressing job feed and spec mapping"}], "media": []}, {"step": "Follow readiness", "description": "See whether files are approved and parts printed.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Parts readiness per job"}, {"id": "reorder-and-follow-orders", "name": "Reorder and Follow Orders", "howItSupports": "Job status"}], "media": []}, {"step": "Receive and assemble", "description": "Receive complete parts for sleeving and packing.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Delivery to the plant"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-rimp-parts.png", "title": "Record Industry Production Planner JTBD infographic: Have print parts ready for every pressing job", "alt": "Enterprise infographic for the job \"Have print parts ready for every pressing job\" for customer \"Record Industry Production Planner\"."}]}, {"id": "special", "name": "Deliver special editions the plant has promised", "whatItIs": "Coordinating premium packaging and numbered extras the plant sold to a label as part of a special edition.", "outcome": "Special editions assembled on the promised date.", "steps": [{"step": "Specify the edition", "description": "Agree packaging, finishes and extras.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Design and tooling"}], "media": []}, {"step": "Get parts produced", "description": "Follow proofs, finishing and converting.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Proof, finishing and converting"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-rimp-special.png", "title": "Record Industry Production Planner JTBD infographic: Deliver special editions the plant has promised", "alt": "Enterprise infographic for the job \"Deliver special editions the plant has promised\" for customer \"Record Industry Production Planner\"."}]}], "customerJourneyStories": [{"id": "journey-rimp-connected-printer", "name": "From e-mailed print orders to a connected parts feed", "linkedJobIds": ["parts", "special"], "summary": "The pressing plant's planner moves from e-mail and spreadsheets to a shared job feed with its sister printer.", "stages": [{"stage": "Trigger", "narrative": "A pressing slot is lost because labels for a rush Record Store Day title were not printed; the planner learns about it on the morning of the run.", "media": []}, {"stage": "Discovery", "narrative": "The planner and StyleMath\u00f4t's print manager list how many jobs are re-keyed and how many dates change after the order is placed.", "media": []}, {"stage": "Evaluation", "narrative": "They compare options: keep e-mail, give StyleMath\u00f4t read access to the plant schedule, or build a job feed with parts-ready signals.", "media": []}, {"stage": "Trial", "narrative": "A pilot feeds new pressing jobs for 7\" singles into StyleMath\u00f4t automatically and returns parts-ready signals.", "media": []}, {"stage": "Engagement", "narrative": "All pressing jobs flow through the feed; the plant's scheduler only releases jobs whose labels are ready.", "media": []}, {"stage": "Retention", "narrative": "Fewer idle presses and no blistered-label runs keep the feed in place; special editions are added next.", "media": []}], "media": [{"type": "image", "src": "media/journey-rimp-rimp-connected-printer.png", "title": "Record Industry Production Planner customer journey: From e-mailed print orders to a connected parts feed", "alt": "Enterprise journey storyboard for \"From e-mailed print orders to a connected parts feed\" for customer \"Record Industry Production Planner\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "rimp-co", "name": "Pressing jobs with parts ready on time", "description": "Share of pressing jobs whose labels, sleeves and inserts are at the plant before the press slot (modeled).", "unit": "%", "currentValue": "93", "icon": "kpi-rimp-rimp-co.png", "children": []}, "branches": [{"id": "rimp-co-a", "name": "Parts on time", "description": "Parts on time (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-rimp-rimp-co-a.png", "children": [{"id": "rimp-co-a1", "name": "Labels on time", "description": "Labels on time (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-rimp-rimp-co-a1.png", "children": [{"id": "rimp-co-a1x", "name": "Label artwork approved on time", "description": "Label artwork approved on time (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-rimp-rimp-co-a1x.png", "children": []}, {"id": "rimp-co-a1y", "name": "Label jobs printed within plan", "description": "Label jobs printed within plan (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-rimp-rimp-co-a1y.png", "children": []}]}, {"id": "rimp-co-a2", "name": "Sleeves and inserts on time", "description": "Sleeves and inserts on time (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-rimp-rimp-co-a2.png", "children": [{"id": "rimp-co-a2x", "name": "Sleeve proofs approved on time", "description": "Sleeve proofs approved on time (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-rimp-rimp-co-a2x.png", "children": []}, {"id": "rimp-co-a2y", "name": "Converting completed within plan", "description": "Converting completed within plan (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-rimp-rimp-co-a2y.png", "children": []}]}]}, {"id": "rimp-co-b", "name": "Parts right first time", "description": "Parts right first time (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-rimp-rimp-co-b.png", "children": [{"id": "rimp-co-b1", "name": "Label quality in the press", "description": "Label quality in the press (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-rimp-rimp-co-b1.png", "children": [{"id": "rimp-co-b1x", "name": "Label blister or discolour rate", "description": "Label blister or discolour rate (modeled assumption).", "unit": "%", "currentValue": "0.4", "icon": "kpi-rimp-rimp-co-b1x.png", "children": []}, {"id": "rimp-co-b1y", "name": "Wrong label size or side", "description": "Wrong label size or side (modeled assumption).", "unit": "%", "currentValue": "0.2", "icon": "kpi-rimp-rimp-co-b1y.png", "children": []}]}, {"id": "rimp-co-b2", "name": "Packaging fit", "description": "Packaging fit (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-rimp-rimp-co-b2.png", "children": [{"id": "rimp-co-b2x", "name": "Sleeve dimension faults", "description": "Sleeve dimension faults (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-rimp-rimp-co-b2x.png", "children": []}, {"id": "rimp-co-b2y", "name": "Incomplete part deliveries", "description": "Incomplete part deliveries (modeled assumption).", "unit": "%", "currentValue": "1.5", "icon": "kpi-rimp-rimp-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "rimp-bo", "name": "Group print volume retained in-house", "description": "Share of Record Industry's print parts produced by StyleMath\u00f4t rather than bought elsewhere (modeled).", "unit": "%", "currentValue": "85", "icon": "kpi-rimp-rimp-bo.png", "children": []}, "branches": [{"id": "rimp-bo-a", "name": "Plant print throughput", "description": "Plant print throughput (modeled assumption).", "unit": "jobs/yr", "currentValue": "13000", "icon": "kpi-rimp-rimp-bo-a.png", "children": [{"id": "rimp-bo-a1", "name": "Label jobs per year", "description": "Label jobs per year (modeled assumption).", "unit": "count", "currentValue": "8000", "icon": "kpi-rimp-rimp-bo-a1.png", "children": []}, {"id": "rimp-bo-a2", "name": "Sleeve designs per year", "description": "Sleeve designs per year (modeled assumption).", "unit": "count", "currentValue": "5000", "icon": "kpi-rimp-rimp-bo-a2.png", "children": []}]}, {"id": "rimp-bo-b", "name": "Cost to serve the plant", "description": "Cost to serve the plant (modeled assumption).", "unit": "%", "currentValue": "100", "icon": "kpi-rimp-rimp-bo-b.png", "children": [{"id": "rimp-bo-b1", "name": "Jobs re-keyed manually", "description": "Jobs re-keyed manually (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-rimp-rimp-bo-b1.png", "children": []}, {"id": "rimp-bo-b2", "name": "Make-ready hours per job", "description": "Make-ready hours per job (modeled assumption).", "unit": "hours", "currentValue": "0.6", "icon": "kpi-rimp-rimp-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Make print parts never the reason a press stands still.", "timeHorizons": {"year1": {"focus": "Connect the job feed", "productTheme": "Pressing jobs flow into the print ERP automatically", "customerKPI": {"northStar": "Parts on time", "supporting": ["Labels on time", "Label jobs printed within plan"]}, "businessKPI": {"northStar": "Cost to serve the plant", "revenueStreams": ["Intercompany print revenue"], "supporting": ["Jobs re-keyed manually"]}, "milestones": ["Pressing job feed live for all formats", "Parts-ready API used by the plant scheduler"]}, "year3": {"focus": "Right first time", "productTheme": "Template-driven preflight and heat-safe label checks", "customerKPI": {"northStar": "Parts right first time", "supporting": ["Label blister or discolour rate", "Sleeve dimension faults"]}, "businessKPI": {"northStar": "Plant print throughput", "revenueStreams": ["Intercompany print revenue", "Special-edition packaging"], "supporting": ["Make-ready hours per job"]}, "milestones": ["Automated label template checks", "Ganged label imposition by pressing date"]}, "year5": {"focus": "One production plan", "productTheme": "Printer and plant plan jointly around release dates", "customerKPI": {"northStar": "Pressing jobs with parts ready on time", "supporting": ["Parts on time", "Parts right first time"]}, "businessKPI": {"northStar": "Group print volume retained in-house", "revenueStreams": ["Intercompany print revenue", "Special-edition packaging"], "supporting": ["Plant print throughput"]}, "milestones": ["Joint capacity view for peak seasons"]}}}, "domain": "Music Packaging Customers"}, {"id": "lbpm", "name": "Label Production Manager", "description": "Production or product manager at an independent or major label (or an artist's team) who specifies and approves the sleeves, gatefolds, boxes and inserts for vinyl releases pressed at Record Industry, often for limited and special editions. Rarely contracts StyleMath\u00f4t directly; the print comes bundled with the pressing order.", "customerCount": [{"measures": "market", "estimate": "~6,000", "unit": "independent music companies plus the 3 major label groups", "scope": "Europe, 2026", "basis": "estimate", "note": "IMPALA's 6,000+ independent companies and associations in Europe plus the three majors; only a fraction press vinyl at Record Industry, so this is the outer market, not StyleMath\u00f4t's client count.", "sourceTitle": "Stats - IMPALA", "sourceUrl": "https://impalamusic.org/stats-2/"}, {"measures": "served", "estimate": "up to ~600", "unit": "independent artists and labels, plus the 3 major label groups", "scope": "Record Industry clients, 2026", "basis": "estimate", "note": "Upper bound: labels reach StyleMath\u00f4t through Record Industry, which artone.com says works with all majors and 600+ independent artists and labels; not every pressing order includes StyleMath\u00f4t print. The c. 2018 Heidelberg story reports about 5,000 different sleeves and 8,000+ labels a year.", "sourceTitle": "Manufacturing - Artone", "sourceUrl": "https://www.artone.com/services/manufacturing"}], "icon": "customer-lbpm-portrait.jpg", "careAbout": ["Packaging that looks exactly as designed", "Clear specs and templates", "Fast proof approvals", "Special finishes without blowing the budget"], "winsThem": ["Foils, embossing, tip-on sleeves and boxes from one place", "Templates that remove guesswork", "Proofs that match the final print"], "theirFear": ["A colour shift on a famous cover", "A numbered edition with duplicate numbers", "Packaging that delays the release"], "jobsToBeDone": [{"id": "pack", "name": "Get a release's packaging produced as designed", "whatItIs": "Turning artwork into printed and converted sleeves, labels and extras for a vinyl release.", "outcome": "Packaging approved first time and delivered with the pressing.", "steps": [{"step": "Prepare artwork", "description": "Use templates and specs to deliver files.", "streamsNeeded": [{"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Templates, upload and preflight"}], "media": []}, {"step": "Approve proofs", "description": "Check colour and finishes.", "streamsNeeded": [{"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Proof approval"}, {"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Hard proofs for colour-critical work"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-lbpm-pack.png", "title": "Label Production Manager JTBD infographic: Get a release's packaging produced as designed", "alt": "Enterprise infographic for the job \"Get a release's packaging produced as designed\" for customer \"Label Production Manager\"."}]}, {"id": "edition", "name": "Create a special edition collectors want", "whatItIs": "Designing premium packaging and numbered extras for limited editions.", "outcome": "Sell-out editions with no packaging complaints.", "steps": [{"step": "Choose formats and finishes", "description": "Pick gatefold, tip-on, box, foil, embossing.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Structural design and finishes"}], "media": []}, {"step": "Number and personalise", "description": "Add numbered inserts and download cards.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Numbering and digital print"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-lbpm-edition.png", "title": "Label Production Manager JTBD infographic: Create a special edition collectors want", "alt": "Enterprise infographic for the job \"Create a special edition collectors want\" for customer \"Label Production Manager\"."}]}], "customerJourneyStories": [{"id": "journey-lbpm-premium-packaging", "name": "From standard jacket to premium edition", "linkedJobIds": ["pack", "edition"], "summary": "A label production manager upgrades from standard sleeves to premium special editions.", "stages": [{"stage": "Trigger", "narrative": "Fans and retailers ask for a deluxe edition of a strong catalogue title; the standard jacket feels too plain.", "media": []}, {"stage": "Discovery", "narrative": "The production manager browses Record Industry's print options: gatefolds, tip-on sleeves, slipcases, foils and boxes.", "media": []}, {"stage": "Evaluation", "narrative": "They compare price per unit, lead time and examples, and ask whether premium packaging moves the pressing date.", "media": []}, {"stage": "Trial", "narrative": "A first tip-on gatefold with gold foil is proofed and printed alongside the pressing.", "media": []}, {"stage": "Engagement", "narrative": "The label uses the templates and proof viewer for every release and sends special editions to the same plant.", "media": []}, {"stage": "Retention", "narrative": "Editions without packaging complaints and a reliable assembly date make premium packaging the label's default for limited runs.", "media": []}], "media": [{"type": "image", "src": "media/journey-lbpm-lbpm-premium-packaging.png", "title": "Label Production Manager customer journey: From standard jacket to premium edition", "alt": "Enterprise journey storyboard for \"From standard jacket to premium edition\" for customer \"Label Production Manager\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "lbpm-co", "name": "Releases packaged as designed and on time", "description": "Share of releases whose packaging is approved first time and ready for assembly on time (modeled).", "unit": "%", "currentValue": "84", "icon": "kpi-lbpm-lbpm-co.png", "children": []}, "branches": [{"id": "lbpm-co-a", "name": "Design fidelity", "description": "Design fidelity (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-lbpm-lbpm-co-a.png", "children": [{"id": "lbpm-co-a1", "name": "Colour accuracy", "description": "Colour accuracy (modeled assumption).", "unit": "%", "currentValue": "94", "icon": "kpi-lbpm-lbpm-co-a1.png", "children": [{"id": "lbpm-co-a1x", "name": "Proofs approved first round", "description": "Proofs approved first round (modeled assumption).", "unit": "%", "currentValue": "78", "icon": "kpi-lbpm-lbpm-co-a1x.png", "children": []}, {"id": "lbpm-co-a1y", "name": "Colour complaints per 100 jobs", "description": "Colour complaints per 100 jobs (modeled assumption).", "unit": "count", "currentValue": "1.2", "icon": "kpi-lbpm-lbpm-co-a1y.png", "children": []}]}, {"id": "lbpm-co-a2", "name": "Finish quality", "description": "Finish quality (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-lbpm-lbpm-co-a2.png", "children": [{"id": "lbpm-co-a2x", "name": "Foil and embossing defects", "description": "Foil and embossing defects (modeled assumption).", "unit": "%", "currentValue": "0.8", "icon": "kpi-lbpm-lbpm-co-a2x.png", "children": []}, {"id": "lbpm-co-a2y", "name": "Numbering errors", "description": "Numbering errors (modeled assumption).", "unit": "%", "currentValue": "0.1", "icon": "kpi-lbpm-lbpm-co-a2y.png", "children": []}]}]}, {"id": "lbpm-co-b", "name": "Packaging lead time", "description": "Packaging lead time (modeled assumption).", "unit": "%", "currentValue": "86", "icon": "kpi-lbpm-lbpm-co-b.png", "children": [{"id": "lbpm-co-b1", "name": "Approval speed", "description": "Approval speed (modeled assumption).", "unit": "%", "currentValue": "82", "icon": "kpi-lbpm-lbpm-co-b1.png", "children": [{"id": "lbpm-co-b1x", "name": "Days from proof to approval", "description": "Days from proof to approval (modeled assumption).", "unit": "days", "currentValue": "4", "icon": "kpi-lbpm-lbpm-co-b1x.png", "children": []}, {"id": "lbpm-co-b1y", "name": "Proof rounds per job", "description": "Proof rounds per job (modeled assumption).", "unit": "count", "currentValue": "1.4", "icon": "kpi-lbpm-lbpm-co-b1y.png", "children": []}]}, {"id": "lbpm-co-b2", "name": "Production speed", "description": "Production speed (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-lbpm-lbpm-co-b2.png", "children": [{"id": "lbpm-co-b2x", "name": "Special packaging lead time", "description": "Special packaging lead time (modeled assumption).", "unit": "days", "currentValue": "15", "icon": "kpi-lbpm-lbpm-co-b2x.png", "children": []}, {"id": "lbpm-co-b2y", "name": "Packaging-caused release delays", "description": "Packaging-caused release delays (modeled assumption).", "unit": "%", "currentValue": "3", "icon": "kpi-lbpm-lbpm-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "lbpm-bo", "name": "Premium packaging share of music print", "description": "Share of music print revenue from special-edition packaging (modeled).", "unit": "%", "currentValue": "22", "icon": "kpi-lbpm-lbpm-bo.png", "children": []}, "branches": [{"id": "lbpm-bo-a", "name": "Premium adoption", "description": "Premium adoption (modeled assumption).", "unit": "%", "currentValue": "30", "icon": "kpi-lbpm-lbpm-bo-a.png", "children": [{"id": "lbpm-bo-a1", "name": "Releases with premium finishes", "description": "Releases with premium finishes (modeled assumption).", "unit": "%", "currentValue": "28", "icon": "kpi-lbpm-lbpm-bo-a1.png", "children": []}, {"id": "lbpm-bo-a2", "name": "Repeat premium customers", "description": "Repeat premium customers (modeled assumption).", "unit": "%", "currentValue": "60", "icon": "kpi-lbpm-lbpm-bo-a2.png", "children": []}]}, {"id": "lbpm-bo-b", "name": "Premium margin", "description": "Premium margin (modeled assumption).", "unit": "%", "currentValue": "25", "icon": "kpi-lbpm-lbpm-bo-b.png", "children": [{"id": "lbpm-bo-b1", "name": "Gross margin on special packaging", "description": "Gross margin on special packaging (modeled assumption).", "unit": "%", "currentValue": "32", "icon": "kpi-lbpm-lbpm-bo-b1.png", "children": []}, {"id": "lbpm-bo-b2", "name": "Tooling reuse rate", "description": "Tooling reuse rate (modeled assumption).", "unit": "%", "currentValue": "45", "icon": "kpi-lbpm-lbpm-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Let any label make a collector-grade package without becoming a print expert.", "timeHorizons": {"year1": {"focus": "Clear specs and fast proofs", "productTheme": "Templates and online proof approval for music packaging", "customerKPI": {"northStar": "Approval speed", "supporting": ["Proofs approved first round", "Days from proof to approval"]}, "businessKPI": {"northStar": "Premium adoption", "revenueStreams": ["Special-edition packaging"], "supporting": ["Releases with premium finishes"]}, "milestones": ["Template library for all sleeve types", "Online proof approval for labels"]}, "year3": {"focus": "Premium without delays", "productTheme": "Finishing and converting capacity planned with pressing", "customerKPI": {"northStar": "Packaging lead time", "supporting": ["Special packaging lead time", "Packaging-caused release delays"]}, "businessKPI": {"northStar": "Premium packaging share of music print", "revenueStreams": ["Special-edition packaging", "Intercompany print revenue"], "supporting": ["Repeat premium customers"]}, "milestones": ["Finishing capacity reserved in peak seasons"]}, "year5": {"focus": "Collector-grade by default", "productTheme": "Configurable premium options priced in the pressing quote", "customerKPI": {"northStar": "Releases packaged as designed and on time", "supporting": ["Design fidelity", "Colour accuracy"]}, "businessKPI": {"northStar": "Premium margin", "revenueStreams": ["Special-edition packaging"], "supporting": ["Tooling reuse rate", "Gross margin on special packaging"]}, "milestones": ["Premium options in Record Industry's online quote tool"]}}}, "domain": "Music Packaging Customers"}, {"id": "bmkt", "name": "SME Marketing Manager", "description": "Marketing or communications manager at a Dutch small or medium business who buys folders, brochures, direct mail, corporate identity print, banners and promotional items \u2014 the commercial print that StyleMath\u00f4t names as its core business, in runs from one to tens of thousands.", "customerCount": [{"measures": "market", "estimate": "~69,000", "unit": "Dutch businesses with 10\u2013249 people working", "scope": "Netherlands, Q4 2026", "basis": "estimate", "note": "CBS count of businesses with 0\u2013250 people (2,446,580) minus those with 1\u20139 (2,378,020) = 68,560; excludes the ~2.4 million micro-firms, which buy little commercial print.", "sourceTitle": "CBS StatLine \u2013 Bedrijven; bedrijfstak (81589NED)", "sourceUrl": "https://www.cbs.nl/nl-nl/cijfers/detail/81589NED"}], "icon": "customer-bmkt-portrait.jpg", "careAbout": ["Campaign material on time", "A complete quote with no surprises", "A contact person who thinks along", "Print that looks premium"], "winsThem": ["A fixed contact person instead of a service desk", "Design, DTP and print in one place", "Personalised mailings handled end to end"], "theirFear": ["Missing a campaign date", "Extras on the invoice", "Data-protection trouble with mailing lists"], "jobsToBeDone": [{"id": "campaign", "name": "Get campaign print out on time and on budget", "whatItIs": "Producing folders, mailings, banners and promotional items for a campaign or event.", "outcome": "Everything delivered by the campaign date at the quoted price.", "steps": [{"step": "Brief and quote", "description": "Describe the items and get a complete quote.", "streamsNeeded": [{"id": "run-a-promotional-print-campaign", "name": "Run a Promotional Print Campaign", "howItSupports": "Estimating with variants"}], "media": []}, {"step": "Supply or design files", "description": "Send files or let the studio design.", "streamsNeeded": [{"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Upload, preflight, studio"}], "media": []}, {"step": "Produce and deliver", "description": "Print, personalise and deliver.", "streamsNeeded": [{"id": "run-a-promotional-print-campaign", "name": "Run a Promotional Print Campaign", "howItSupports": "Personalisation, print and delivery"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-bmkt-campaign.png", "title": "SME Marketing Manager JTBD infographic: Get campaign print out on time and on budget", "alt": "Enterprise infographic for the job \"Get campaign print out on time and on budget\" for customer \"SME Marketing Manager\"."}]}, {"id": "brand", "name": "Keep the company's printed identity consistent", "whatItIs": "Reordering stationery, folders and brand items that match the corporate identity.", "outcome": "Consistent brand print without effort.", "steps": [{"step": "Reorder standard items", "description": "Reorder from the portal.", "streamsNeeded": [{"id": "reorder-and-follow-orders", "name": "Reorder and Follow Orders", "howItSupports": "Customer item catalogue"}], "media": []}, {"step": "Update the identity", "description": "Refresh templates with the studio.", "streamsNeeded": [{"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Studio and approval"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-bmkt-brand.png", "title": "SME Marketing Manager JTBD infographic: Keep the company's printed identity consistent", "alt": "Enterprise infographic for the job \"Keep the company's printed identity consistent\" for customer \"SME Marketing Manager\"."}]}], "customerJourneyStories": [{"id": "journey-bmkt-one-partner", "name": "From online printer to a print partner", "linkedJobIds": ["campaign", "brand"], "summary": "A marketing manager tired of online-printer misprints chooses a local partner.", "stages": [{"stage": "Trigger", "narrative": "A trade-fair mailing printed by an online printer arrives late with wrong colours; the manager has nobody to call.", "media": []}, {"stage": "Discovery", "narrative": "A colleague recommends a Haarlem print shop with a fixed contact person; the manager looks at the inspiration page and certifications.", "media": []}, {"stage": "Evaluation", "narrative": "They compare StyleMath\u00f4t's complete quote with online prices and weigh the studio, personalisation and climate-neutral print.", "media": []}, {"stage": "Trial", "narrative": "A personalised mailing is produced with the studio's help and arrives on time.", "media": []}, {"stage": "Engagement", "narrative": "Stationery and folders are set up in Mijn StyleMath\u00f4t for reorders; campaigns go to the contact person.", "media": []}, {"stage": "Retention", "narrative": "Reliable delivery and a contact person who knows the brand keep the account, despite cheaper online prices.", "media": []}], "media": [{"type": "image", "src": "media/journey-bmkt-bmkt-one-partner.png", "title": "SME Marketing Manager customer journey: From online printer to a print partner", "alt": "Enterprise journey storyboard for \"From online printer to a print partner\" for customer \"SME Marketing Manager\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "bmkt-co", "name": "Campaigns delivered as planned", "description": "Share of campaign print delivered complete, on time and on budget (modeled).", "unit": "%", "currentValue": "91", "icon": "kpi-bmkt-bmkt-co.png", "children": []}, "branches": [{"id": "bmkt-co-a", "name": "On time", "description": "On time (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-bmkt-bmkt-co-a.png", "children": [{"id": "bmkt-co-a1", "name": "Delivery reliability", "description": "Delivery reliability (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-bmkt-bmkt-co-a1.png", "children": [{"id": "bmkt-co-a1x", "name": "Delivered on promised date", "description": "Delivered on promised date (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-bmkt-bmkt-co-a1x.png", "children": []}, {"id": "bmkt-co-a1y", "name": "Complete first delivery", "description": "Complete first delivery (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-bmkt-bmkt-co-a1y.png", "children": []}]}, {"id": "bmkt-co-a2", "name": "Speed", "description": "Speed (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-bmkt-bmkt-co-a2.png", "children": [{"id": "bmkt-co-a2x", "name": "Days from approval to delivery", "description": "Days from approval to delivery (modeled assumption).", "unit": "days", "currentValue": "6", "icon": "kpi-bmkt-bmkt-co-a2x.png", "children": []}, {"id": "bmkt-co-a2y", "name": "Quote turnaround", "description": "Quote turnaround (modeled assumption).", "unit": "hours", "currentValue": "24", "icon": "kpi-bmkt-bmkt-co-a2y.png", "children": []}]}]}, {"id": "bmkt-co-b", "name": "On budget and right", "description": "On budget and right (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-bmkt-bmkt-co-b.png", "children": [{"id": "bmkt-co-b1", "name": "Price certainty", "description": "Price certainty (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-bmkt-bmkt-co-b1.png", "children": [{"id": "bmkt-co-b1x", "name": "Invoice equals quote", "description": "Invoice equals quote (modeled assumption).", "unit": "%", "currentValue": "94", "icon": "kpi-bmkt-bmkt-co-b1x.png", "children": []}, {"id": "bmkt-co-b1y", "name": "Unplanned extras per job", "description": "Unplanned extras per job (modeled assumption).", "unit": "EUR", "currentValue": "15", "icon": "kpi-bmkt-bmkt-co-b1y.png", "children": []}]}, {"id": "bmkt-co-b2", "name": "Print quality", "description": "Print quality (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-bmkt-bmkt-co-b2.png", "children": [{"id": "bmkt-co-b2x", "name": "Reprints due to errors", "description": "Reprints due to errors (modeled assumption).", "unit": "%", "currentValue": "1", "icon": "kpi-bmkt-bmkt-co-b2x.png", "children": []}, {"id": "bmkt-co-b2y", "name": "Personalisation errors", "description": "Personalisation errors (modeled assumption).", "unit": "%", "currentValue": "0.1", "icon": "kpi-bmkt-bmkt-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "bmkt-bo", "name": "Commercial print revenue retained", "description": "Year-on-year revenue retained from existing commercial accounts (modeled).", "unit": "%", "currentValue": "92", "icon": "kpi-bmkt-bmkt-bo.png", "children": []}, "branches": [{"id": "bmkt-bo-a", "name": "Account loyalty", "description": "Account loyalty (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-bmkt-bmkt-bo-a.png", "children": [{"id": "bmkt-bo-a1", "name": "Accounts ordering again within 12 months", "description": "Accounts ordering again within 12 months (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-bmkt-bmkt-bo-a1.png", "children": []}, {"id": "bmkt-bo-a2", "name": "Accounts using the portal", "description": "Accounts using the portal (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-bmkt-bmkt-bo-a2.png", "children": []}]}, {"id": "bmkt-bo-b", "name": "Account growth", "description": "Account growth (modeled assumption).", "unit": "%", "currentValue": "10", "icon": "kpi-bmkt-bmkt-bo-b.png", "children": [{"id": "bmkt-bo-b1", "name": "Accounts using design services", "description": "Accounts using design services (modeled assumption).", "unit": "%", "currentValue": "25", "icon": "kpi-bmkt-bmkt-bo-b1.png", "children": []}, {"id": "bmkt-bo-b2", "name": "Accounts buying personalisation", "description": "Accounts buying personalisation (modeled assumption).", "unit": "%", "currentValue": "15", "icon": "kpi-bmkt-bmkt-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "A print partner who thinks along, at a price that holds.", "timeHorizons": {"year1": {"focus": "Price certainty", "productTheme": "Faster complete quotes and fewer extras", "customerKPI": {"northStar": "On budget and right", "supporting": ["Invoice equals quote", "Quote turnaround"]}, "businessKPI": {"northStar": "Account loyalty", "revenueStreams": ["Commercial print"], "supporting": ["Accounts ordering again within 12 months"]}, "milestones": ["Quote variants in one document", "Preflight feedback within the hour"]}, "year3": {"focus": "Self-service for repeats", "productTheme": "Portal reorders and status for standard items", "customerKPI": {"northStar": "On time", "supporting": ["Delivered on promised date", "Days from approval to delivery"]}, "businessKPI": {"northStar": "Commercial print revenue retained", "revenueStreams": ["Commercial print", "Design and DTP"], "supporting": ["Accounts using the portal"]}, "milestones": ["Portal set-up for all repeat items"]}, "year5": {"focus": "Campaign partner", "productTheme": "Design, personalisation and print as one service", "customerKPI": {"northStar": "Campaigns delivered as planned", "supporting": ["Delivery reliability", "Price certainty"]}, "businessKPI": {"northStar": "Account growth", "revenueStreams": ["Commercial print", "Design and DTP", "Personalised print"], "supporting": ["Accounts using design services", "Accounts buying personalisation"]}, "milestones": ["Campaign packages combining studio, data and print"]}}}, "domain": "Commercial and Packaging Customers"}, {"id": "fpkg", "name": "Confectionery Packaging Buyer", "description": "Purchasing or packaging manager at a chocolate, confectionery or bakery brand that buys printed wrappers, gift boxes, seasonal packaging (Easter, Christmas, advent calendars) and counter displays. Needs a supplier certified for food-safety (FSSC 22000) and FSC.", "customerCount": [{"measures": "market", "estimate": "~100 (~855 incl. micro-firms)", "unit": "Dutch chocolate, confectionery, biscuit and cake manufacturers", "scope": "Netherlands, Q4 2026", "basis": "estimate", "note": "CBS SBI 10822 chocolate and confectionery (400 firms, 40 with 10+ people) plus SBI 1072 biscuit and cake industry (455 firms, 60 with 10+ people); artisan bakeries (SBI 1071, 4,140) are excluded.", "sourceTitle": "CBS StatLine \u2013 Bedrijven; bedrijfstak (81589NED)", "sourceUrl": "https://www.cbs.nl/nl-nl/cijfers/detail/81589NED"}], "icon": "customer-fpkg-portrait.jpg", "careAbout": ["Food-safety compliance they can show auditors", "Packaging that runs on their packing line", "Seasonal deadlines", "Sustainable materials"], "winsThem": ["FSSC 22000 and FSC certification", "Chocolate wrappers as a recognised niche", "Small and medium runs for seasonal items"], "theirFear": ["A recall because of packaging", "A season missed", "Packaging that jams the wrapping machine"], "jobsToBeDone": [{"id": "season", "name": "Get seasonal packaging ready for the selling season", "whatItIs": "Producing wrappers, gift boxes and advent calendars for Easter, Sinterklaas and Christmas.", "outcome": "Compliant packaging at the packing line before the season starts.", "steps": [{"step": "Specify packaging", "description": "Define materials, finishes and quantities.", "streamsNeeded": [{"id": "produce-food-safe-confectionery-packaging", "name": "Produce Food-Safe Confectionery Packaging", "howItSupports": "Food-safe specification"}, {"id": "create-branded-gift-and-display-packaging", "name": "Create Branded Gift and Display Packaging", "howItSupports": "Structural design"}], "media": []}, {"step": "Approve and produce", "description": "Approve proofs and get the run produced.", "streamsNeeded": [{"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Proofs"}, {"id": "produce-food-safe-confectionery-packaging", "name": "Produce Food-Safe Confectionery Packaging", "howItSupports": "Production and trace"}], "media": []}, {"step": "Prove compliance", "description": "Receive declarations for audits.", "streamsNeeded": [{"id": "produce-food-safe-confectionery-packaging", "name": "Produce Food-Safe Confectionery Packaging", "howItSupports": "Compliance declaration"}, {"id": "print-responsibly-and-prove-it", "name": "Print Responsibly and Prove It", "howItSupports": "FSC and footprint"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-fpkg-season.png", "title": "Confectionery Packaging Buyer JTBD infographic: Get seasonal packaging ready for the selling season", "alt": "Enterprise infographic for the job \"Get seasonal packaging ready for the selling season\" for customer \"Confectionery Packaging Buyer\"."}]}], "customerJourneyStories": [{"id": "journey-fpkg-certified-supplier", "name": "Qualifying a certified packaging printer", "linkedJobIds": ["season"], "summary": "A confectionery brand qualifies StyleMath\u00f4t as a packaging supplier.", "stages": [{"stage": "Trigger", "narrative": "A retailer's audit asks for food-safety evidence for all packaging suppliers; the current printer cannot provide it.", "media": []}, {"stage": "Discovery", "narrative": "The buyer searches for FSSC 22000-certified printers in the region and finds StyleMath\u00f4t, which lists chocolate wrappers as a niche product.", "media": []}, {"stage": "Evaluation", "narrative": "Quality reviews certificates, materials and traceability; purchasing compares unit prices and seasonal capacity.", "media": []}, {"stage": "Trial", "narrative": "A first Easter wrapper is produced with declarations; the buyer checks how it runs on the wrapping line.", "media": []}, {"stage": "Engagement", "narrative": "Seasonal ranges are planned with StyleMath\u00f4t months ahead; declarations arrive with every batch.", "media": []}, {"stage": "Retention", "narrative": "Clean audits and on-time seasons keep the supplier approved.", "media": []}], "media": [{"type": "image", "src": "media/journey-fpkg-fpkg-certified-supplier.png", "title": "Confectionery Packaging Buyer customer journey: Qualifying a certified packaging printer", "alt": "Enterprise journey storyboard for \"Qualifying a certified packaging printer\" for customer \"Confectionery Packaging Buyer\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "fpkg-co", "name": "Seasonal packaging ready and compliant", "description": "Share of seasonal packaging jobs delivered compliant and before the packing start date (modeled).", "unit": "%", "currentValue": "94", "icon": "kpi-fpkg-fpkg-co.png", "children": []}, "branches": [{"id": "fpkg-co-a", "name": "Compliance", "description": "Compliance (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-fpkg-fpkg-co-a.png", "children": [{"id": "fpkg-co-a1", "name": "Evidence completeness", "description": "Evidence completeness (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-fpkg-fpkg-co-a1.png", "children": [{"id": "fpkg-co-a1x", "name": "Jobs with declaration supplied", "description": "Jobs with declaration supplied (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-fpkg-fpkg-co-a1x.png", "children": []}, {"id": "fpkg-co-a1y", "name": "Audit findings on packaging", "description": "Audit findings on packaging (modeled assumption).", "unit": "count", "currentValue": "0", "icon": "kpi-fpkg-fpkg-co-a1y.png", "children": []}]}, {"id": "fpkg-co-a2", "name": "Traceability", "description": "Traceability (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-fpkg-fpkg-co-a2.png", "children": [{"id": "fpkg-co-a2x", "name": "Batches traceable to materials", "description": "Batches traceable to materials (modeled assumption).", "unit": "%", "currentValue": "100", "icon": "kpi-fpkg-fpkg-co-a2x.png", "children": []}, {"id": "fpkg-co-a2y", "name": "Trace response time", "description": "Trace response time (modeled assumption).", "unit": "hours", "currentValue": "4", "icon": "kpi-fpkg-fpkg-co-a2y.png", "children": []}]}]}, {"id": "fpkg-co-b", "name": "Season readiness", "description": "Season readiness (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-fpkg-fpkg-co-b.png", "children": [{"id": "fpkg-co-b1", "name": "On-time delivery", "description": "On-time delivery (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-fpkg-fpkg-co-b1.png", "children": [{"id": "fpkg-co-b1x", "name": "Delivered before packing start", "description": "Delivered before packing start (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-fpkg-fpkg-co-b1x.png", "children": []}, {"id": "fpkg-co-b1y", "name": "Seasonal capacity confirmed early", "description": "Seasonal capacity confirmed early (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-fpkg-fpkg-co-b1y.png", "children": []}]}, {"id": "fpkg-co-b2", "name": "Line performance", "description": "Line performance (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-fpkg-fpkg-co-b2.png", "children": [{"id": "fpkg-co-b2x", "name": "Packing-line stoppages caused by packaging", "description": "Packing-line stoppages caused by packaging (modeled assumption).", "unit": "count", "currentValue": "2", "icon": "kpi-fpkg-fpkg-co-b2x.png", "children": []}, {"id": "fpkg-co-b2y", "name": "Dimension and register faults", "description": "Dimension and register faults (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-fpkg-fpkg-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "fpkg-bo", "name": "Food packaging revenue", "description": "Revenue from food and confectionery packaging (modeled index).", "unit": "EUR k", "currentValue": "600", "icon": "kpi-fpkg-fpkg-bo.png", "children": []}, "branches": [{"id": "fpkg-bo-a", "name": "Certified accounts", "description": "Certified accounts (modeled assumption).", "unit": "count", "currentValue": "25", "icon": "kpi-fpkg-fpkg-bo-a.png", "children": [{"id": "fpkg-bo-a1", "name": "Active FSSC accounts", "description": "Active FSSC accounts (modeled assumption).", "unit": "count", "currentValue": "25", "icon": "kpi-fpkg-fpkg-bo-a1.png", "children": []}, {"id": "fpkg-bo-a2", "name": "New food accounts per year", "description": "New food accounts per year (modeled assumption).", "unit": "count", "currentValue": "4", "icon": "kpi-fpkg-fpkg-bo-a2.png", "children": []}]}, {"id": "fpkg-bo-b", "name": "Seasonal utilisation", "description": "Seasonal utilisation (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-fpkg-fpkg-bo-b.png", "children": [{"id": "fpkg-bo-b1", "name": "Q4 converting utilisation", "description": "Q4 converting utilisation (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-fpkg-fpkg-bo-b1.png", "children": []}, {"id": "fpkg-bo-b2", "name": "Off-season packaging share", "description": "Off-season packaging share (modeled assumption).", "unit": "%", "currentValue": "35", "icon": "kpi-fpkg-fpkg-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "The packaging printer food brands never have to worry about in an audit.", "timeHorizons": {"year1": {"focus": "Evidence by default", "productTheme": "Declarations generated per job", "customerKPI": {"northStar": "Compliance", "supporting": ["Jobs with declaration supplied", "Batches traceable to materials"]}, "businessKPI": {"northStar": "Certified accounts", "revenueStreams": ["Food and confectionery packaging"], "supporting": ["Active FSSC accounts"]}, "milestones": ["Batch trace for every food job", "Declaration API"]}, "year3": {"focus": "Seasons planned early", "productTheme": "Seasonal capacity booking with brands", "customerKPI": {"northStar": "Season readiness", "supporting": ["Delivered before packing start", "Seasonal capacity confirmed early"]}, "businessKPI": {"northStar": "Seasonal utilisation", "revenueStreams": ["Food and confectionery packaging"], "supporting": ["Off-season packaging share"]}, "milestones": ["Seasonal capacity calendar"]}, "year5": {"focus": "Sustainable food packaging", "productTheme": "Lower-footprint materials and reporting", "customerKPI": {"northStar": "Seasonal packaging ready and compliant", "supporting": ["Compliance", "Season readiness"]}, "businessKPI": {"northStar": "Food packaging revenue", "revenueStreams": ["Food and confectionery packaging"], "supporting": ["New food accounts per year"]}, "milestones": ["Footprint per job in every declaration"]}}}, "domain": "Commercial and Packaging Customers"}, {"id": "agcy", "name": "Agency and Promotional-Gift Producer", "description": "Account manager at a creative agency or promotional-gift (relatiegeschenken) company who produces branded mailings, gift boxes, displays and seasonal gifts for end clients and resells them. Values creative packaging and finishing, and a printer who can engineer odd shapes.", "customerCount": [{"measures": "market", "estimate": "~1,150", "unit": "Dutch advertising agencies with 5+ people working", "scope": "Netherlands, Q4 2026", "basis": "estimate", "note": "CBS SBI 7311 advertising agencies (35,350 in total, mostly one-person firms) with 5 or more people: 645+305+155+35+20 = 1,160; promotional-gift (relatiegeschenken) firms are not in this SBI code and are not counted.", "sourceTitle": "CBS StatLine \u2013 Bedrijven; bedrijfstak (81589NED)", "sourceUrl": "https://www.cbs.nl/nl-nl/cijfers/detail/81589NED"}], "icon": "customer-agcy-portrait.jpg", "careAbout": ["Making a client's idea physically possible", "Margin on resale", "Speed of samples and mock-ups", "Finishing that impresses"], "winsThem": ["Structural packaging design", "Wide range of shapes from the inspiration portfolio", "Foil, embossing and soft-touch in-house"], "theirFear": ["An idea that cannot be produced at the client's budget", "A late Christmas gift", "Losing the client to a cheaper online printer"], "jobsToBeDone": [{"id": "gift", "name": "Produce a branded gift or mailing for a client", "whatItIs": "Turning a client concept into a produced and delivered branded object.", "outcome": "A produced object that delights the client at a resale margin.", "steps": [{"step": "Develop the concept", "description": "Engineer shape and dieline with the printer.", "streamsNeeded": [{"id": "create-branded-gift-and-display-packaging", "name": "Create Branded Gift and Display Packaging", "howItSupports": "Structural design and dies"}], "media": []}, {"step": "Approve mock-up", "description": "Get client approval on a mock-up and proof.", "streamsNeeded": [{"id": "create-branded-gift-and-display-packaging", "name": "Create Branded Gift and Display Packaging", "howItSupports": "Mock-up and proof"}, {"id": "get-files-print-ready-and-approved", "name": "Get Files Print-Ready and Approved", "howItSupports": "Proof approval"}], "media": []}, {"step": "Produce and deliver", "description": "Produce, personalise and deliver.", "streamsNeeded": [{"id": "create-branded-gift-and-display-packaging", "name": "Create Branded Gift and Display Packaging", "howItSupports": "Converting and finishing"}, {"id": "run-a-promotional-print-campaign", "name": "Run a Promotional Print Campaign", "howItSupports": "Personalisation and delivery"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-agcy-gift.png", "title": "Agency and Promotional-Gift Producer JTBD infographic: Produce a branded gift or mailing for a client", "alt": "Enterprise infographic for the job \"Produce a branded gift or mailing for a client\" for customer \"Agency and Promotional-Gift Producer\"."}]}], "customerJourneyStories": [{"id": "journey-agcy-engineering-partner", "name": "Finding a printer that can build ideas", "linkedJobIds": ["gift"], "summary": "An agency finds a production partner for unusual packaging.", "stages": [{"stage": "Trigger", "narrative": "A client wants a Christmas advent calendar with its products; standard online printers only offer fixed formats.", "media": []}, {"stage": "Discovery", "narrative": "The account manager finds StyleMath\u00f4t's inspiration page with advent calendars, displays and gift boxes.", "media": []}, {"stage": "Evaluation", "narrative": "They ask for a white sample, unit prices at three quantities and the delivery date.", "media": []}, {"stage": "Trial", "narrative": "A first advent calendar is produced and delivered on time for December.", "media": []}, {"stage": "Engagement", "narrative": "The agency brings all custom packaging to StyleMath\u00f4t and uses existing dies to lower prices.", "media": []}, {"stage": "Retention", "narrative": "Reliable Q4 delivery and engineering help keep the agency loyal.", "media": []}], "media": [{"type": "image", "src": "media/journey-agcy-agcy-engineering-partner.png", "title": "Agency and Promotional-Gift Producer customer journey: Finding a printer that can build ideas", "alt": "Enterprise journey storyboard for \"Finding a printer that can build ideas\" for customer \"Agency and Promotional-Gift Producer\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "agcy-co", "name": "Client concepts produced on time and on budget", "description": "Share of concepts realised within the client's budget and date (modeled).", "unit": "%", "currentValue": "82", "icon": "kpi-agcy-agcy-co.png", "children": []}, "branches": [{"id": "agcy-co-a", "name": "Feasibility", "description": "Feasibility (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-agcy-agcy-co-a.png", "children": [{"id": "agcy-co-a1", "name": "Engineering success", "description": "Engineering success (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-agcy-agcy-co-a1.png", "children": [{"id": "agcy-co-a1x", "name": "Concepts feasible without redesign", "description": "Concepts feasible without redesign (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-agcy-agcy-co-a1x.png", "children": []}, {"id": "agcy-co-a1y", "name": "Mock-ups approved first time", "description": "Mock-ups approved first time (modeled assumption).", "unit": "%", "currentValue": "75", "icon": "kpi-agcy-agcy-co-a1y.png", "children": []}]}, {"id": "agcy-co-a2", "name": "Cost fit", "description": "Cost fit (modeled assumption).", "unit": "%", "currentValue": "80", "icon": "kpi-agcy-agcy-co-a2.png", "children": [{"id": "agcy-co-a2x", "name": "Quotes within client budget", "description": "Quotes within client budget (modeled assumption).", "unit": "%", "currentValue": "72", "icon": "kpi-agcy-agcy-co-a2x.png", "children": []}, {"id": "agcy-co-a2y", "name": "Existing dies reused", "description": "Existing dies reused (modeled assumption).", "unit": "%", "currentValue": "40", "icon": "kpi-agcy-agcy-co-a2y.png", "children": []}]}]}, {"id": "agcy-co-b", "name": "Delivery", "description": "Delivery (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-agcy-agcy-co-b.png", "children": [{"id": "agcy-co-b1", "name": "Seasonal punctuality", "description": "Seasonal punctuality (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-agcy-agcy-co-b1.png", "children": [{"id": "agcy-co-b1x", "name": "Q4 deliveries on time", "description": "Q4 deliveries on time (modeled assumption).", "unit": "%", "currentValue": "94", "icon": "kpi-agcy-agcy-co-b1x.png", "children": []}, {"id": "agcy-co-b1y", "name": "Sample turnaround", "description": "Sample turnaround (modeled assumption).", "unit": "days", "currentValue": "5", "icon": "kpi-agcy-agcy-co-b1y.png", "children": []}]}, {"id": "agcy-co-b2", "name": "Finish quality", "description": "Finish quality (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-agcy-agcy-co-b2.png", "children": [{"id": "agcy-co-b2x", "name": "Finishing defects", "description": "Finishing defects (modeled assumption).", "unit": "%", "currentValue": "0.8", "icon": "kpi-agcy-agcy-co-b2x.png", "children": []}, {"id": "agcy-co-b2y", "name": "Hand assembly errors", "description": "Hand assembly errors (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-agcy-agcy-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "agcy-bo", "name": "Agency packaging revenue", "description": "Revenue from agencies and promotional-gift producers (modeled index).", "unit": "EUR k", "currentValue": "450", "icon": "kpi-agcy-agcy-bo.png", "children": []}, "branches": [{"id": "agcy-bo-a", "name": "Agency loyalty", "description": "Agency loyalty (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-agcy-agcy-bo-a.png", "children": [{"id": "agcy-bo-a1", "name": "Agencies reordering per year", "description": "Agencies reordering per year (modeled assumption).", "unit": "%", "currentValue": "75", "icon": "kpi-agcy-agcy-bo-a1.png", "children": []}, {"id": "agcy-bo-a2", "name": "Projects per agency", "description": "Projects per agency (modeled assumption).", "unit": "count", "currentValue": "6", "icon": "kpi-agcy-agcy-bo-a2.png", "children": []}]}, {"id": "agcy-bo-b", "name": "Project value", "description": "Project value (modeled assumption).", "unit": "EUR", "currentValue": "4500", "icon": "kpi-agcy-agcy-bo-b.png", "children": [{"id": "agcy-bo-b1", "name": "Average project value", "description": "Average project value (modeled assumption).", "unit": "EUR", "currentValue": "4500", "icon": "kpi-agcy-agcy-bo-b1.png", "children": []}, {"id": "agcy-bo-b2", "name": "Finishing upsell rate", "description": "Finishing upsell rate (modeled assumption).", "unit": "%", "currentValue": "45", "icon": "kpi-agcy-agcy-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "The printer that turns an agency's idea into an object.", "timeHorizons": {"year1": {"focus": "Fast feasibility", "productTheme": "Structural design and die register", "customerKPI": {"northStar": "Feasibility", "supporting": ["Concepts feasible without redesign", "Existing dies reused"]}, "businessKPI": {"northStar": "Agency loyalty", "revenueStreams": ["Custom packaging"], "supporting": ["Agencies reordering per year"]}, "milestones": ["Die register searchable by shape"]}, "year3": {"focus": "Seasonal reliability", "productTheme": "Q4 capacity planning for gifts", "customerKPI": {"northStar": "Delivery", "supporting": ["Q4 deliveries on time", "Sample turnaround"]}, "businessKPI": {"northStar": "Project value", "revenueStreams": ["Custom packaging", "Design and DTP"], "supporting": ["Finishing upsell rate"]}, "milestones": ["Q4 hand-assembly capacity plan"]}, "year5": {"focus": "Engineering partner", "productTheme": "Shared mock-up and quote variants", "customerKPI": {"northStar": "Client concepts produced on time and on budget", "supporting": ["Feasibility", "Delivery"]}, "businessKPI": {"northStar": "Agency packaging revenue", "revenueStreams": ["Custom packaging", "Design and DTP"], "supporting": ["Projects per agency"]}, "milestones": ["Variant quotes with die reuse"]}}}, "domain": "Commercial and Packaging Customers"}];
+    const customer = {"id": "rimp", "name": "Record Industry Production Planner", "description": "Planner or order coordinator at Record Industry, the Artone group's vinyl pressing plant in Haarlem (44 presses, up to 15 million records a year). Orders the centre labels, sleeves and inserts for every pressing job from StyleMath\u00f4t \u2014 the plant's main print supplier and the source of most of StyleMath\u00f4t's revenue (60\u201365% from record sleeves, c. 2018).", "customerCount": [{"measures": "market", "estimate": "74", "unit": "vinyl pressing plants", "scope": "Europe, 2026", "basis": "sourced", "note": "Operational pressing plants in Europe (162 worldwide) as reported by a secondary statistics page citing the Making Vinyl industry census, which was not fetched directly. These are the possible buyers of record print; StyleMath\u00f4t serves only the in-group plant.", "sourceTitle": "Vinyl pressing capacity statistics 2026 (Voxbooster, citing Making Vinyl census)", "sourceUrl": "https://voxbooster.com/blog/vinyl-pressing-capacity-statistics-2026/"}, {"measures": "served", "estimate": "1", "unit": "vinyl pressing plant (Record Industry, in-group)", "scope": "Haarlem, Netherlands, 2026", "basis": "estimate", "note": "A single captive customer by definition: the group's own plant, which states it has 43 presses and makes 40,000\u201360,000 records a day; the number of individual planners there is not published.", "sourceTitle": "Record Industry", "sourceUrl": "https://www.recordindustry.com/"}], "icon": "customer-rimp-portrait.jpg", "careAbout": ["Labels and sleeves at the plant before the press slot", "Labels that survive the heat of pressing", "Not re-keying specs and dates twice", "Knowing early when a part will be late"], "winsThem": ["A print shop that sees the pressing schedule", "One job feed for labels, sleeves and inserts", "Parts-ready signals per pressing job"], "theirFear": ["A press standing idle because labels are missing", "A whole run scrapped because a label blistered", "Record Store Day peaks swamping the printer"], "jobsToBeDone": [{"id": "parts", "name": "Have print parts ready for every pressing job", "whatItIs": "Getting labels, sleeves and inserts for each pressing job printed, converted and delivered before pressing and assembly.", "outcome": "No press slot or assembly lost to missing or faulty print parts.", "steps": [{"step": "Hand over the job", "description": "Pass the job's title, format, label size, sleeve type and needed-by date to the printer.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Pressing job feed and spec mapping"}], "media": []}, {"step": "Follow readiness", "description": "See whether files are approved and parts printed.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Parts readiness per job"}, {"id": "reorder-and-follow-orders", "name": "Reorder and Follow Orders", "howItSupports": "Job status"}], "media": []}, {"step": "Receive and assemble", "description": "Receive complete parts for sleeving and packing.", "streamsNeeded": [{"id": "print-parts-for-a-pressing-job", "name": "Print Sleeves and Labels for a Pressing Job", "howItSupports": "Delivery to the plant"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-rimp-parts.png", "title": "Record Industry Production Planner JTBD infographic: Have print parts ready for every pressing job", "alt": "Enterprise infographic for the job \"Have print parts ready for every pressing job\" for customer \"Record Industry Production Planner\"."}]}, {"id": "special", "name": "Deliver special editions the plant has promised", "whatItIs": "Coordinating premium packaging and numbered extras the plant sold to a label as part of a special edition.", "outcome": "Special editions assembled on the promised date.", "steps": [{"step": "Specify the edition", "description": "Agree packaging, finishes and extras.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Design and tooling"}], "media": []}, {"step": "Get parts produced", "description": "Follow proofs, finishing and converting.", "streamsNeeded": [{"id": "produce-a-special-edition-package", "name": "Produce a Special-Edition Package", "howItSupports": "Proof, finishing and converting"}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-rimp-special.png", "title": "Record Industry Production Planner JTBD infographic: Deliver special editions the plant has promised", "alt": "Enterprise infographic for the job \"Deliver special editions the plant has promised\" for customer \"Record Industry Production Planner\"."}]}], "customerJourneyStories": [{"id": "journey-rimp-connected-printer", "name": "From e-mailed print orders to a connected parts feed", "linkedJobIds": ["parts", "special"], "summary": "The pressing plant's planner moves from e-mail and spreadsheets to a shared job feed with its sister printer.", "stages": [{"stage": "Trigger", "narrative": "A pressing slot is lost because labels for a rush Record Store Day title were not printed; the planner learns about it on the morning of the run.", "media": []}, {"stage": "Discovery", "narrative": "The planner and StyleMath\u00f4t's print manager list how many jobs are re-keyed and how many dates change after the order is placed.", "media": []}, {"stage": "Evaluation", "narrative": "They compare options: keep e-mail, give StyleMath\u00f4t read access to the plant schedule, or build a job feed with parts-ready signals.", "media": []}, {"stage": "Trial", "narrative": "A pilot feeds new pressing jobs for 7\" singles into StyleMath\u00f4t automatically and returns parts-ready signals.", "media": []}, {"stage": "Engagement", "narrative": "All pressing jobs flow through the feed; the plant's scheduler only releases jobs whose labels are ready.", "media": []}, {"stage": "Retention", "narrative": "Fewer idle presses and no blistered-label runs keep the feed in place; special editions are added next.", "media": []}], "media": [{"type": "image", "src": "media/journey-rimp-rimp-connected-printer.png", "title": "Record Industry Production Planner customer journey: From e-mailed print orders to a connected parts feed", "alt": "Enterprise journey storyboard for \"From e-mailed print orders to a connected parts feed\" for customer \"Record Industry Production Planner\"."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "rimp-co", "name": "Pressing jobs with parts ready on time", "description": "Share of pressing jobs whose labels, sleeves and inserts are at the plant before the press slot (modeled).", "unit": "%", "currentValue": "93", "icon": "kpi-rimp-rimp-co.png", "children": []}, "branches": [{"id": "rimp-co-a", "name": "Parts on time", "description": "Parts on time (modeled assumption).", "unit": "%", "currentValue": "92", "icon": "kpi-rimp-rimp-co-a.png", "children": [{"id": "rimp-co-a1", "name": "Labels on time", "description": "Labels on time (modeled assumption).", "unit": "%", "currentValue": "95", "icon": "kpi-rimp-rimp-co-a1.png", "children": [{"id": "rimp-co-a1x", "name": "Label artwork approved on time", "description": "Label artwork approved on time (modeled assumption).", "unit": "%", "currentValue": "88", "icon": "kpi-rimp-rimp-co-a1x.png", "children": []}, {"id": "rimp-co-a1y", "name": "Label jobs printed within plan", "description": "Label jobs printed within plan (modeled assumption).", "unit": "%", "currentValue": "96", "icon": "kpi-rimp-rimp-co-a1y.png", "children": []}]}, {"id": "rimp-co-a2", "name": "Sleeves and inserts on time", "description": "Sleeves and inserts on time (modeled assumption).", "unit": "%", "currentValue": "90", "icon": "kpi-rimp-rimp-co-a2.png", "children": [{"id": "rimp-co-a2x", "name": "Sleeve proofs approved on time", "description": "Sleeve proofs approved on time (modeled assumption).", "unit": "%", "currentValue": "85", "icon": "kpi-rimp-rimp-co-a2x.png", "children": []}, {"id": "rimp-co-a2y", "name": "Converting completed within plan", "description": "Converting completed within plan (modeled assumption).", "unit": "%", "currentValue": "93", "icon": "kpi-rimp-rimp-co-a2y.png", "children": []}]}]}, {"id": "rimp-co-b", "name": "Parts right first time", "description": "Parts right first time (modeled assumption).", "unit": "%", "currentValue": "97", "icon": "kpi-rimp-rimp-co-b.png", "children": [{"id": "rimp-co-b1", "name": "Label quality in the press", "description": "Label quality in the press (modeled assumption).", "unit": "%", "currentValue": "99", "icon": "kpi-rimp-rimp-co-b1.png", "children": [{"id": "rimp-co-b1x", "name": "Label blister or discolour rate", "description": "Label blister or discolour rate (modeled assumption).", "unit": "%", "currentValue": "0.4", "icon": "kpi-rimp-rimp-co-b1x.png", "children": []}, {"id": "rimp-co-b1y", "name": "Wrong label size or side", "description": "Wrong label size or side (modeled assumption).", "unit": "%", "currentValue": "0.2", "icon": "kpi-rimp-rimp-co-b1y.png", "children": []}]}, {"id": "rimp-co-b2", "name": "Packaging fit", "description": "Packaging fit (modeled assumption).", "unit": "%", "currentValue": "98", "icon": "kpi-rimp-rimp-co-b2.png", "children": [{"id": "rimp-co-b2x", "name": "Sleeve dimension faults", "description": "Sleeve dimension faults (modeled assumption).", "unit": "%", "currentValue": "0.5", "icon": "kpi-rimp-rimp-co-b2x.png", "children": []}, {"id": "rimp-co-b2y", "name": "Incomplete part deliveries", "description": "Incomplete part deliveries (modeled assumption).", "unit": "%", "currentValue": "1.5", "icon": "kpi-rimp-rimp-co-b2y.png", "children": []}]}]}]}, "businessOutcomes": {"top": {"id": "rimp-bo", "name": "Group print volume retained in-house", "description": "Share of Record Industry's print parts produced by StyleMath\u00f4t rather than bought elsewhere (modeled).", "unit": "%", "currentValue": "85", "icon": "kpi-rimp-rimp-bo.png", "children": []}, "branches": [{"id": "rimp-bo-a", "name": "Plant print throughput", "description": "Plant print throughput (modeled assumption).", "unit": "jobs/yr", "currentValue": "13000", "icon": "kpi-rimp-rimp-bo-a.png", "children": [{"id": "rimp-bo-a1", "name": "Label jobs per year", "description": "Label jobs per year (modeled assumption).", "unit": "count", "currentValue": "8000", "icon": "kpi-rimp-rimp-bo-a1.png", "children": []}, {"id": "rimp-bo-a2", "name": "Sleeve designs per year", "description": "Sleeve designs per year (modeled assumption).", "unit": "count", "currentValue": "5000", "icon": "kpi-rimp-rimp-bo-a2.png", "children": []}]}, {"id": "rimp-bo-b", "name": "Cost to serve the plant", "description": "Cost to serve the plant (modeled assumption).", "unit": "%", "currentValue": "100", "icon": "kpi-rimp-rimp-bo-b.png", "children": [{"id": "rimp-bo-b1", "name": "Jobs re-keyed manually", "description": "Jobs re-keyed manually (modeled assumption).", "unit": "%", "currentValue": "70", "icon": "kpi-rimp-rimp-bo-b1.png", "children": []}, {"id": "rimp-bo-b2", "name": "Make-ready hours per job", "description": "Make-ready hours per job (modeled assumption).", "unit": "hours", "currentValue": "0.6", "icon": "kpi-rimp-rimp-bo-b2.png", "children": []}]}]}}, "productStrategy": {"vision": "Make print parts never the reason a press stands still.", "timeHorizons": {"year1": {"focus": "Connect the job feed", "productTheme": "Pressing jobs flow into the print ERP automatically", "customerKPI": {"northStar": "Parts on time", "supporting": ["Labels on time", "Label jobs printed within plan"]}, "businessKPI": {"northStar": "Cost to serve the plant", "revenueStreams": ["Intercompany print revenue"], "supporting": ["Jobs re-keyed manually"]}, "milestones": ["Pressing job feed live for all formats", "Parts-ready API used by the plant scheduler"]}, "year3": {"focus": "Right first time", "productTheme": "Template-driven preflight and heat-safe label checks", "customerKPI": {"northStar": "Parts right first time", "supporting": ["Label blister or discolour rate", "Sleeve dimension faults"]}, "businessKPI": {"northStar": "Plant print throughput", "revenueStreams": ["Intercompany print revenue", "Special-edition packaging"], "supporting": ["Make-ready hours per job"]}, "milestones": ["Automated label template checks", "Ganged label imposition by pressing date"]}, "year5": {"focus": "One production plan", "productTheme": "Printer and plant plan jointly around release dates", "customerKPI": {"northStar": "Pressing jobs with parts ready on time", "supporting": ["Parts on time", "Parts right first time"]}, "businessKPI": {"northStar": "Group print volume retained in-house", "revenueStreams": ["Intercompany print revenue", "Special-edition packaging"], "supporting": ["Plant print throughput"]}, "milestones": ["Joint capacity view for peak seasons"]}}}, "domain": "Music Packaging Customers"};
+    // id -> 'stream' | 'brick'; lets JTBD tiles link to the owning page.
+    const streamBrickKinds = {"qote": "brick", "rijb": "brick", "port": "brick", "ftrn": "brick", "pflt": "brick", "prof": "brick", "vdat": "brick", "dsgn": "brick", "plan": "brick", "mats": "brick", "ofst": "brick", "dgtl": "brick", "lfmt": "brick", "fini": "brick", "conv": "brick", "labl": "brick", "tool": "brick", "dlvr": "brick", "qual": "brick", "food": "brick", "fsc": "brick", "envr": "brick", "mis": "brick", "fnce": "brick", "print-parts-for-a-pressing-job": "stream", "produce-a-special-edition-package": "stream", "get-files-print-ready-and-approved": "stream", "run-a-promotional-print-campaign": "stream", "produce-food-safe-confectionery-packaging": "stream", "create-branded-gift-and-display-packaging": "stream", "reorder-and-follow-orders": "stream", "print-responsibly-and-prove-it": "stream"};
+    function streamBrickHref(id) {
+        const kind = streamBrickKinds[id];
+        if (kind === 'stream') return '../../product-bricks/stream_pages/' + id + '.html';
+        if (kind === 'brick') return '../../product-bricks/landing_pages/' + id + '.html';
+        return null;
+    }
+    const customerInsights = [{"id": "sm-01", "title": "Record sleeves are the majority of revenue, and one customer buys them", "summary": "A c. 2018 Heidelberg customer story says record-sleeve printing made up 60\u201365% of Style Math\u00f4t's revenue, with Record Industry as the client, and described a close collaboration.", "implication": "The domain is music-first in revenue even though the website presents a general commercial printer. Concentration on one sister company is the main strategic dependency.", "priority": "high", "tags": ["revenue-mix", "record-industry"], "sources": [{"id": "heidelberg-ampersand-18-1", "title": "Investeren in goede tijden (Ampersand 18.1, Style Math\u00f4t customer story)", "url": "https://www.heidelberg.com/bnl/media/nl_be/local_media/publications/ampersand/pdf/ampersand_18_1/Ampersand_18.1_Style_Matht.pdf", "publisher": "Heidelberg Benelux", "date": "2018"}], "link": {"customerId": "rimp", "jobIds": ["parts"], "kpiIds": ["rimp-bo", "rimp-co"]}}, {"id": "sm-02", "title": "Thousands of small music jobs a year", "summary": "The same story mentions about 5,000 different sleeves a year, more than 8,000 labels on heat-resistant paper and about 4,000 other orders, with about 55 orders a day on the main offset press in two shifts.", "implication": "Many small, date-driven jobs make order intake, ganging and job-feed integration with the plant the main levers on cost and reliability.", "priority": "high", "tags": ["volume", "workflow"], "sources": [{"id": "heidelberg-ampersand-18-1", "title": "Investeren in goede tijden (Ampersand 18.1, Style Math\u00f4t customer story)", "url": "https://www.heidelberg.com/bnl/media/nl_be/local_media/publications/ampersand/pdf/ampersand_18_1/Ampersand_18.1_Style_Matht.pdf", "publisher": "Heidelberg Benelux", "date": "2018"}], "link": {"customerId": "rimp", "jobIds": ["parts"], "kpiIds": ["rimp-bo-a", "rimp-bo-b1"]}}, {"id": "sm-03", "title": "Labels are pressed into the vinyl", "summary": "Centre labels are fused into the record during pressing, which puts very high demands on the paper; Record Industry recommends CMYK because Pantone colours on labels tend to change colour under heat.", "implication": "Label checks need music-specific rules (paper, colour space, size) that a generic commercial preflight does not have.", "priority": "high", "tags": ["labels", "quality"], "sources": [{"id": "heidelberg-ampersand-18-1", "title": "Investeren in goede tijden (Ampersand 18.1, Style Math\u00f4t customer story)", "url": "https://www.heidelberg.com/bnl/media/nl_be/local_media/publications/ampersand/pdf/ampersand_18_1/Ampersand_18.1_Style_Matht.pdf", "publisher": "Heidelberg Benelux", "date": "2018"}, {"id": "ri-print", "title": "Record Industry \u2013 Print", "url": "https://www.recordindustry.com/print", "publisher": "Record Industry", "date": "2026-12-04"}], "link": {"customerId": "rimp", "jobIds": ["parts"], "kpiIds": ["rimp-co-b1x"]}}, {"id": "sm-10", "title": "Print moved off the plant campus", "summary": "A 2023 plant tour reports that Record Industry's printing and packaging facility had recently moved 'off campus' to make room for press expansion; StyleMath\u00f4t's address is Nijverheidsweg 1, Haarlem.", "implication": "Physical separation makes delivery logistics and parts-ready information between printer and plant more important.", "priority": "low", "tags": ["logistics", "record-industry"], "sources": [{"id": "trackingangle-ri-2023", "title": "Tour Record Industry, in Haarlem, The Netherlands", "url": "https://trackingangle.com/features/tour-record-industry-in-haarlem-the-netherlands-one-of-the-world-s-largest-record-pressing-plants", "publisher": "Tracking Angle", "date": "2023-10-01"}, {"id": "sm-home", "title": "Drukkerij StyleMath\u00f4t Haarlem \u2013 home", "url": "https://www.stylemathot.nl/", "publisher": "StyleMath\u00f4t", "date": "2026-12-04"}], "link": {"customerId": "rimp", "jobIds": ["parts"], "kpiIds": ["rimp-co-b2y"]}}, {"id": "sm-11", "title": "Vinyl keeps growing", "summary": "IFPI reports global recorded music revenues of US$31.7bn in 2025 (+6.4%), physical revenue +8.0% and vinyl +13.7%, its 19th consecutive year of growth.", "implication": "The music share of StyleMath\u00f4t's work is tied to a growing but cyclical format.", "priority": "medium", "tags": ["market", "vinyl"], "sources": [{"id": "ifpi-gmr-2026", "title": "Global Music Report 2026: global recorded music revenues grow 6.4%", "url": "https://www.ifpi.org/global-music-report-2026-global-recorded-music-revenues-grow-6-4-as-record-companies-drive-innovation/", "publisher": "IFPI", "date": "2026-03-18"}], "link": {"customerId": "rimp", "jobIds": ["parts"], "kpiIds": ["rimp-bo-a"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [{"name": "Pressing plant", "anchor": "participant-pressing-plant"}];
+</script>
+<div id="Navigation"></div>
+<div style="margin: 20px">
+    <div id="Header"></div>
+
+    <div style="margin: 0; margin-top: 12px">
+        <div class="tab">
+            <button class="tablinks active" id="tab_HomeTab" onclick="openTab('HomeTab')">Home</button>
+            <button class="tablinks" id="tab_JobsTab" onclick="openTab('JobsTab')">Jobs To Be Done</button>
+            <button class="tablinks" id="tab_JourneysTab" onclick="openTab('JourneysTab')">Journeys</button>
+            <button class="tablinks" id="tab_KPITab" onclick="openTab('KPITab')">KPIs</button>
+            <button class="tablinks" id="tab_RoadmapTab" onclick="openTab('RoadmapTab')">Product Vision</button>
+            <button class="tablinks" id="tab_InsightsTab" onclick="openTab('InsightsTab')">Insights</button>
+        </div>
+
+        <div id="tab_content_HomeTab" class="tabcontent" style="padding: 10px">
+            <div id="Home"></div>
+        </div>
+        <div id="tab_content_JobsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Jobs"></div>
+        </div>
+        <div id="tab_content_JourneysTab" class="tabcontent" style="padding: 10px;">
+            <div id="Journeys"></div>
+        </div>
+        <div id="tab_content_KPITab" class="tabcontent" style="padding: 10px;">
+            <div id="KPI"></div>
+        </div>
+        <div id="tab_content_RoadmapTab" class="tabcontent" style="padding: 10px;">
+            <div id="Roadmap"></div>
+        </div>
+        <div id="tab_content_InsightsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Insights"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function addNavigation() {
+        let html = '';
+        html += '<div class="image-tabs" style="margin: 4px 20px 10px 20px; font-size: 85%; color: black">';
+        let prev_domain = all_customers[0].domain;
+        all_customers.forEach(per => {
+            if (prev_domain.toLowerCase() !== per.domain.toLowerCase()) {
+                prev_domain = per.domain;
+                html += '<div style="margin-top: 5px; margin-left: 4px; vertical-align: top; display: inline-block; border-left: 2px solid lightgrey; height: 30px;">&nbsp;</div>';
+            }
+            html += '<a href="' + per.id + '.html">';
+            const tabClass = per.id === customer.id ? 'tab-image-selected' : 'tab-image';
+            html += '<img src="../icons/' + per.icon + '" alt="' + escapeHtml(per.name || per.id) + '" class="' + tabClass + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '</a>';
+        });
+        html += '</div>';
+
+        document.getElementById('Navigation').innerHTML = html;
+    }
+
+    addNavigation();
+
+    function addHeader() {
+        let html = '';
+
+        html += '<table>';
+        html += '<tr>';
+        html += '<td>';
+        html += '<div>';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 200px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="vertical-align: top">';
+        html += '<div style="margin-left: 20px; font-size: 90%; color: grey; vertical-align: top">';
+        html += '<div class="page-type-badge" style="">Customer</div>';
+        html += '</div>';
+        html += '<div class="customer-heading">';
+        html += customer.name;
+        html += '</div>';
+        html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
+        html += customer.description ? customer.description : '';
+        html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        document.getElementById('Header').innerHTML = html;
+    }
+
+    function addHome() {
+        let html = '';
+
+        html += '<div class="doc" style="text-align: center; margin-bottom: 22px; margin-left: 24px">';
+        html += '<table>';
+        html += '<tr>';
+        html += '<td style="width: 48px; vertical-align: top">';
+        html += '<img src="../icons/care.png" style="height: 64px; margin: 8px">';
+        html += '<div style="color: darkgreen; font-size: 90%">care about</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.careAbout.forEach(item => {
+            html += '<div style="background-color: rgba(0, 100, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+
+        html += '<td style="width: 22px"></td>';
+
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/win.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: blue; font-size: 90%">wins them</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.winsThem.forEach(item => {
+            html += '<div style="background-color: rgba(0, 0, 100, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="width: 22px"></td>';
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/fear.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: crimson; font-size: 90%">their fear</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.theirFear.forEach(item => {
+            html += '<div style="background-color: rgba(100, 0, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        html += '</div>';
+
+        document.getElementById('Home').innerHTML = html;
+    }
+
+    function jobNamesForCustomer(jobIds) {
+        const jobs = (customer.jobsToBeDone || []);
+        const jobLookup = {};
+        jobs.forEach(job => {
+            if (job.id) {
+                jobLookup[job.id] = job.name || job.id;
+            }
+        });
+        return (jobIds || []).map(jobId => jobLookup[jobId] || jobId);
+    }
+
+    function kpiNamesForLink(link) {
+        // Prefer stable KPI IDs resolved against this customer's KPI pyramid; fall back to legacy display-name kpis.
+        if (link && link.kpiIds && link.kpiIds.length) {
+            const lookup = {};
+            function walk(node) {
+                if (!node) return;
+                if (node.id) {
+                    lookup[node.id] = node.name || node.id;
+                }
+                (node.branches || []).forEach(walk);
+                (node.children || []).forEach(walk);
+            }
+            const pyramids = (customer || {}).kpiPyramids || {};
+            ['customerOutcomes', 'businessOutcomes'].forEach(key => {
+                const pyramid = pyramids[key];
+                if (!pyramid) return;
+                walk(pyramid.top);
+                (pyramid.branches || []).forEach(walk);
+            });
+            return link.kpiIds.map(kpiId => lookup[kpiId] || kpiId);
+        }
+        return (link && link.kpis) || [];
+    }
+
+    function addInsights() {
+        let html = '';
+
+        html += '<div style="margin: 24px">';
+
+        if (!customerInsights || customerInsights.length === 0) {
+            html += '<div class="group">No customer-linked insights defined for this domain yet.</div>';
+        } else {
+            customerInsights.forEach(insight => {
+                html += '<div class="group" style="width: 250px; display: inline-block; margin: 8px; padding: 16px; background: white">';
+                html += '<div style="font-size: 150%; color: #1d4ed8; margin-bottom: 8px">' + escapeHtml(insight.title) + '</div>';
+                html += '<div style="margin-bottom: 10px">' + escapeHtml(insight.summary) + '</div>';
+                if (insight.implication) {
+                    html += '<div style="margin-bottom: 10px"><b>Product implication:</b> ' + escapeHtml(insight.implication) + '</div>';
+                }
+                if (insight.link) {
+                    if (insight.link.jobIds && insight.link.jobIds.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>Jobs:</b> ' + escapeHtml(jobNamesForCustomer(insight.link.jobIds).join(', ')) + '</div>';
+                    }
+                    const kpiNames = kpiNamesForLink(insight.link);
+                    if (kpiNames.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>KPIs:</b> ' + escapeHtml(kpiNames.join(', ')) + '</div>';
+                    }
+                }
+                if (insight.tags && insight.tags.length) {
+                    html += '<div style="margin-top: 8px; margin-bottom: 10px">';
+                    insight.tags.forEach(tag => {
+                        html += '<span style="display:inline-block; margin:0 8px 6px 0; padding:4px 10px; border-radius:999px; background:#eef2f6; font-size:12px">' + escapeHtml(tag) + '</span>';
+                    });
+                    html += '</div>';
+                }
+                if (insight.sources && insight.sources.length) {
+                    html += '<div style="margin-top: 8px">';
+                    html += '<div style="font-size: 13px; color: #6b7280; margin-bottom: 4px">Sources</div>';
+                    insight.sources.forEach(source => {
+                        html += '<div style="font-size: 13px; margin-bottom: 4px">';
+                        html += '<a class="activity-link" target="_blank" href="' + escapeHtml(source.url) + '">' + escapeHtml(source.title) + '</a>';
+                        html += '<span class="activity-muted"> (' + escapeHtml(source.publisher || '') + (source.date ? ', ' + escapeHtml(source.date) : '') + ')</span>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        document.getElementById('Insights').innerHTML = html;
+    }
+
+    function addJBTD() {
+        let html = '';
+
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="jobs-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJobsView(\'default\')">Default View</button>';
+        html += '<button id="jobs-view-comic" class="jobs-view-button" onclick="setJobsView(\'comic\')">Comic View</button>';
+        html += '</div>';
+
+        html += '<div id="jobs-default-view">';
+        html += '<table class="job-summary-table">';
+        html += '<tr style="font-size: 80%; color: grey">';
+        html += '<td>Job</td>';
+        html += '<td></td>';
+        html += '<td>Outcome</td>';
+        html += '</tr>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<tr>';
+            html += '<td>';
+            html += '<div style="text-align: left">';
+            html += '<div style="font-size: 100%; color: blue;">' + job.name + '</div>';
+            html += '</div>';
+            html += '<ul style="font-size: 70%">';
+            job.steps.forEach(step => {
+                html += '<li>';
+                html += step.step;
+                html += '</li>';
+            });
+            html += '</ul>';
+            html += '</td>';
+            html += '<td style="width: 20px">';
+            html += '</td>';
+            html += '<td style="vertical-align: top">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">(' + job.whatItIs + ')</div>';
+            html += '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+
+        html += '<div style="height: 50px"></div>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="group job-detail-group">';
+            if (job.media) {
+                html += '<div style="margin-top: 10px">';
+                job.media.forEach(item => {
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + job.name + '</div>';
+            html += '<div style="">' + job.whatItIs + '</div>';
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            html += '<div  class="outcome">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '</div>';
+            html += '<div style=""><img src="../icons/up.png" style="width: 60px"></div>';
+            job.steps.forEach(step => {
+                html += '<div style="" class="step">';
+                html += '<div style="color: blue; font-size: 140%; margin-bottom: 20px">' + step.step + '</div>';
+                html += '<div style="">' + step.description + '</div>';
+                html += '<div style="margin-top: 14px">';
+                html += '<table>';
+                (step.streamsNeeded || []).forEach(stream => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px; border: 1px dashed lightgrey; padding: 6px; ">';
+                    html += '<div style="color: blue; font-size: 80%; overflow-wrap: anywhere;">';
+                    const streamHref = streamBrickHref(stream.id);
+                    html += streamHref
+                        ? '<a href="' + streamHref + '" style="color: blue; text-decoration: none;">' + stream.name + '</a>'
+                        : stream.name;
+                    html += '</div>';
+                    html += '<div style="font-size: 70%;">';
+                    html += stream.howItSupports;
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                (step.bricksNeeded || []).forEach(brick => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px 6px 6px 24px; border-left: 2px solid #eee; padding: 2px 6px; ">';
+                    html += '<div style="color: #888; font-size: 70%; overflow-wrap: anywhere;">';
+                    const brickHref = streamBrickHref(brick.id);
+                    html += '&#8627; ' + (brickHref
+                        ? '<a href="' + brickHref + '" style="color: #888; text-decoration: none;">' + brick.name + '</a>'
+                        : brick.name);
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                html += '</table>';
+                html += '</div>';
+                if (step.media) {
+                    html += '<div style="margin-top: 10px">';
+                    step.media.forEach(item => {
+                        html += '<div class="job-media-frame">';
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="job-step-image" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        html += '<div id="jobs-comic-view" style="display: none">';
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + job.name + '</div>';
+            if (job.media) {
+                html += '<div class="comic-job-media">';
+                job.media.forEach(item => {
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            job.steps.forEach(step => {
+                html += '<div class="comic-step">';
+                html += '<div class="comic-step-title">' + step.step + '</div>';
+                if (step.media) {
+                    html += '<div class="comic-step-media">';
+                    step.media.forEach(item => {
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Jobs').innerHTML = html;
+        setJobsView('default');
+    }
+
+    function addJourneys() {
+        const journeys = customer.customerJourneyStories || [];
+        if (!journeys.length) {
+            document.getElementById('Journeys').innerHTML = '<div class="group">No customer journeys defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="journeys-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJourneysView(\'default\')">Default View</button>';
+        html += '<button id="journeys-view-comic" class="jobs-view-button" onclick="setJourneysView(\'comic\')">Comics View</button>';
+        html += '</div>';
+
+        html += '<div id="journeys-default-view">';
+        html += '<div style="height: 50px"></div>';
+
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="group job-detail-group">';
+            if (journey.media && journey.media.length) {
+                html += '<div style="margin-top: 10px">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="margin-bottom: 12px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.linkedJobIds && journey.linkedJobIds.length) {
+                html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">Linked jobs: ' + escapeHtml(journey.linkedJobIds.join(', ')) + '</div>';
+            }
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            stages.forEach((stage, index) => {
+                html += '<div class="step">';
+                html += '<div style="font-size: 70%; color: grey; margin-bottom: 8px">Stage ' + (index + 1) + '</div>';
+                html += '<div style="font-size: 130%; color: blue; margin-bottom: 12px">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<div style="margin-bottom: 12px">';
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="review-image-small" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                }
+                if (stage.narrative) {
+                    html += '<div style="font-size: 90%; margin-top: 8px">' + escapeHtml(stage.narrative) + '</div>';
+                }
+                html += '</div>';
+                if (index < stages.length - 1) {
+                    html += '<div style="display: inline-block; vertical-align: top; margin-top: 120px;">';
+                    html += '<img src="../icons/right.png" style="width: 32px; margin-left: 8px; margin-right: 8px">';
+                    html += '</div>';
+                }
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+
+        html += '</div>';
+
+        html += '<div id="journeys-comic-view" style="display: none">';
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="text-align: center; margin-bottom: 16px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.media && journey.media.length) {
+                html += '<div class="comic-job-media">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            stages.forEach((stage, index) => {
+                html += '<div class="comic-step">';
+                html += '<div style="font-size: 75%; color: grey; margin-bottom: 8px; text-align: center">Stage ' + (index + 1) + '</div>';
+                html += '<div class="comic-step-title">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    html += '<div class="comic-step-media">';
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Journeys').innerHTML = html;
+        setJourneysView('default');
+    }
+
+    function setJobsView(view) {
+        const defaultView = document.getElementById('jobs-default-view');
+        const comicView = document.getElementById('jobs-comic-view');
+        const defaultButton = document.getElementById('jobs-view-default');
+        const comicButton = document.getElementById('jobs-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function setJourneysView(view) {
+        const defaultView = document.getElementById('journeys-default-view');
+        const comicView = document.getElementById('journeys-comic-view');
+        const defaultButton = document.getElementById('journeys-view-default');
+        const comicButton = document.getElementById('journeys-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function kpiIconFile(node) {
+        return (node && node.icon) ? node.icon : 'kpi.png';
+    }
+
+    function kpiCurrentValue(node) {
+        if (!node || !node.currentValue) {
+            return '';
+        }
+        return String(node.currentValue) + (node.unit ? ' (' + String(node.unit) + ')' : '');
+    }
+
+    function kpiValueStatusLabel(node) {
+        if (!node || !node.valueStatus) {
+            return '';
+        }
+        const labels = {
+            example: 'illustrative example',
+            baseline: 'measured baseline',
+            target: 'target',
+            placeholder: 'placeholder'
+        };
+        return labels[node.valueStatus] || String(node.valueStatus);
+    }
+
+    function renderKpiMeta(node) {
+        let html = '';
+        if (node && node.currentValue) {
+            const statusLabel = kpiValueStatusLabel(node);
+            const valueLabel = (node.valueStatus === 'target') ? 'Target:' : 'Current:';
+            html += '<div style="font-size: 80%; color: #1d4ed8; margin-top: 10px"><b>' + valueLabel + '</b> ' + escapeHtml(kpiCurrentValue(node));
+            if (statusLabel) {
+                html += ' <span style="color:#888; font-style: italic;">(' + escapeHtml(statusLabel) + ')</span>';
+            }
+            html += '</div>';
+        }
+        if (node && node.target) {
+            html += '<div style="font-size: 80%; color: #047857; margin-top: 2px"><b>Target:</b> ' + escapeHtml(String(node.target)) + '</div>';
+        }
+        if (node && node.guardrailRole) {
+            html += '<div style="font-size: 78%; color: #b91c1c; margin-top: 2px"><b>Guardrail:</b> ' + escapeHtml(String(node.guardrailRole)) + '</div>';
+        }
+        if (node && (node.period || node.calculationMethod || node.valueSource)) {
+            html += '<div style="font-size: 76%; color: #6b7280; margin-top: 3px">';
+            if (node.period) { html += '<div><b>Period:</b> ' + escapeHtml(String(node.period)) + '</div>'; }
+            if (node.calculationMethod) { html += '<div><b>How measured:</b> ' + escapeHtml(String(node.calculationMethod)) + '</div>'; }
+            if (node.valueSource) { html += '<div><b>Value source:</b> ' + escapeHtml(String(node.valueSource)) + '</div>'; }
+            html += '</div>';
+        }
+        if (node && node.guardrail) {
+            html += '<div style="font-size: 76%; color: #7c3aed; margin-top: 3px"><b>Composite guardrail:</b> ' + escapeHtml(String(node.guardrail)) + '</div>';
+        }
+        if (node && node.link) {
+            html += '<div style="font-size: 80%; margin-top: 4px"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(node.link) + '">' + escapeHtml(node.linkLabel || 'Open link') + '</a></div>';
+        }
+        return html;
+    }
+
+    function renderKpiTitle(node) {
+        let html = '';
+        html += '<div class="kpi-title">';
+        html += '<div><img class="kpi-icon" src="../icons/' + escapeHtml(kpiIconFile(node)) + '" onerror="this.onerror=null;this.src=\'../icons/kpi.png\'"></div>';
+        html += '<div><div>' + escapeHtml(node.name || '') + '</div>' + renderKpiMeta(node) + '</div>';
+        html += '</div>';
+        return html;
+    }
+
+    function addKPIChild(child, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '|';
+        html += '<table style="vertical-align: top; width: 100%; max-width:800px">';
+        html += '<tr>';
+        html += '<td colspan="' + (child.children ? child.children.length : 1) + '" style="vertical-align: top">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 100%; padding: 4px">';
+        html += renderKpiTitle(child);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px; padding-top: 8px; padding-bottom: 8px">';
+        html += child.description ? child.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        if (child.children) {
+            child.children.forEach(c => {
+                html += '<td style="vertical-align: top">';
+                html += addKPIChild(c, color);
+                html += '</td>';
+            });
+        }
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIPyramid(pyramid, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '<table style="vertical-align: top">';
+        html += '<tr>';
+        html += '<td colspan="' + pyramid.branches.length + '">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 120%; padding: 4px">';
+        html += renderKpiTitle(pyramid.top);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px">';
+        html += pyramid.top.description ? pyramid.top.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        pyramid.branches.forEach(c => {
+            html += '<td style="vertical-align: top;">';
+            html += addKPIChild(c, color);
+            html += '</td>';
+        });
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIs() {
+        if (!customer.kpiPyramids || !customer.kpiPyramids.customerOutcomes || !customer.kpiPyramids.businessOutcomes) {
+            document.getElementById('KPI').innerHTML = '<div class="group">No KPI pyramid defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Customer Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.customerOutcomes, '#C0F3EA');
+        html += '</div>'
+
+        html += '<div class="group">'
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Business Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.businessOutcomes, '#B7BDF7');
+        html += '</div>'
+
+        document.getElementById('KPI').innerHTML = html;
+    }
+
+    function normalizeRoadmapKpi(value, supportingKey) {
+        if (!value) {
+            return {northStar: '', [supportingKey]: []};
+        }
+        if (typeof value === 'string') {
+            return {northStar: value, [supportingKey]: []};
+        }
+        const normalized = Object.assign({}, value);
+        normalized.northStar = normalized.northStar || normalized.name || '';
+        normalized[supportingKey] = normalized[supportingKey] || [];
+        return normalized;
+    }
+
+    function renderCategoryGate(horizon) {
+        if (!horizon || !horizon.categoryGate) {
+            return '';
+        }
+        return '<div style="padding: 8px 10px; margin: 4px 6px; font-size: 72%; background:#fff8e1; border-left: 3px solid #f0b429; color:#5c4400">'
+            + '<b>Category gate:</b> ' + horizon.categoryGate + '</div>';
+    }
+
+    function addProductVision() {
+        if (!customer.productStrategy || !customer.productStrategy.timeHorizons) {
+            document.getElementById('Roadmap').innerHTML = '<div class="group">No product vision defined for this customer yet.</div>';
+            return;
+        }
+
+        let strategy = customer.productStrategy;
+        const timeHorizon1 = strategy.timeHorizons['year1'];
+        const timeHorizon2 = strategy.timeHorizons['year3'];
+        const timeHorizon3 = strategy.timeHorizons['year5'];
+        const businessKpi1 = normalizeRoadmapKpi(timeHorizon1.businessKPI, 'revenueStreams');
+        const businessKpi2 = normalizeRoadmapKpi(timeHorizon2.businessKPI, 'revenueStreams');
+        const businessKpi3 = normalizeRoadmapKpi(timeHorizon3.businessKPI, 'revenueStreams');
+        const customerKpi1 = normalizeRoadmapKpi(timeHorizon1.customerKPI, 'supporting');
+        const customerKpi2 = normalizeRoadmapKpi(timeHorizon2.customerKPI, 'supporting');
+        const customerKpi3 = normalizeRoadmapKpi(timeHorizon3.customerKPI, 'supporting');
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<table>';
+        html += '<tr style="font-size: 80%; color: #a0a0a0">';
+        html += '<td></td>';
+        html += '<td style="padding-left: 16px">Year 1</td>';
+        html += '<td style="padding-left: 16px">Year 3</td>';
+        html += '<td style="padding-left: 16px">Year 5</td>';
+        html += '<td style="padding-left: 16px"></td>';
+        html += '<td rowspan="10" style="width: 280px; vertical-align: top; padding: 20px">';
+        html += '<div style="font-size: 120%; margin-bottom: 24px">';
+        html += 'VISION';
+        html += '</div>';
+        html += '<div style="font-size: 120%">';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 100px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '<div style="font-size: 140%">';
+        html += strategy.vision;
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon1.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon1.focus + '</div>';
+        html += renderCategoryGate(timeHorizon1);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon2.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon2.focus + '</div>';
+        html += renderCategoryGate(timeHorizon2);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon3.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon3.focus + '</div>';
+        html += renderCategoryGate(timeHorizon3);
+        html += '</td>';
+        html += '<td style="padding: 10px"></td>';
+        html += '<td>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 1 (Year 1)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 2 (Year 3)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 3 (Year 5)</td>';
+        html += '<td><div class="triangle"></div></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Business<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi1.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi2.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi3.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Customer<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi1.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi2.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi3.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td>';
+        html += '';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>'
+
+
+        document.getElementById('Roadmap').innerHTML = html;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return 'No date';
+        const date = new Date(dateValue + 'T00:00:00');
+        if (isNaN(date.getTime())) return dateValue;
+        return date.toLocaleDateString('en-GB', {year: 'numeric', month: 'short', day: 'numeric'});
+    }
+
+    function renderKpis(items) {
+        let html = '';
+        items.forEach(item => {
+            html += '<div><b>' + escapeHtml(item.kpi) + '</b>';
+            if (item.unit) {
+                html += ' <span class="activity-muted">(' + escapeHtml(item.unit) + ')</span>';
+            }
+            if (item.expectedImpact) {
+                html += ': ' + escapeHtml(item.expectedImpact);
+            }
+            if (item.currentValue) {
+                html += '<div class="activity-muted"><b>Current:</b> ' + escapeHtml(String(item.currentValue)) + '</div>';
+            }
+            if (item.description) {
+                html += '<div class="activity-muted">' + escapeHtml(item.description) + '</div>';
+            }
+            if (item.link) {
+                html += '<div class="activity-muted"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.link) + '">' + escapeHtml(item.linkLabel || 'Open link') + '</a></div>';
+            }
+            html += '</div>';
+        });
+        return html;
+    }
+
+    function renderImpactCell(item, currentCustomerId) {
+        let html = '';
+        (item.customerImpact || []).forEach(impact => {
+            const isCurrent = impact.customerId === currentCustomerId;
+            html += '<div class="activity-block' + (isCurrent ? ' activity-pill-highlight' : '') + '">';
+            html += '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">';
+            html += '<img class="activity-icon activity-icon-round" src="../icons/' + escapeHtml(impact.customer.icon) + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '<div><div style="font-weight:bold; color:' + (isCurrent ? '#1d4ed8' : '#111827') + '">' + escapeHtml(impact.customer.name) + ' <span class="activity-muted">(' + escapeHtml(impact.customerId) + ')</span></div></div>';
+            html += '</div>';
+            html += renderKpis(impact.customerKPIs || []);
+            html += renderKpis(impact.businessKPIs || []);
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No customer impact listed</span>';
+    }
+
+    function renderBrickCell(item) {
+        let html = '';
+        (item.productBricks || []).forEach(brick => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-bricks/icons/' + escapeHtml(brick.brick.icon) + '" onerror="this.onerror=null;this.src=\'../../product-bricks/icons/logo.png\'">';
+            html += '<div><div><b>' + escapeHtml(brick.brick.name) + '</b> <span class="activity-muted">(#' + escapeHtml(brick.brickId) + ')</span></div><div class="activity-muted">' + escapeHtml(brick.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No product bricks listed</span>';
+    }
+
+    function renderChannelCell(item) {
+        let html = '';
+        (item.deliveryChannels || []).forEach(channel => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-deployments/icons/' + escapeHtml(channel.channel.icon) + '" onerror="this.onerror=null;this.src=\'../../product-deployments/icons/product.png\'">';
+            html += '<div><div><b>' + escapeHtml(channel.channel.name) + '</b> <span class="activity-muted">(' + escapeHtml(channel.channelId) + ')</span></div><div class="activity-muted">' + escapeHtml(channel.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No delivery channels listed</span>';
+    }
+
+    function renderActivityTable(data, kind, currentCustomerId) {
+        const items = (data && data.items) ? data.items : [];
+        let html = '';
+        html += '<div class="activity-summary">';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.length + '</div><div class="activity-stat-label">' + kind + '</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.customerImpact || []).length > 0).length + '</div><div class="activity-stat-label">With customer impact</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.productBricks || []).length > 0).length + '</div><div class="activity-stat-label">With bricks</div></div>';
+        html += '</div>';
+
+        if (!items.length) {
+            html += '<div class="group" style="margin-top:0">No related ' + kind.toLowerCase() + ' found for this customer.</div>';
+            return html;
+        }
+
+        html += '<table class="activity-table">';
+        html += '<tr><th>Date</th><th>Description</th><th>Customer Impact</th><th>Product Bricks</th><th>Delivery Channels</th></tr>';
+        items.forEach(item => {
+            html += '<tr>';
+            html += '<td style="white-space:nowrap">' + escapeHtml(formatDate(item.date)) + '</td>';
+            html += '<td><a class="activity-link" target="_blank" rel="noopener noreferrer" href="../../' + kind.toLowerCase() + '/landing_pages/' + item.landingPageIndex + '.html">' + escapeHtml(item.description || item.name || kind) + '</a></td>';
+            html += '<td>' + renderImpactCell(item, currentCustomerId) + '</td>';
+            html += '<td>' + renderBrickCell(item) + '</td>';
+            html += '<td>' + renderChannelCell(item) + '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+        return html;
+    }
+
+    addHeader();
+    addHome();
+    addJBTD();
+    addJourneys();
+    addKPIs();
+    addProductVision();
+    addInsights();
+
+
+</script>
+
+<script>
+    const breadcrumbs_context = {
+  "breadcrumbs": [
+    {
+      "link": "../../start/index.html",
+      "label": "StyleMathôt Home"
+    },
+    {
+      "link": "../index.html",
+      "label": "Customers"
+    },
+    {
+      "label": "Record Industry Production Planner"
+    }
+  ]
+};
+    const divId = "breadcrumbs";
+
+    function renderBreadcrumbs() {
+        const container = document.getElementById(divId);
+        if (!container) {
+            console.log('Breadcrumbs container with id "' + divId + '" not found.');
+            return;
+        }
+        container.innerHTML = '';
+        let html = '';
+        html += '<div class="breadcrumbs-container">';
+        if (breadcrumbs_context && breadcrumbs_context.breadcrumbs && breadcrumbs_context.breadcrumbs.length) {
+            breadcrumbs_context.breadcrumbs.forEach((crumb, index) => {
+                html += '<div class="breadcrumb">';
+                let suffix = index < breadcrumbs_context.breadcrumbs.length - 1 ? '&nbsp;&nbsp;>&nbsp;&nbsp;' : '';
+                if (crumb.link) {
+                    html += '<a href="' + crumb.link + '">' + crumb.label + '</a>';
+                } else {
+                    html += '<span>' + crumb.label + '</span>';
+                }
+                html += '<span>' + suffix + '</span>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    renderBreadcrumbs();
+</script>
+
+</body>
+</html>

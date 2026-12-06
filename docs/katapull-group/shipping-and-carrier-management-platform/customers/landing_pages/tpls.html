@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "dmx-04", "title": "Positioned as a control layer, not only a label printer", "summary": "DeliveryMatch contrasts itself with shipping tools that only execute: it adds transport cost calculation (purchase and sales), CO2 per carrier, Carrier Invoice Control (freight audit) and exception management, and calls itself an independent control layer that avoids long IT projects.", "implication": "Cost and performance bricks (rates, freight audit, scorecards, CO2) are differentiators for B2B shippers and 3PLs.", "priority": "high", "tags": ["positioning", "cost-control"], "sources": [{"id": "dm-platform", "title": "Verzendplatform voor grip op uw logistiek", "url": "https://www.deliverymatch.eu/platform/", "publisher": "DeliveryMatch", "date": "2026-10-30"}, {"id": "dm-tms", "title": "Transport management software", "url": "https://www.deliverymatch.eu/platform/transportmanagement/", "publisher": "DeliveryMatch", "date": "2026-10-30"}, {"id": "katapull-dm", "title": "Katapull - DeliveryMatch", "url": "https://katapull.nl/deliverymatch/", "publisher": "DeliveryMatch", "date": "2026-10-30"}], "link": {"customerId": "tpls", "jobIds": ["tpls-onboard"], "kpiIds": ["co-tpls-b2-c1-l2"]}}, {"id": "dmx-05", "title": "3PLs need a shipping layer above the WMS", "summary": "DeliveryMatch says a WMS supports the warehouse but gives little grip on shipping; 3PLs face many carriers per client, deviating agreements and slow onboarding of new clients. It positions itself for fulfilment environments where standard tools fall short and enterprise platforms are too complex.", "implication": "Multi-client tenancy, client-specific rules and fast client onboarding are must-haves for the 3PL segment.", "priority": "high", "tags": ["3pl", "onboarding"], "sources": [{"id": "dm-3pl", "title": "Verzendsoftware voor fulfillment (3PL)", "url": "https://www.deliverymatch.eu/doelgroepen/fulfillment-3pl/", "publisher": "DeliveryMatch", "date": "2026-10-30"}, {"id": "dm-wms", "title": "WMS integraties", "url": "https://www.deliverymatch.eu/integraties/wms/", "publisher": "DeliveryMatch", "date": "2026-10-30"}], "link": {"customerId": "tpls", "jobIds": ["tpls-ship", "tpls-onboard"], "kpiIds": ["co-tpls-b2-c2", "co-tpls-b2-c2-l1"]}}, {"id": "dmx-11", "title": "Competitors are consolidating", "summary": "Sendcloud reports 30,000+ merchants and absorbed Sendy (which announced it would stop and move users to Sendcloud); nShift, formed in 2021 from Unifaun, Consignor, Transsmart, Returnado and Webshipper, reports 20,000+ customers and 1,000+ carrier connections; Wuunder states it acquired Paazl in 2024.", "implication": "DeliveryMatch competes as a smaller, logistics-expert and ecosystem-backed player; differentiation must come from complex scenarios, control features and the Katapull chain rather than carrier count.", "priority": "high", "tags": ["competition", "consolidation"], "sources": [{"id": "sendcloud-about", "title": "About Sendcloud", "url": "https://www.sendcloud.com/about-us/", "publisher": "sendcloud.com", "date": "2026-10-30"}, {"id": "sendy-home", "title": "Sendy is nu onderdeel van Sendcloud", "url": "https://sendy.nl/", "publisher": "sendy.nl", "date": "2026-10-30"}, {"id": "nshift-about", "title": "About nShift", "url": "https://nshift.com/about", "publisher": "nshift.com", "date": "2026-10-30"}, {"id": "wuunder-home", "title": "Wuunder - checkout and shipping platform", "url": "https://wuunder.com/en", "publisher": "wuunder.com", "date": "2026-10-30"}], "link": {"customerId": "tpls", "jobIds": ["tpls-ship"], "kpiIds": ["bo-tpls-b2-c1"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

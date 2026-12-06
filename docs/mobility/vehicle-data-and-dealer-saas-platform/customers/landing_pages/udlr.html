@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "vwe-02", "title": "A large installed base of business customers", "summary": "VWE reports 10,000+ customers on its homepage and 11,000+ in the September 2026 shareholder release, with dealer testimonials going back to 1987.", "implication": "Growth comes more from module attach and retention than from new logos; the business pyramids focus on modules per dealer and churn.", "priority": "high", "tags": ["scale", "retention"], "sources": [{"id": "vwe-home", "title": "VWE Automotive homepage", "url": "https://vwe.nl/", "publisher": "VWE Automotive", "date": "2026-10-10"}, {"id": "vwe-main-capital", "title": "VWE krijgt nieuwe aandeelhouder: Main Capital Partners neemt belang over van NewPort Capital", "url": "https://vwe.nl/nieuws/vwe-krijgt-nieuwe-aandeelhouder-main-capital-partners-neemt-belang-over-van-newport-capital/", "publisher": "VWE Automotive", "date": "2026-09-09"}], "link": {"customerId": "udlr", "jobIds": ["udlr-buy"], "kpiIds": ["udlr-bo", "udlr-bo-1-1"]}}, {"id": "vwe-03", "title": "Mixed subscription and per-transaction revenue", "summary": "Published prices include Occasion Manager from \u20ac74.95/month with MijnVWE Welkom, Finnik Zakelijk from \u20ac9.95/month, damage reports at \u20ac9.95 (free when no damage is found), SilverDAT VIN at \u20ac1.74 and maintenance history at \u20ac6.99.", "implication": "Billing must rate subscriptions, bundles and no-hit-no-fee events; per-report usage is a leading indicator of module upsell.", "priority": "medium", "tags": ["pricing", "monetisation"], "sources": [{"id": "vwe-occasion-manager", "title": "Occasion Manager", "url": "https://vwe.nl/occasion-manager/", "publisher": "VWE Automotive", "date": "2026-10-10"}, {"id": "vwe-finnik-zakelijk", "title": "Finnik Zakelijk | Taxeren", "url": "https://vwe.nl/finnik-zakelijk-taxeren/", "publisher": "VWE Automotive", "date": "2026-10-10"}, {"id": "vwe-schadeverleden", "title": "Schadeverleden", "url": "https://vwe.nl/schadeverleden", "publisher": "VWE Automotive", "date": "2026-10-10"}], "link": {"customerId": "udlr", "jobIds": ["udlr-buy"], "kpiIds": ["udlr-bo-1-2", "udlr-co-1-1-1"]}}, {"id": "vwe-08", "title": "Advertising channels are consolidating", "summary": "AutoScout24 took over the Dutch portals AutoTrack and Gaspedaal.nl (trade press, November 2025); VWE syndicates stock to 150+ channels including Marktplaats, AutoTrack and Gaspedaal.", "implication": "Channel adapters and lead capture must handle portal consolidation and portals selling their own dealer tools.", "priority": "medium", "tags": ["channels", "competition"], "sources": [{"id": "autorai-autoscout", "title": "AutoScout24 neemt AutoTrack en Gaspedaal over", "url": "https://autorai.nl/autoscout24-neemt-autotrack-en-gaspedaal-over/", "publisher": "AutoRAI", "date": "2025-11-25"}, {"id": "vwe-mijnvwe", "title": "MijnVWE", "url": "https://vwe.nl/mijnvwe/", "publisher": "VWE Automotive", "date": "2026-10-10"}], "link": {"customerId": "udlr", "jobIds": ["udlr-sell"], "kpiIds": ["udlr-co-2-2", "udlr-co-2-2-1"]}}, {"id": "vwe-10", "title": "Financing becomes a dealer revenue line", "summary": "VWE chose Financial Lease Partner as financing partner from October 2025, presenting financing as a revenue model for dealers.", "implication": "Financing referral inside quotes raises dealer revenue per sale and VWE stickiness.", "priority": "low", "tags": ["financing"], "sources": [{"id": "vwe-flp", "title": "VWE kiest Financial Lease Partner als nieuwe financieringspartner", "url": "https://vwe.nl/nieuws/vwe-kiest-financial-lease-partner-als-nieuwe-financieringspartner/", "publisher": "VWE Automotive", "date": "2025-10-01"}], "link": {"customerId": "udlr", "jobIds": ["udlr-sell"], "kpiIds": ["udlr-co"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

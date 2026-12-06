@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "eafs-02", "title": "Traveler cash held before stay is a large, growing liability", "summary": "Deferred merchant bookings rose to $5,270M at 31 December 2025 from $4,031M, described as cash received from travelers before the company completes its performance obligations and mostly refundable on cancellation.", "implication": "A dedicated traveler-funds and deferred-bookings ledger with daily reconciliation to cash and safeguarding positions is a control-critical capability, not a reporting afterthought.", "priority": "high", "tags": ["liabilities", "controls", "cash"], "sources": [{"id": "bkng-10k-2025", "title": "Booking Holdings Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm", "publisher": "U.S. Securities and Exchange Commission (EDGAR)", "date": "2026-02-24"}], "link": {"customerId": "txtr", "jobIds": ["txtr-cash"], "kpiIds": ["txtr-co-2"]}}, {"id": "eafs-04", "title": "Licensed e-money entities add regulatory reporting to the finance core", "summary": "Booking Holdings Financial Services consists of licensed and regulated e-money institutions supporting the brands' payment products; its Irish arm holds a Central Bank of Ireland e-money licence and intended to start trading as an EMI in 2025. The 10-K notes that subsidiaries providing payment services are subject to licensing.", "implication": "Safeguarding, capital and regulatory returns for each licensed entity must be produced from the same ledger and payment data, with entity-level segregation in the chart of accounts.", "priority": "high", "tags": ["regulation", "e-money", "entities"], "sources": [{"id": "bhfs-about", "title": "Booking Holdings Financial Services", "url": "https://www.bookingholdings.com/about/financial-services/", "publisher": "Booking Holdings", "date": "2026-10-18"}, {"id": "currency-bhfs-ireland", "title": "How Ireland slots into Booking's fintech ambitions", "url": "https://thecurrency.news/articles/161660/how-ireland-slots-into-bookings-fintech-ambitions/", "publisher": "The Currency", "date": "2024-09-10"}, {"id": "bkng-10k-2025", "title": "Booking Holdings Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm", "publisher": "U.S. Securities and Exchange Commission (EDGAR)", "date": "2026-02-24"}], "link": {"customerId": "txtr", "jobIds": ["txtr-cash"], "kpiIds": ["txtr-co-2"]}}, {"id": "eafs-09", "title": "Indirect tax and digital services taxes create material, jurisdiction-specific exposure", "summary": "The 10-K reports a $337M 2024 accrual for Italian indirect tax matters and $89M of 2025 expense for other indirect tax matters; digital services taxes range from 1.5% to 10% of in-jurisdiction revenue, and the EU 'VAT in the digital age' proposal is named as a source of added complexity.", "implication": "Tax determination must be rule-driven at transaction level with an auditable record per booking, so new regimes are configured rather than coded per brand.", "priority": "high", "tags": ["tax", "regulation"], "sources": [{"id": "bkng-10k-2025", "title": "Booking Holdings Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm", "publisher": "U.S. Securities and Exchange Commission (EDGAR)", "date": "2026-02-24"}], "link": {"customerId": "txtr", "jobIds": ["txtr-tax"], "kpiIds": ["txtr-co-1", "txtr-bo-1"]}}, {"id": "eafs-10", "title": "EUR and GBP exposure makes FX accounting and hedging a daily concern", "summary": "Principal foreign currency exposures are the euro and British pound; the company uses derivatives to limit FX impacts, and FX added about 3 points to 2025 revenue growth.", "implication": "Cash positions and FX exposure must be visible daily per entity and currency from payments, payouts and bank data to drive hedging and revaluation.", "priority": "medium", "tags": ["fx", "treasury"], "sources": [{"id": "bkng-10k-2025", "title": "Booking Holdings Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm", "publisher": "U.S. Securities and Exchange Commission (EDGAR)", "date": "2026-02-24"}], "link": {"customerId": "txtr", "jobIds": ["txtr-cash"], "kpiIds": ["txtr-co-2", "txtr-bo-2"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

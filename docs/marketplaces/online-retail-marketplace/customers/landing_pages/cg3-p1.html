@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "orm-05", "title": "Retail media depends on closed-loop commerce measurement", "summary": "Amazon Ads positions Sponsored Ads, DSP, and Amazon Marketing Cloud around retail-intent audiences and measurable purchase outcomes rather than media delivery alone.", "implication": "Keep retail media planning, catalog readiness, attribution, and post-click conversion tightly linked in the model.", "priority": "high", "tags": ["advertising", "measurement"], "sources": [{"id": "amazon-ads-home", "title": "Amazon Ads", "url": "https://advertising.amazon.com/", "publisher": "Amazon Ads", "date": "2026-03-31"}, {"id": "amazon-sponsored-products", "title": "Sponsored Products", "url": "https://advertising.amazon.com/solutions/products/sponsored-products", "publisher": "Amazon Ads", "date": "2026-03-31"}, {"id": "amazon-amc", "title": "Amazon Marketing Cloud", "url": "https://advertising.amazon.com/en-us/solutions/products/amazon-marketing-cloud", "publisher": "Amazon Ads", "date": "2026-03-31"}], "link": {"customerId": "cg3-p1", "jobIds": ["jtbd-cg3-1", "jtbd-cg3-2"], "kpiIds": ["co-cg3-top", "bo-cg3-top"]}}, {"id": "orm-09", "title": "Advertisers demand standardized, independently credible retail media measurement", "summary": "IAB and MRC published retail media measurement guidelines to standardize definitions and methodology because advertisers and agencies challenge network-reported attribution and incrementality claims.", "implication": "Treat incrementality credibility as a gating constraint on retail-media growth: measurement that only the network itself vouches for will lose budget-holder trust. (Inference: applied here to Amazon Ads strategy.)", "priority": "medium", "tags": ["advertising", "measurement", "standards"], "sources": [{"id": "iab-retail-media-measurement", "title": "IAB/MRC Retail Media Measurement Guidelines", "url": "https://www.iab.com/guidelines/retail-media-measurement-guidelines/", "publisher": "Interactive Advertising Bureau / Media Rating Council", "date": "2024-01-30"}], "link": {"customerId": "cg3-p1", "jobIds": ["jtbd-cg3-2"], "kpiIds": ["co-cg3-top", "bo-cg3-b2-c1"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

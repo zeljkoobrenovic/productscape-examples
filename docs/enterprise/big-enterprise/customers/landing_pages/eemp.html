@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "ent-01", "title": "Employees lose time when work starts in too many places", "summary": "Interrupt-heavy workdays make fragmented portals and inboxes materially more expensive.", "implication": "Prioritize a single work hub, unified task inbox, and embedded knowledge before adding more isolated tools.", "priority": "high", "tags": ["employee-experience", "productivity"], "sources": [{"id": "ms-frontier", "title": "2025: The year the Frontier Firm is born", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born", "publisher": "Microsoft WorkLab", "date": "2025-04-23"}, {"id": "ms-infinite", "title": "Breaking down the infinite workday", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday", "publisher": "Microsoft WorkLab", "date": "2025-06-17"}], "link": {"customerId": "eemp", "jobIds": ["sdcp", "rcwn"], "kpiIds": ["f0c0", "k088"]}}, {"id": "ent-05", "title": "Meeting and message overload should feed knowledge capture automatically", "summary": "When coordination load rises, durable summaries and action capture become a product requirement.", "implication": "Turn meetings, handoffs, and decisions into structured knowledge that improves the next workflow pass.", "priority": "medium", "tags": ["knowledge", "collaboration"], "sources": [{"id": "ms-infinite", "title": "Breaking down the infinite workday", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday", "publisher": "Microsoft WorkLab", "date": "2025-06-17"}], "link": {"customerId": "eemp", "jobIds": ["sdcp"], "kpiIds": ["k2b81"]}}, {"id": "ent-07", "title": "Employees expect consumer-grade service visibility inside the enterprise", "summary": "Internal service quality is judged increasingly on clarity of status, ownership, and next steps.", "implication": "Show request status, SLA, and escalation path inside the employee-facing surfaces by default.", "priority": "medium", "tags": ["service-design", "employee-experience"], "sources": [{"id": "ms-infinite", "title": "Breaking down the infinite workday", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday", "publisher": "Microsoft WorkLab", "date": "2025-06-17"}], "link": {"customerId": "eemp", "jobIds": ["rcwn"], "kpiIds": ["k668", "b35c"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

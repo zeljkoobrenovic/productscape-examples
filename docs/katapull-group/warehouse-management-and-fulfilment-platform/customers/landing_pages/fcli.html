@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "wms-10", "title": "Batch traceability shipped; client invoicing in development", "summary": "Picqer Fulfilment announces batch number and best-before tracking through stock, moves, picks, counts and returns, visible in the fulfilment portal, as new; client invoicing that links rates to picklists, shipments, receipts, returns and storage is \"in development\".", "implication": "Year-1 fulfilment roadmap in the model follows Picqer's own announcements; invoicing adoption targets are assumptions.", "priority": "high", "tags": ["fulfilment", "roadmap"], "sources": [{"id": "picqer-fulfilment", "title": "Picqer Fulfilment", "url": "https://picqer.com/en/fulfilment", "publisher": "Picqer", "date": "2026-10-30"}], "link": {"customerId": "fcli", "jobIds": ["fcli-replenish"], "kpiIds": ["co-fcli-b2-c2"]}}, {"id": "wms-13", "title": "Collaboration features target peak and fulfilment clients", "summary": "The 29 October 2026 changelog adds reactions and up to five photos on comments, a \"For you\" inbox, e-mail notifications, client mentions in the portal, copying users and a rights overview, picklist splitting, GS1 barcodes with lot/expiry, DataMatrix and QR scanning in the app, and concept orders for fulfilment clients.", "implication": "Collaboration and client self-service are active investment areas; modelled as an invest brick.", "priority": "low", "tags": ["roadmap", "collaboration"], "sources": [{"id": "picqer-changelog-20261029", "title": "Changelog: easier communication and more (29 Oct 2026)", "url": "https://picqer.com/en/blog/changelog-20261029", "publisher": "Picqer", "date": "2026-10-30"}], "link": {"customerId": "fcli", "jobIds": ["fcli-visibility"], "kpiIds": ["co-fcli-b1-c2", "bo-fcli-b1-c1-l2"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

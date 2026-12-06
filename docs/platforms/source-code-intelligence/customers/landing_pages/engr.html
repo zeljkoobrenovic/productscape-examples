@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "sci-scope", "title": "Scope is part of the result", "summary": "Observed: the documented scoping process separates relevant source from other files.", "implication": "Inference: a first useful review should check exclusions and generated code before interpreting totals.", "priority": "high", "tags": ["source-backed-observation", "modeling-inference"], "sources": [{"id": "sokrates-scope", "title": "Scoping", "publisher": "\u017deljko Obrenovi\u0107", "url": "https://www.sokrates.dev/book/scoping", "accessed": "2026-11-17"}], "link": {"customerId": "engr", "jobIds": ["engr-orient"], "kpiIds": ["engr-c111"]}}, {"id": "sci-structure", "title": "Components encode a chosen view", "summary": "Observed: logical decompositions group source into analysis views.", "implication": "Inference: reviewers should test whether the view matches the decision, rather than treat one decomposition as the system's only architecture.", "priority": "medium", "tags": ["source-backed-observation", "modeling-inference"], "sources": [{"id": "sokrates-components", "title": "Logical decompositions", "publisher": "\u017deljko Obrenovi\u0107", "url": "https://www.sokrates.dev/book/logical-decomposition", "accessed": "2026-11-17"}], "link": {"customerId": "engr", "jobIds": ["engr-orient"], "kpiIds": ["engr-c112"]}}, {"id": "sci-change", "title": "Co-change is a prompt for investigation", "summary": "Observed: Sokrates describes dependencies derived from duplication and history.", "implication": "Inference: a co-change signal should lead to source inspection and a team discussion; it is not proof of a runtime call.", "priority": "medium", "tags": ["source-backed-observation", "modeling-inference"], "sources": [{"id": "sokrates-coupling", "title": "Finding dependencies through duplication and change history", "publisher": "\u017deljko Obrenovi\u0107", "url": "https://www.sokrates.dev/book/dependencies-alt", "accessed": "2026-11-17"}], "link": {"customerId": "engr", "jobIds": ["engr-improve"], "kpiIds": ["engr-c211"]}}, {"id": "sci-measurement", "title": "A metric can guide a conversation without deciding it", "summary": "Observed: the usage guide describes analysis, reflection and configurable controls.", "implication": "Inference: prioritize improvement with local business context and validate behavior after changes.", "priority": "medium", "tags": ["source-backed-observation", "modeling-inference"], "sources": [{"id": "sokrates-usage", "title": "Using Sokrates", "publisher": "\u017deljko Obrenovi\u0107", "url": "https://www.sokrates.dev/book/usage", "accessed": "2026-11-17"}, {"id": "sokrates-controls", "title": "Controls", "publisher": "\u017deljko Obrenovi\u0107", "url": "https://www.sokrates.dev/book/controls", "accessed": "2026-11-17"}], "link": {"customerId": "engr", "jobIds": ["engr-improve"], "kpiIds": ["engr-c222"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

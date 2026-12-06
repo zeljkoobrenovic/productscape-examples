@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "pbhf-01", "title": "The domain is best modeled as an omnichannel premium routine and gifting business", "summary": "Rituals, L'OCCITANE, Molton Brown, Bath & Body Works, and Lush all combine stores, ecommerce, seasonal merchandising, gifting, and brand storytelling rather than operating as pure ecommerce catalogs.", "implication": "Model discovery, gifting, store assistance, availability, fulfillment, and customer profile continuity together.", "priority": "high", "tags": ["omnichannel", "business-model"], "sources": [{"id": "rituals-business-highlights", "title": "Rituals Business Highlights", "url": "https://business.info.rituals.com/highlights/rituals_business_highlights", "publisher": "Rituals", "date": "2026-04-30"}, {"id": "loccitane-who-we-are", "title": "Who We Are", "url": "https://group.loccitane.com/group/who-we-are", "publisher": "L'OCCITANE Group", "date": "2026-04-30"}, {"id": "bath-body-works-2024-results", "title": "Bath & Body Works Reports 2024 Fourth Quarter and Full-Year Results", "url": "https://www.bbwinc.com/media/newsroom/n-bath-body-works-reports-2024-fourth-quarter-and-full-year-results-and-provides-2025-guidance-2025-02-27-062507", "publisher": "Bath & Body Works", "date": "2025-02-27"}], "link": {"customerId": "cg1-p1", "jobIds": ["jtbd-cg1-1"], "kpiIds": ["co-cg1-top", "bo-cg1-top"]}}, {"id": "pbhf-03", "title": "Scent confidence requires product data, content, sampling, and human advice", "summary": "Premium body care and home fragrance purchases are sensory, personal, and often gifted; customers need scent notes, ingredients, reviews, advisor context, and sampling paths to lower choice risk.", "implication": "Treat recommendations, product catalog claims, content, reviews, sampling, and clienteling as connected confidence-building capabilities.", "priority": "high", "tags": ["scent-discovery", "confidence"], "sources": [{"id": "kao-molton-brown-indonesia", "title": "Kao Expands Premium Beauty Presence in Indonesia with Molton Brown Flagship Store", "url": "https://www.kao.com/global/en/newsroom/news/release/2024/20241219-001/", "publisher": "Kao Corporation", "date": "2024-12-19"}, {"id": "lush-accounts-2024", "title": "Lush Audited Accounts Year Ending June 2024", "url": "https://weare.lush.com/lush-life/company-statements/lush-audited-accounts-year-ending-june-2024/", "publisher": "Lush", "date": "2025-01-31"}], "link": {"customerId": "cg1-p1", "jobIds": ["jtbd-cg1-1"], "kpiIds": ["co-cg1-b1-c1", "co-cg1-b1-c2"]}}, {"id": "pbhf-05", "title": "Claims, ingredients, sourcing, and sustainability need governed data flows", "summary": "Public materials from Rituals, L'OCCITANE, Lush, and Natura emphasize refillability, sourcing, ingredients, and responsible business claims, but those claims are only useful when they are structured, approved, localized, and auditable.", "implication": "Model product information management, formula records, supplier evidence, compliance decisions, and consent-aware data foundations as core bricks.", "priority": "medium", "tags": ["sustainability", "claims", "governance"], "sources": [{"id": "rituals-sustainability-2024", "title": "Rituals Sustainability Report 2024", "url": "https://business.info.rituals.com/sustainability-report", "publisher": "Rituals", "date": "2025-06-01"}, {"id": "loccitane-who-we-are", "title": "Who We Are", "url": "https://group.loccitane.com/group/who-we-are", "publisher": "L'OCCITANE Group", "date": "2026-04-30"}, {"id": "lush-accounts-2024", "title": "Lush Audited Accounts Year Ending June 2024", "url": "https://weare.lush.com/lush-life/company-statements/lush-audited-accounts-year-ending-june-2024/", "publisher": "Lush", "date": "2025-01-31"}], "link": {"customerId": "cg1-p1", "jobIds": ["jtbd-cg1-2"], "kpiIds": ["co-cg1-b1-c2", "co-cg1-b2-c2"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

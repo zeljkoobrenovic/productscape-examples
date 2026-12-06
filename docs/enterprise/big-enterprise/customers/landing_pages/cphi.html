@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "int-05", "title": "AI value will concentrate in workflow redesign, not chatbot add-ons", "summary": "Microsoft frames Frontier Firms around process redesign and human-agent teams rather than isolated AI features.", "implication": "Prioritize end-to-end workflow automation for approvals, planning, and case handling.", "priority": "high", "tags": ["ai", "workflow-redesign"], "sources": [{"id": "ms-frontier", "title": "2025: The year the Frontier Firm is born", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born", "publisher": "Microsoft WorkLab", "date": "2025-04-23"}], "link": {"customerId": "cphi", "jobIds": ["dtac", "rsfs"], "kpiIds": ["sspr", "trop"]}}, {"id": "int-06", "title": "The meeting burden is now a product problem", "summary": "If work is increasingly consumed by ad hoc meetings and message triage, internal products must reduce coordination load explicitly.", "implication": "Build summaries, decision logs, and workflow state views directly into collaboration-heavy products.", "priority": "medium", "tags": ["collaboration", "ux"], "sources": [{"id": "ms-infinite", "title": "Breaking down the infinite workday", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday", "publisher": "Microsoft WorkLab", "date": "2025-06-17"}], "link": {"customerId": "cphi", "jobIds": ["dtac"], "kpiIds": ["dpwt", "ltfc"]}}, {"id": "int-13", "title": "Internal product portfolios must be evaluated on leverage", "summary": "Frontier Firm logic favors tools that amplify many teams, not isolated local optimizations.", "implication": "Shift roadmap framing toward reusable operating primitives and measurable enterprise leverage.", "priority": "medium", "tags": ["portfolio", "strategy"], "sources": [{"id": "ms-frontier", "title": "2025: The year the Frontier Firm is born", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born", "publisher": "Microsoft WorkLab", "date": "2025-04-23"}], "link": {"customerId": "cphi", "jobIds": ["rsfs"], "kpiIds": ["k114"]}}, {"id": "int-15", "title": "Platform and IT leaders are becoming workflow architects", "summary": "AI adoption shifts internal tech leadership from system ownership toward workflow and agent orchestration design.", "implication": "Add process maps, workflow telemetry, and automation governance to internal platform products.", "priority": "medium", "tags": ["it", "agents"], "sources": [{"id": "ms-frontier", "title": "2025: The year the Frontier Firm is born", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born", "publisher": "Microsoft WorkLab", "date": "2025-04-23"}], "link": {"customerId": "cphi", "jobIds": ["dtac", "rsfs"], "kpiIds": ["sspr", "rely"]}}, {"id": "int-20", "title": "The internal stack wins when it restores focus time", "summary": "The most valuable internal products will be the ones that reduce interruptions, clarify priorities, and create uninterrupted execution windows.", "implication": "Use focus protection and coordination reduction as first-class product design criteria.", "priority": "high", "tags": ["focus", "operating-model"], "sources": [{"id": "ms-infinite", "title": "Breaking down the infinite workday", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday", "publisher": "Microsoft WorkLab", "date": "2025-06-17"}], "link": {"customerId": "cphi", "jobIds": ["dtac"], "kpiIds": ["ltfc", "dpwt"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

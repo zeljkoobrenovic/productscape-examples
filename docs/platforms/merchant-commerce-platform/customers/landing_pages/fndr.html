@@ -631,6 +631,13 @@
         white-space: nowrap;
     }
     .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
     .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
 </style>
 <nav class="site-nav" aria-label="Productscape sections">
@@ -640,6 +647,7 @@
     <a href="../../product-deployments/index.html">Products</a>
     <a href="../../competition/index.html">Competition</a>
     <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
     <a href="../../residuality/index.html">Stress Test</a>
     <a href="../../tutorial/index.html">Domain Tutorial</a>
 </nav>
@@ -773,6 +781,8 @@
         return null;
     }
     const customerInsights = [{"id": "mcp-01", "title": "Payments are now the core monetization engine", "summary": "Shopify Payments processed 65.6% of GMV in FY2025 (61.9% in 2024) and 68% in Q2 2026; merchant solutions were 76% of FY2025 revenue.", "implication": "Checkout conversion, payment-method coverage and payout trust drive platform economics more than plan pricing; payments bricks are tier-one investments.", "priority": "high", "tags": ["payments", "monetization"], "sources": [{"id": "shopify-10k-2025", "title": "Shopify Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/shop-20251231.htm", "publisher": "Shopify / SEC", "date": "2025-12-31"}, {"id": "shopify-q2-2026", "title": "Shopify Delivers Big: 30%+ Growth Across GMV, Revenue, Gross Profit, and Free Cash Flow (Q2 2026)", "url": "https://www.shopify.com/investors/press-releases/shopify-delivers-big-30-growth-across-gmv-revenue-gross-profit", "publisher": "Shopify", "date": "2026-08-05"}], "link": {"customerId": "fndr", "jobIds": ["fndr-launch"], "kpiIds": ["fndr-bo-gpv", "fndr-bo-pen"]}}, {"id": "mcp-03", "title": "Subscription revenue grows slower than merchant solutions", "summary": "MRR was $205m at end of 2025 (+15%) and $221m in Q2 2026 (+20%) while merchant solutions grew 35% in FY2025.", "implication": "Small-merchant success should be measured by survival and solution attach, not plan revenue alone.", "priority": "medium", "tags": ["subscription", "smb"], "sources": [{"id": "shopify-10k-2025", "title": "Shopify Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/shop-20251231.htm", "publisher": "Shopify / SEC", "date": "2025-12-31"}, {"id": "shopify-q2-2026", "title": "Shopify Delivers Big: 30%+ Growth Across GMV, Revenue, Gross Profit, and Free Cash Flow (Q2 2026)", "url": "https://www.shopify.com/investors/press-releases/shopify-delivers-big-30-growth-across-gmv-revenue-gross-profit", "publisher": "Shopify", "date": "2026-08-05"}], "link": {"customerId": "fndr", "jobIds": ["fndr-grow"], "kpiIds": ["fndr-bo-sub", "fndr-bo-ms"]}}, {"id": "mcp-10", "title": "Lending grows with balance-sheet risk", "summary": "In FY2025 loans and merchant cash advances (net) increased by $560m and lending-related losses rose by $61m (FY2025 10-K).", "implication": "Capital is a retention and growth lever for small merchants but needs underwriting tied to live sales and loss monitoring.", "priority": "medium", "tags": ["capital", "risk"], "sources": [{"id": "shopify-10k-2025", "title": "Shopify Inc. Form 10-K for fiscal year 2025", "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/shop-20251231.htm", "publisher": "Shopify / SEC", "date": "2025-12-31"}], "link": {"customerId": "fndr", "jobIds": ["fndr-grow"], "kpiIds": ["fndr-bo-cap", "fndr-bo-los"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [];
 </script>
 <div id="Navigation"></div>
 <div style="margin: 20px">
@@ -851,6 +861,36 @@
         html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
         html += customer.description ? customer.description : '';
         html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
         html += '</td>';
         html += '</tr>';
         html += '</table>';

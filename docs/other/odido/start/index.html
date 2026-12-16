@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Odido</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>Odido</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>Odido</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">An independent, source-based model of Odido in the Netherlands: mobile subscriptions, fibre and TV, Klik&Klaar home internet, business connectivity and managed IoT. Customer jobs connect to proposed capabilities, data, products and measurable outcomes; internal architecture and strategy are inferred.</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Independent analytical overview of selected Odido products, customer groups, proposed capability groups, shared data and delivery contexts. External service functions appear beside the domain; competitors are separate alternatives."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Consumers", "items": [{"name": "Mobile Subscriber", "link": "../customers/landing_pages/mobi.html", "icon": "../customers/icons/customer-mobi-portrait.png", "fallback": "../customers/icons/customer.png", "description": "An individual choosing and using mobile service; they may pay for their own line or use a line paid by another account holder. Analytical segment, not a reporte"}, {"name": "Household Connectivity Decision Maker", "link": "../customers/landing_pages/home.html", "icon": "../customers/icons/customer-home-portrait.png", "fallback": "../customers/icons/customer.png", "description": "The person coordinating home internet, household mobile choices and television, while other residents may be users with separate permissions. Analytical segment"}]}, {"name": "Business customers", "items": [{"name": "Small Business Owner or Office Manager", "link": "../customers/landing_pages/sole.html", "icon": "../customers/icons/customer-sole-portrait.png", "fallback": "../customers/icons/customer.png", "description": "A self-employed professional or small-business decision maker who coordinates staff reachability, premises internet and invoices without a dedicated telecom ope"}, {"name": "Enterprise Connectivity & Workplace Administrator", "link": "../customers/landing_pages/entp.html", "icon": "../customers/icons/customer-entp-portrait.png", "fallback": "../customers/icons/customer.png", "description": "A telecom or IT administrator coordinating site connectivity, workforce communications and supplier accountability within a larger organization. Analytical segm"}]}, {"name": "Connected-device customers", "items": [{"name": "IoT Fleet Operator or Solution Integrator", "link": "../customers/landing_pages/iotm.html", "icon": "../customers/icons/customer-iotm-portrait.png", "fallback": "../customers/icons/customer.png", "description": "A team integrating device connectivity into its own application, responsible for fleet availability, bounded remote control and predictable connectivity costs. "}]}, {"name": "Internal service operators", "items": [{"name": "Customer Service & Network Operations Specialist", "link": "../customers/landing_pages/serv.html", "icon": "../customers/icons/customer-serv-portrait.png", "fallback": "../customers/icons/customer.png", "description": "A modeled internal user responsible for restoring service, handling account questions and coordinating the next action. This role is inferred and does not asser"}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "regional", "items": [{"name": "KPN", "link": "../competition/landing_pages/kpn.html", "icon": "../competition/logos/kpn.svg", "fallback": "../competition/icons/logo.png", "description": "Direct alternative for Dutch consumer mobile, fixed internet and TV. Enterprise and IoT competitive detail requires a separate business-source review."}, {"name": "Vodafone / Ziggo", "link": "../competition/landing_pages/vodafoneziggo.html", "icon": "../competition/logos/vodafoneziggo.svg", "fallback": "../competition/icons/logo.png", "description": "Mobile through Vodafone and fixed internet/TV through Ziggo, with combined customer propositions. Modeled as one combined competitive choice rather than two ind"}, {"name": "DELTA", "link": "../competition/landing_pages/delta.html", "icon": "../competition/logos/delta.svg", "fallback": "../competition/icons/logo.png", "description": "Alternative for address-eligible fibre, television and mobile, with business connectivity offerings. Address availability limits a like-for-like comparison."}]}, {"name": "challenger", "items": [{"name": "Budget Thuis", "link": "../competition/landing_pages/budget.html", "icon": "../competition/logos/budget.svg", "fallback": "../competition/icons/logo.png", "description": "Consumer alternative combining internet, TV and mobile. Its energy portfolio is outside this telecom domain; promotional positioning does not prove a lower life"}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 5, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 16, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "Commerce and Account", "items": [{"name": "Coverage & Address Qualification", "link": "../product-bricks/landing_pages/elig.html", "icon": "../product-bricks/icons/elig.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Compare deliverable fixed access and expected wireless coverage for a particular address before promising service."}, {"name": "Offer & Contract Catalog", "link": "../product-bricks/landing_pages/catl.html", "icon": "../product-bricks/icons/catl.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Version plans, optional extras, contract conditions and qualification rules so quotes can be reconstructed later."}, {"name": "Order & Activation Coordination", "link": "../product-bricks/landing_pages/ordr.html", "icon": "../product-bricks/icons/ordr.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Track the customer commitment through dependent provisioning tasks, cancellation and confirmed activation."}, {"name": "Identity & Account Access", "link": "../product-bricks/landing_pages/iden.html", "icon": "../product-bricks/icons/iden.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Authenticate the account holder and connect verified identities to the subscriptions they may manage."}, {"name": "Subscription & Household Entitlements", "link": "../product-bricks/landing_pages/subs.html", "icon": "../product-bricks/icons/subs.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Maintain effective-dated service rights, plan changes and applicable multi-subscription benefits without assuming every household member ha"}, {"name": "Billing & Payments", "link": "../product-bricks/landing_pages/bill.html", "icon": "../product-bricks/icons/bill.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Explain recurring and usage charges, reconcile payment outcomes and support corrections without silently rewriting issued bills."}]}, {"name": "Service Experience", "items": [{"name": "Usage & Spend Controls", "link": "../product-bricks/landing_pages/usag.html", "icon": "../product-bricks/icons/usag.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Translate usage into understandable balances, roaming context and notifications while exposing measurement delays."}, {"name": "Support Case & Resolution", "link": "../product-bricks/landing_pages/care.html", "icon": "../product-bricks/icons/care.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Give customers and authorized agents a shared issue history, resolution owner and next step across product boundaries."}, {"name": "Customer Notifications", "link": "../product-bricks/landing_pages/comm.html", "icon": "../product-bricks/icons/comm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Deliver service and order updates with delivery tracking, appropriate consent and deduplication."}, {"name": "Consent, Delegation & Access Audit", "link": "../product-bricks/landing_pages/trst.html", "icon": "../product-bricks/icons/trst.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Record purpose, delegation and access decisions so family, business and service roles expose only authorized data."}, {"name": "Customer Outcome & Service Analytics", "link": "../product-bricks/landing_pages/insg.html", "icon": "../product-bricks/icons/insg.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Relate activation, service quality, billing and resolution events to customer outcomes using minimized analytical datasets."}]}, {"name": "Connectivity and Entertainment", "items": [{"name": "SIM & eSIM Lifecycle", "link": "../product-bricks/landing_pages/simc.html", "icon": "../product-bricks/icons/simc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Manage allocation, activation, replacement and suspension of physical and digital SIM identities with recovery checks."}, {"name": "Number Portability", "link": "../product-bricks/landing_pages/port.html", "icon": "../product-bricks/icons/port.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Coordinate number transfer requests, identity checks and cutover status with the previous provider."}, {"name": "Fixed Access Provisioning", "link": "../product-bricks/landing_pages/fibr.html", "icon": "../product-bricks/icons/fibr.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Turn an eligible address and accepted order into a working fixed line, with explicit delivery and activation states."}, {"name": "Router & Wi-Fi Management", "link": "../product-bricks/landing_pages/cpe.html", "icon": "../product-bricks/icons/cpe.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Guide installation and diagnose router, extender and local Wi-Fi problems separately from upstream line faults."}, {"name": "Fixed Wireless Setup", "link": "../product-bricks/landing_pages/fwaa.html", "icon": "../product-bricks/icons/fwaa.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Guide router placement and validate usable 5G broadband at the premises before treating the connection as a successful activation."}, {"name": "TV & Content Entitlements", "link": "../product-bricks/landing_pages/tvex.html", "icon": "../product-bricks/icons/tvex.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Resolve device compatibility, viewing rights and content activation across the TV app, Mediabox and relevant add-ons."}]}, {"name": "Business Connectivity", "items": [{"name": "Business Account & Fleet Administration", "link": "../product-bricks/landing_pages/bacc.html", "icon": "../product-bricks/icons/bacc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Organize employee lines, cost centres and delegated administrators under the correct business billing and control boundary."}, {"name": "Managed WAN & Cloud Connectivity", "link": "../product-bricks/landing_pages/wanm.html", "icon": "../product-bricks/icons/wanm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Coordinate private connectivity, site acceptance and agreed service characteristics across business locations and cloud access."}, {"name": "Business Calling & Collaboration", "link": "../product-bricks/landing_pages/coll.html", "icon": "../product-bricks/icons/coll.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Provision business numbers and calling routes into the selected collaboration or contact-centre environment."}, {"name": "IoT SIM Fleet & API Control", "link": "../product-bricks/landing_pages/iotc.html", "icon": "../product-bricks/icons/iotc.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Let authorized teams activate, group, suspend and diagnose device connections through a portal or bounded API operations."}, {"name": "IoT Usage Policy & Anomaly Handling", "link": "../product-bricks/landing_pages/iotr.html", "icon": "../product-bricks/icons/iotr.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Apply device-group usage rules and investigate exceptional traffic without disabling an entire fleet because of one device."}]}, {"name": "Network and Partner Operations", "items": [{"name": "Network Service Assurance", "link": "../product-bricks/landing_pages/nass.html", "icon": "../product-bricks/icons/nass.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Correlate service signals with affected subscriptions, locations and device groups; distinguish network, premises and application causes."}, {"name": "Wholesale & Delivery Partner Coordination", "link": "../product-bricks/landing_pages/part.html", "icon": "../product-bricks/icons/part.png", "fallback": "../product-bricks/icons/brick.png", "description": "Proposed capability: Manage acknowledgements, appointments and escalation across access operators and delivery partners, preserving one customer-facing owner."}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Consumers", "items": [{"name": "Join or Switch Mobile Service", "link": "../product-bricks/stream_pages/join-mobile.html", "icon": "../product-bricks/icons/join-mobile.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A subscriber can make a call and use data on the intended number with understandable terms."}, {"name": "Stay Connected with Predictable Mobile Costs", "link": "../product-bricks/stream_pages/manage-mobile-spend.html", "icon": "../product-bricks/icons/manage-mobile-spend.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: Subscribers understand usage and adjust services without unexpected charges."}, {"name": "Connect a Home over Fixed Internet", "link": "../product-bricks/stream_pages/connect-home-fibre.html", "icon": "../product-bricks/icons/connect-home-fibre.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A household has a working fixed connection and usable Wi-Fi with a managed switch."}, {"name": "Start Home Internet over 5G", "link": "../product-bricks/stream_pages/connect-home-wireless.html", "icon": "../product-bricks/icons/connect-home-wireless.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A household obtains usable home internet through a suitable router location."}, {"name": "Watch TV on a Suitable Device", "link": "../product-bricks/stream_pages/enjoy-home-tv.html", "icon": "../product-bricks/icons/enjoy-home-tv.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A household can watch its entitled programmes on a supported device."}]}, {"name": "Business customers", "items": [{"name": "Keep a Small Business Reachable", "link": "../product-bricks/stream_pages/run-small-business.html", "icon": "../product-bricks/icons/run-small-business.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A small business can contact customers and use essential online tools with manageable administration."}, {"name": "Connect and Accept Business Locations", "link": "../product-bricks/stream_pages/connect-enterprise-sites.html", "icon": "../product-bricks/icons/connect-enterprise-sites.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: An enterprise can use agreed applications across accepted site and cloud connections."}, {"name": "Equip and Govern a Mobile Workforce", "link": "../product-bricks/stream_pages/manage-workforce-lines.html", "icon": "../product-bricks/icons/manage-workforce-lines.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: Employees receive usable communications while administrators retain account and cost control."}]}, {"name": "Connected-device customers", "items": [{"name": "Connect an IoT Fleet to Its Application", "link": "../product-bricks/stream_pages/connect-iot-fleet.html", "icon": "../product-bricks/icons/connect-iot-fleet.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A device cohort exchanges useful application data through managed connectivity."}, {"name": "Control Fleet Cost and Connectivity Exceptions", "link": "../product-bricks/stream_pages/control-iot-costs.html", "icon": "../product-bricks/icons/control-iot-costs.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: An operator contains abnormal usage while preserving legitimate device operations."}]}, {"name": "Service operations", "items": [{"name": "Restore a Disrupted Service", "link": "../product-bricks/stream_pages/restore-service.html", "icon": "../product-bricks/icons/restore-service.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: The affected customer receives restored service and a consistent explanation."}]}, {"name": "Shared services", "items": [{"name": "Resolve an Account or Billing Question", "link": "../product-bricks/stream_pages/resolve-account-billing.html", "icon": "../product-bricks/icons/resolve-account-billing.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: An account holder understands the charge or receives a traceable correction."}, {"name": "Manage Account Access and Data Requests", "link": "../product-bricks/stream_pages/protect-account-data.html", "icon": "../product-bricks/icons/protect-account-data.png", "fallback": "../product-bricks/icons/stream.png", "description": "Proposed operating flow: A verified person can manage permitted access or a data request with an auditable outcome."}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Commerce and Account", "items": [{"name": "Address Eligibility", "link": "../product-bricks/data_pages/address-eligibility.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Coverage & Address Qualification."}, {"name": "Offer Catalog", "link": "../product-bricks/data_pages/offer-catalog.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Offer & Contract Catalog."}, {"name": "Service Orders", "link": "../product-bricks/data_pages/service-orders.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Order & Activation Coordination."}, {"name": "Customer Accounts", "link": "../product-bricks/data_pages/customer-accounts.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Identity & Account Access."}, {"name": "Subscription Entitlements", "link": "../product-bricks/data_pages/subscription-entitlements.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Subscription & Household Entitlements."}, {"name": "Invoices & Payments", "link": "../product-bricks/data_pages/invoices-payments.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Billing & Payments."}]}, {"name": "Service Experience", "items": [{"name": "Usage & Allowances", "link": "../product-bricks/data_pages/usage-allowances.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Usage & Spend Controls."}, {"name": "Support Cases", "link": "../product-bricks/data_pages/support-cases.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Support Case & Resolution."}, {"name": "Customer Messages", "link": "../product-bricks/data_pages/customer-messages.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Customer Notifications."}, {"name": "Consent & Access Records", "link": "../product-bricks/data_pages/consent-access-records.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Consent, Delegation & Access Audit."}, {"name": "Service Outcome Measures", "link": "../product-bricks/data_pages/service-outcomes.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Customer Outcome & Service Analytics."}]}, {"name": "Connectivity and Entertainment", "items": [{"name": "SIM Registry", "link": "../product-bricks/data_pages/sim-registry.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting SIM & eSIM Lifecycle."}, {"name": "Number Port Requests", "link": "../product-bricks/data_pages/number-port-requests.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Number Portability."}, {"name": "Fixed Access Inventory", "link": "../product-bricks/data_pages/fixed-access-inventory.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Fixed Access Provisioning."}, {"name": "Customer Device Inventory", "link": "../product-bricks/data_pages/customer-device-inventory.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Router & Wi-Fi Management."}, {"name": "TV Entitlements", "link": "../product-bricks/data_pages/tv-entitlements.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting TV & Content Entitlements."}]}, {"name": "Business Connectivity", "items": [{"name": "Business Organizations", "link": "../product-bricks/data_pages/business-organizations.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Business Account & Fleet Administration."}, {"name": "Enterprise Network Services", "link": "../product-bricks/data_pages/enterprise-network-services.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Managed WAN & Cloud Connectivity."}, {"name": "Business Voice Configuration", "link": "../product-bricks/data_pages/business-voice-config.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Business Calling & Collaboration."}, {"name": "IoT Fleet", "link": "../product-bricks/data_pages/iot-fleet.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting IoT SIM Fleet & API Control."}, {"name": "IoT Connectivity Policies", "link": "../product-bricks/data_pages/iot-connectivity-policies.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting IoT Usage Policy & Anomaly Handling."}]}, {"name": "Network and Partner Operations", "items": [{"name": "Service Incidents", "link": "../product-bricks/data_pages/service-incidents.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Network Service Assurance."}, {"name": "Partner Work Orders", "link": "../product-bricks/data_pages/partner-work-orders.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed logical asset supporting Wholesale & Delivery Partner Coordination."}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "Consumer connectivity", "items": [{"name": "Odido Mobile & Samen Unlimited", "link": "../product-deployments/landing_pages/mobile.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Mobile service with plan choice, SIM/eSIM and optional multi-subscription context."}, {"name": "Odido Internet / Fibre", "link": "../product-deployments/landing_pages/fibre.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Fixed home internet, qualified by address; TV is modeled separately."}, {"name": "Klik&Klaar", "link": "../product-deployments/landing_pages/klik.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Home internet over 5G, with router installation and premises suitability."}]}, {"name": "Entertainment", "items": [{"name": "Odido TV", "link": "../product-deployments/landing_pages/tv.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "TV viewing through supported apps or Mediabox, with appropriate entitlements."}]}, {"name": "Account and service", "items": [{"name": "Odido App & Mijn Odido", "link": "../product-deployments/landing_pages/self.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Customer-facing account, usage, invoice and service-management surfaces."}]}, {"name": "Business communications", "items": [{"name": "Odido Business Mobile", "link": "../product-deployments/landing_pages/bizmobile.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Business mobile subscriptions and account administration."}, {"name": "Business Calling & Collaboration", "link": "../product-deployments/landing_pages/calling.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Business calling propositions including the collaboration and contact-centre context described by Odido."}]}, {"name": "Business connectivity", "items": [{"name": "Business Internet & 5G Internet", "link": "../product-deployments/landing_pages/biznet.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Fixed and wireless premises connectivity selected for the business context."}, {"name": "Business Networks & Cloud Connect", "link": "../product-deployments/landing_pages/wan.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Managed private site and cloud connections; delivery and acceptance are explicit."}]}, {"name": "Connected devices", "items": [{"name": "Managed IoT Connectivity", "link": "../product-deployments/landing_pages/iot.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Managed device connectivity with fleet administration, API integration and usage control."}]}, {"name": "Internal enabling product", "items": [{"name": "Service Operations Workbench (Proposed)", "link": "../product-deployments/landing_pages/operations.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Analytical internal product for coordinated support, service assurance and partner escalation; no public claim that this named product exists."}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Proposed Logical Runtime", "items": [{"name": "Commerce and Account (Proposed)", "link": "../product-deployments/deployment/runtime-1.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Logical service placement only; hosting provider, region, actual topology and product-specific deployment boundaries are unverified."}, {"name": "Service Experience (Proposed)", "link": "../product-deployments/deployment/runtime-2.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Logical service placement only; hosting provider, region, actual topology and product-specific deployment boundaries are unverified."}, {"name": "Connectivity and Entertainment (Proposed)", "link": "../product-deployments/deployment/runtime-3.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Logical service placement only; hosting provider, region, actual topology and product-specific deployment boundaries are unverified."}, {"name": "Business Connectivity (Proposed)", "link": "../product-deployments/deployment/runtime-4.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Logical service placement only; hosting provider, region, actual topology and product-specific deployment boundaries are unverified."}, {"name": "Network and Partner Operations (Proposed)", "link": "../product-deployments/deployment/runtime-5.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Logical service placement only; hosting provider, region, actual topology and product-specific deployment boundaries are unverified."}]}, {"name": "Customer and Operator Channels", "items": [{"name": "Consumer Web & Mijn Odido", "link": "../product-deployments/deployment/consumer-web.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Public account and commerce channel; capability wiring is inferred."}, {"name": "Odido App on iOS and Android", "link": "../product-deployments/deployment/odido-mobile-app.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Observed app distribution; the participating module assignments are proposed."}, {"name": "Business Account Surfaces", "link": "../product-deployments/deployment/business-administration.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Proposed grouping of business account administration and service control surfaces."}, {"name": "Managed IoT Portal & API", "link": "../product-deployments/deployment/iot-control.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Observed portal/API proposition; detailed module placement and endpoint contracts are unverified."}, {"name": "Service Operations Surface (Proposed)", "link": "../product-deployments/deployment/service-operations.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Internal product surface inferred for this model; not a verified Odido application."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

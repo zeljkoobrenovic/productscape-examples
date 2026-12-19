@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Portfolio Switcher</title>
+    <style>
+    .page-type-badge {
+        display: inline-block;
+        padding: 2px 5px;
+        border-radius: 999px;
+        border: 1px dashed #989898;
+        text-transform: uppercase;
+        margin-right: 6px;
+        color: #8c8c8c;
+        font-size: 11px;
+    }
+</style>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <style>
+    .tab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+
+    .tab button {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 11px 16px;
+        margin-bottom: -1px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab button:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
+    }
+
+    .tab button:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+
+    .tab button.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .tabcontent {
+        display: none;
+        padding: 2px 2px;
+        animation: tabContentFade 0.2s ease;
+    }
+
+    @keyframes tabContentFade {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tab {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tab button {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 0;
+        }
+
+        .tab button.active {
+            border-bottom-color: #1d4ed8;
+        }
+    }
+</style>
+
+    <style>
+    .breadcrumbs-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        padding: 6px 4px;
+        font-size: 80%;
+        color: #5b6472;
+    }
+
+    .breadcrumb {
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #343434;
+    }
+</style>
+<script>
+    // Pages shown inside the start page's viewer get their section links,
+    // breadcrumbs and sibling-page icon strips from its sidebar and top bar,
+    // so hide their own.
+    if (window.self !== window.top) {
+        document.documentElement.classList.add('embedded');
+        // Keep links to other Productscape pages inside the viewer instead of a new
+        // browser tab, where they would show without the sidebar.
+        document.addEventListener('click', event => {
+            const link = event.target.closest && event.target.closest('a[target="_blank"]');
+            const href = link && link.getAttribute('href');
+            if (!href || href.startsWith('#') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.location.href = link.href;
+        }, true);
+    }
+</script>
+<style>
+    html.embedded .site-nav,
+    html.embedded #breadcrumbs,
+    html.embedded .image-tabs,
+    html.embedded .nav-strip,
+    html.embedded .channel-nav,
+    html.embedded .section-tabs {
+        display: none !important;
+    }
+</style>
+
+    <style>
+        body {
+            font-family: Vollkorn, Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .review-image {
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+            width: 400px;
+            margin: 10px;
+            padding: 10px
+        }
+
+        .review-image-small {
+            width: 100%;
+        }
+
+        .tab-image {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+        }
+
+        .tab-image-selected {
+            width: 24px;
+            margin: 2px;
+            padding: 2px;
+            border-bottom: 4px solid blue;
+        }
+
+        .group {
+            margin-top: 2px;
+            margin-bottom: 40px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            vertical-align: top;
+        }
+
+        .kpi {
+            margin-top: -3px;
+            margin-bottom: -6px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border-top: 1px solid black;
+            border-bottom: 1px solid black;
+            vertical-align: top;
+            display: block;
+            background-color: #f0f0f0;
+        }
+
+        .step {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 1px solid lightgrey;
+            display: inline-block;
+            width: 280px;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+            vertical-align: top;
+        }
+
+        .outcome {
+            margin: 12px;
+            padding: 20px;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+            overflow: hidden;
+            border: 3px solid blue;
+            vertical-align: top;
+            font-size: 130%;
+            display: inline-block;
+            max-width: calc(100% - 24px);
+            box-sizing: border-box;
+        }
+
+        .step table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .customer-heading {
+            font-size: 50px;
+            margin-left: 20px;
+        }
+
+        .repo {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+        .aws {
+            overflow: hidden;
+            margin: 10px;
+            padding: 7px;
+            border-radius: 6px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+        }
+
+
+        .person {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: top;
+        }
+
+        .docs {
+            text-align: center;
+            padding: 6px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 11px;
+            width: 110px;
+            overflow: hidden;
+            vertical-align: top;
+        }
+
+        .number {
+            display: inline-block;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            margin: 8px;
+            width: 100px;
+        }
+
+        .dependency-icon {
+            height: 32px;
+            margin-left: 8px;
+            margin-right: 8px;
+            box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+            padding: 4px;
+            border-radius: 5px;
+        }
+
+        .kpi-title {
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-icon {
+            height: 50px;
+            padding: 0;
+            margin-bottom: 12px;
+        }
+
+        .triangle {
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 40px 0px 40px 80px;
+            border-color: transparent transparent transparent black;
+            transform: rotate(0deg);
+        }
+
+        .activity-summary {
+            margin: 14px 0;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #f8fafc;
+        }
+
+        .activity-stat {
+            display: inline-block;
+            margin-right: 18px;
+            min-width: 110px;
+        }
+
+        .activity-stat-value {
+            font-size: 30px;
+            color: #1d4ed8;
+        }
+
+        .activity-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .activity-table th {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .activity-link {
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .activity-muted {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .activity-block {
+            margin-bottom: 8px;
+            padding-left: 10px;
+            border-left: 3px solid #d7dce1;
+        }
+
+        .activity-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 8px 8px 0;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background-color: #eef2f6;
+            font-size: 12px;
+        }
+
+        .activity-pill-highlight {
+            background-color: #dbeafe;
+            border: 1px solid #60a5fa;
+        }
+
+        .activity-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 4px;
+            border: 1px solid #d7dce1;
+            background-color: white;
+        }
+
+        .activity-icon-round {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .jobs-view-toggle {
+            display: inline-flex;
+            gap: 8px;
+            margin: 0 0 18px 24px;
+            padding: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            background-color: #f8fafc;
+        }
+
+        .jobs-view-button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            background-color: transparent;
+            color: #475569;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .jobs-view-button-active {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .job-summary-table {
+            margin: 24px;
+            font-size: 120%;
+        }
+
+        .job-detail-group {
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+
+        .job-detail-hero {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            object-fit: contain;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-step-image {
+            max-width: min(100%, 240px);
+            margin-top: 12px;
+            margin-bottom: 12px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+        }
+
+        .job-media-frame {
+            display: inline-block;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .comic-job {
+            margin: 20px 24px 36px 24px;
+            padding: 24px;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            background-color: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 8px 24px;
+        }
+
+        .comic-job-title {
+            color: #2563eb;
+            font-size: 220%;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .comic-job-media {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .comic-job-media img {
+            width: min(100%, 900px);
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 8px 28px;
+        }
+
+        .comic-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .comic-step {
+            width: 500px;
+            max-width: 100%;
+            padding: 18px;
+            border: 1px solid #d7dce1;
+            border-radius: 14px;
+            background-color: white;
+            box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 18px;
+        }
+
+        .comic-step-title {
+            color: #2563eb;
+            font-size: 135%;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .comic-step-media {
+            text-align: center;
+        }
+
+        .comic-step-media img {
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #f8fafc;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 4px 14px;
+        }
+        @media (max-width: 720px) {
+            #Header table, #Header tbody, #Header tr, #Header td,
+            #Home .doc table, #Home .doc tbody, #Home .doc tr, #Home .doc td {
+                display: block;
+                width: auto !important;
+                max-width: 100%;
+            }
+
+            #Header td > div, #Home .doc {
+                margin-left: 0 !important;
+            }
+
+            .customer-heading {
+                font-size: 32px;
+                overflow-wrap: anywhere;
+            }
+
+            .job-summary-table {
+                margin: 12px 0;
+                width: 100%;
+            }
+
+            .job-summary-table tr, .job-summary-table td {
+                display: block;
+                width: auto !important;
+            }
+
+            .job-summary-table tr {
+                margin-bottom: 20px;
+            }
+
+            .job-summary-table tr:first-child, .job-summary-table td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+</head>
+<body onload="initTab('HomeTab')" onhashchange="initTab('HomeTab')">
+<style>
+    .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        align-items: center;
+        margin: 2px 0 10px 0;
+        padding: 4px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-family: Ubuntu, Optima, Segoe, sans-serif;
+        font-size: 13px;
+    }
+    .site-nav a {
+        color: #6b7280;
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .site-nav a:hover { color: #1d4ed8; background: #eff6ff; }
+    .customer-count { font-size: 14px; margin: 10px 0 0 20px; color: #374151; }
+    .customer-count-scope, .customer-count-basis, .customer-count-note { color: grey; }
+    .customer-count-note { font-size: 13px; margin-top: 2px; }
+    .customer-count-row + .customer-count-row { margin-top: 6px; }
+    .customer-count a { color: #1d4ed8; }
+    .tutorial-links { font-size: 14px; margin: 10px 0 0 20px; color: grey; }
+    .tutorial-links a { color: #1d4ed8; }
+    .site-nav a.active { color: #1d4ed8; font-weight: 600; background: #dbeafe; }
+</style>
+<nav class="site-nav" aria-label="Productscape sections">
+    <a href="../../start/index.html">Home</a>
+    <a href="../../customers/index.html" class="active" aria-current="page">Customers</a>
+    <a href="../../product-bricks/index.html">Product Bricks</a>
+    <a href="../../product-deployments/index.html">Products</a>
+    <a href="../../competition/index.html">Competition</a>
+    <a href="../../customers/index.html#insights">Insights</a>
+    <a href="../../customers/index.html#kpi-tree">KPI Tree</a>
+    <a href="../../residuality/index.html">Stress Test</a>
+    <a href="../../tutorial/index.html">Domain Tutorial</a>
+</nav>
+<div id="breadcrumbs" style="margin-left: 18px"></div>
+<script>
+    function resolveHashTabName() {
+        if (window.location.hash) {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+                return hash;
+            }
+        }
+
+        return '';
+    }
+
+    function resolveFallbackTabName(tabName) {
+        if (tabName && document.getElementById('tab_' + tabName) && document.getElementById('tab_content_' + tabName)) {
+            return tabName;
+        }
+
+        const firstTab = document.querySelector('.tablinks[id^="tab_"]');
+        if (firstTab) {
+            return firstTab.id.substring(4);
+        }
+
+        return '';
+    }
+
+    function initTab(tabName) {
+        setupTabAccessibility();
+        const resolvedTabName = resolveHashTabName() || resolveFallbackTabName(tabName);
+        openTab(resolvedTabName, { updateHistory: false });
+    }
+
+    // WAI-ARIA tab pattern: roles, aria-selected, and arrow-key navigation.
+    // Applied once; safe to call repeatedly.
+    function setupTabAccessibility() {
+        document.querySelectorAll('.tab').forEach(bar => {
+            if (bar.dataset.a11yReady) return;
+            bar.dataset.a11yReady = '1';
+            bar.setAttribute('role', 'tablist');
+            const buttons = Array.from(bar.querySelectorAll('.tablinks'));
+            buttons.forEach(btn => {
+                btn.setAttribute('role', 'tab');
+                const name = btn.id && btn.id.startsWith('tab_') ? btn.id.substring(4) : '';
+                if (name && document.getElementById('tab_content_' + name)) {
+                    btn.setAttribute('aria-controls', 'tab_content_' + name);
+                    const panel = document.getElementById('tab_content_' + name);
+                    panel.setAttribute('role', 'tabpanel');
+                }
+            });
+            bar.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                const current = buttons.indexOf(document.activeElement);
+                if (current === -1) return;
+                event.preventDefault();
+                const offset = event.key === 'ArrowRight' ? 1 : -1;
+                const next = buttons[(current + offset + buttons.length) % buttons.length];
+                next.focus();
+                next.click();
+            });
+        });
+    }
+
+    function openTab(tabName, options) {
+        const resolvedTabName = resolveFallbackTabName(tabName);
+        if (!resolvedTabName) {
+            return '';
+        }
+
+        const tabcontent = document.getElementsByClassName('tabcontent');
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = 'none';
+        }
+        const tablinks = document.getElementsByClassName('tablinks');
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(' active', '');
+            tablinks[i].setAttribute('aria-selected', 'false');
+        }
+
+        const shouldUpdateHistory = !options || options.updateHistory !== false;
+        if (shouldUpdateHistory && window.location.hash !== '#' + resolvedTabName) {
+            history.pushState({}, '', '#' + resolvedTabName);
+        }
+
+        document.getElementById('tab_content_' + resolvedTabName).style.display = 'block';
+        const activeTab = document.getElementById('tab_' + resolvedTabName);
+        activeTab.className += ' active';
+        activeTab.setAttribute('aria-selected', 'true');
+        // Overview pages name the open tab in their title, as the start page's sidebar does.
+        const heroTitle = document.querySelector('[data-follows-tab]');
+        if (heroTitle) {
+            if (!heroTitle.dataset.defaultTitle) heroTitle.dataset.defaultTitle = heroTitle.textContent;
+            heroTitle.textContent = activeTab.dataset.tabTitle || heroTitle.dataset.defaultTitle;
+        }
+        // A tab may describe itself; otherwise the page's own subtitle stays.
+        const heroSubtitle = document.querySelector('[data-follows-tab-subtitle]');
+        if (heroSubtitle) {
+            if (!heroSubtitle.dataset.defaultSubtitle) heroSubtitle.dataset.defaultSubtitle = heroSubtitle.textContent.trim();
+            heroSubtitle.textContent = activeTab.dataset.tabSubtitle || heroSubtitle.dataset.defaultSubtitle;
+        }
+        if (typeof window.afterOpenTab === 'function') {
+            window.afterOpenTab(resolvedTabName);
+        }
+
+        return resolvedTabName;
+    }
+
+    // In-page links to another tab (e.g. the top bar's Insights link on the
+    // Customers page) only change the hash; switch to that tab.
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.substring(1);
+        if (hash && document.getElementById('tab_' + hash) && document.getElementById('tab_content_' + hash)) {
+            openTab(hash, {updateHistory: false});
+        }
+    });
+</script>
+
+
+<script>
+    const config = {"domains": [{"id": "bux", "name": "BUX", "description": "An independent, source-based model of BUX, the Amsterdam-based investing app owned by ABN AMRO: stocks and ETFs, recurring and model investment plans, cash interest, service tiers, portfolio transfer, custody and client protection across eight European markets."}]};
+    const all_customers = [{"id": "begn", "name": "First-Time Investor", "description": "A person with modest savings and little market experience who wants to start without making an expensive or frightening mistake. Analytical segment, not a reported BUX customer class.", "careAbout": ["Understanding risk before committing money", "Starting with an affordable amount", "Knowing who holds the money"], "winsThem": ["A clear first purchase with the full cost shown", "Fractional amounts and plain-language explanations"], "theirFear": ["Losing money through a misunderstanding", "Choosing an unsuitable product", "Being unable to withdraw when needed"], "jobsToBeDone": [{"id": "begn-start", "name": "Make a first investment with understood risk and cost", "whatItIs": "Move from intention to a deliberate, affordable first holding.", "outcome": "The client owns a chosen instrument and can explain its main risk and cost.", "steps": [{"step": "Establish an investing account", "description": "Prove identity, link a bank account and understand which entity holds cash and securities.", "streamsNeeded": [{"id": "start-investing", "name": "Open an Account and Start Investing", "howItSupports": "A verified client can fund an account and understands where cash and securities are held."}], "media": []}, {"step": "Choose an instrument within personal limits", "description": "Compare the instrument, its risks and any required knowledge test; BUX does not give personal advice.", "streamsNeeded": [{"id": "choose-an-investment", "name": "Understand and Choose an Investment", "howItSupports": "The client can compare an instrument or model on risk, cost, access and source."}], "media": []}, {"step": "Commit an affordable amount", "description": "Review amount, fraction, order fee and market risk, then confirm one purchase.", "streamsNeeded": [{"id": "place-controlled-order", "name": "Place an Order with Known Conditions", "howItSupports": "The order reaches an accurate terminal state with clear price, timing and cost."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-begn-begn-start.png", "title": "Make a first investment with understood risk and cost \u2014 overview", "alt": "Make a first investment with understood risk and cost, 3 illustrated steps: Establish an account; Choose within personal limits; Commit an affordable amount."}]}, {"id": "begn-habit", "name": "Turn a first purchase into a sustainable habit", "whatItIs": "Keep investing within a budget and a time horizon that fit ordinary life.", "outcome": "The client continues, pauses or stops deliberately.", "steps": [{"step": "Set an amount that survives real expenses", "description": "Keep money needed soon outside the investment amount.", "streamsNeeded": [{"id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "howItSupports": "Each contribution is invested as instructed or has a visible exception."}], "media": []}, {"step": "Read gains and losses in context", "description": "Separate contributions, market movement, income and fees.", "streamsNeeded": [{"id": "earn-from-holdings", "name": "Understand Income from Holdings", "howItSupports": "Dividends, splits and optional lending income are correctly credited and explained."}, {"id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "howItSupports": "The client chooses a tier from total annual cost and needed capability."}], "media": []}, {"step": "Change course without pressure", "description": "Pause a plan or withdraw uninvested money with clear timing.", "streamsNeeded": [{"id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "howItSupports": "Each contribution is invested as instructed or has a visible exception."}, {"id": "hold-and-withdraw-cash", "name": "Hold Cash and Withdraw It on Time", "howItSupports": "The client sees the correct return and receives requested money in the linked account."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-begn-begn-habit.png", "title": "Turn a first purchase into a sustainable habit \u2014 overview", "alt": "Turn a first purchase into a sustainable habit, 3 illustrated steps: Set an amount that survives real expenses; Read gains and losses in context; Change course without pressure."}]}], "customerJourneyStories": [{"id": "journey-begn", "name": "Starting to invest with BUX", "linkedJobIds": ["begn-start", "begn-habit"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "Savings accumulate, and the person wants to begin investing but mistrusts complex broker screens.", "media": []}, {"stage": "Discovery", "narrative": "A friend, app-store listing or ABN AMRO association brings BUX to their attention.", "media": []}, {"stage": "Evaluation", "narrative": "They compare the Basic tier with other brokers and savings alternatives, checking protection, total cost and whether they can leave.", "media": []}, {"stage": "Trial", "narrative": "They open an account and make one small fractional purchase, then check that the confirmation matches their intention.", "media": []}, {"stage": "Engagement", "narrative": "They use an Investment Plan and return to understand progress rather than react to every price move.", "media": []}, {"stage": "Retention", "narrative": "They stay if costs remain predictable, learning is useful and stopping or withdrawing works as explained.", "media": []}], "media": [{"type": "image", "src": "media/journey-begn-begn.png", "title": "Starting to invest with BUX \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: a person with a full coin jar looks unsure at a complicated screen. Discovery: a friend shows the person a phone. Evaluation: the person compares documents and checks an exit door symbol and a padlock. Trial: the person places one small coin in a plan. Engagement: the person checks a calendar and a simple chart that rises and falls. Retention: the person keeps the plan, with a pause button visible."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "begn-c-00", "name": "Deliberate first-year investors", "description": "Proposed metric; no observed baseline or target. Clients whose first-year investing activity follows a stated budget and who pass a cost-and-risk recall check / opening cohort.", "unit": "%"}, "branches": [{"id": "begn-c-01", "name": "Understood first investment", "description": "Proposed metric; no observed baseline or target. First investors who correctly identify product risk and total cost / surveyed first investors.", "unit": "%", "children": [{"id": "begn-c-02", "name": "Completed account readiness", "description": "Proposed metric; no observed baseline or target. Eligible applicants able to fund and trade / started eligible applications.", "unit": "%", "children": [{"id": "begn-c-03", "name": "Identity checks completed without support", "description": "Proposed metric; no observed baseline or target. Eligible applicants verified without a support case / eligible applicants verified.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "begn-c-04", "name": "First deposits matched", "description": "Proposed metric; no observed baseline or target. First deposits credited automatically to the right client / first deposits received.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "begn-c-05", "name": "Informed first order", "description": "Proposed metric; no observed baseline or target. First orders with instrument information and costs viewed before confirmation / first orders.", "unit": "%", "children": [{"id": "begn-c-06", "name": "Cost recall accuracy", "description": "Proposed metric; no observed baseline or target. Correct answers about the first order's fees / surveyed clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "begn-c-07", "name": "Appropriateness outcomes understood", "description": "Proposed metric; no observed baseline or target. Tested clients who can explain their access result / surveyed tested clients.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}, {"id": "begn-c-08", "name": "Sustainable investing habit", "description": "Proposed metric; no observed baseline or target. Clients keeping or deliberately changing their investing routine after twelve months / opening cohort.", "unit": "%", "children": [{"id": "begn-c-09", "name": "Affordable contribution continuity", "description": "Proposed metric; no observed baseline or target. Scheduled contributions completed without a same-week reversal / scheduled contributions.", "unit": "%", "children": [{"id": "begn-c-10", "name": "Failed funding attempts", "description": "Proposed metric; no observed baseline or target. Contributions failing for insufficient funds / scheduled contributions.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "begn-c-11", "name": "Deliberate plan pauses", "description": "Proposed metric; no observed baseline or target. Pauses with a client-selected reason / total plan pauses.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "begn-c-12", "name": "Confidence after a market fall", "description": "Proposed metric; no observed baseline or target. Clients reporting that they understand a decline / clients surveyed after a defined decline.", "unit": "%", "children": [{"id": "begn-c-13", "name": "Portfolio explanation use", "description": "Proposed metric; no observed baseline or target. Clients opening return composition during a defined decline / active clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "begn-c-14", "name": "Panic-sale regret", "description": "Proposed metric; no observed baseline or target. Surveyed sellers who regret a sale within ninety days / surveyed sellers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "begn-b-00", "name": "Contribution per first-year client", "description": "Proposed metric; no observed baseline or target. Attributed revenue less variable service and acquisition costs / clients in the first-year cohort.", "unit": "EUR/client-year"}, "branches": [{"id": "begn-b-01", "name": "Activated client yield", "description": "Proposed metric; no observed baseline or target. Approved accounts with a settled first investment within ninety days / approved accounts.", "unit": "%", "children": [{"id": "begn-b-02", "name": "Verified onboarding completion", "description": "Proposed metric; no observed baseline or target. Verified eligible applicants / started eligible applications.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "begn-b-03", "name": "First settled investment rate", "description": "Proposed metric; no observed baseline or target. Verified clients with a settled investment / verified clients.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "begn-b-04", "name": "First-year cost to serve", "description": "Proposed metric; no observed baseline or target. Variable onboarding and support cost / clients in cohort.", "unit": "EUR/client-year", "children": [{"id": "begn-b-05", "name": "Support contacts per new client", "description": "Proposed metric; no observed baseline or target. Support contacts in the first ninety days / new clients.", "unit": "contacts/client", "children": [], "currentValue": "Not measured"}, {"id": "begn-b-06", "name": "Manual onboarding review share", "description": "Proposed metric; no observed baseline or target. Applications needing manual review / applications.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: A new investor can begin with a small amount, understand the decision and remain in control.", "timeHorizons": {"year1": {"focus": "Proposed: Make the first investment understandable", "productTheme": "Guided account readiness and full-cost confirmation", "customerKPI": {"northStar": "Deliberate first-year investors", "supporting": ["Understood first investment", "Completed account readiness"]}, "businessKPI": {"northStar": "Contribution per first-year client", "supporting": ["Activated client yield", "Verified onboarding completion"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it."]}}, "year3": {"focus": "Proposed: Build a durable investing habit", "productTheme": "Contribution planning and contextual portfolio explanations", "customerKPI": {"northStar": "Deliberate first-year investors", "supporting": ["Understood first investment", "Informed first order"]}, "businessKPI": {"northStar": "Contribution per first-year client", "supporting": ["Activated client yield", "First settled investment rate"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it."]}}, "year5": {"focus": "Proposed: Support changing life goals", "productTheme": "Connected investing and savings choices without implied advice", "customerKPI": {"northStar": "Deliberate first-year investors", "supporting": ["Sustainable investing habit", "Confidence after a market fall"]}, "businessKPI": {"northStar": "Contribution per first-year client", "supporting": ["First-year cost to serve", "Manual onboarding review share"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it."]}}}}, "icon": "customer-begn-portrait.jpg", "domain": "New and Recurring Investors"}, {"id": "plan", "name": "Automated Wealth Builder", "description": "A busy earner who invests a fixed amount regularly, either through a self-made plan or a ready-made model portfolio. Analytical segment, not a reported BUX customer class.", "careAbout": ["Consistency without monthly effort", "Diversification and visible total cost", "Knowing when an automated action did not happen"], "winsThem": ["Fee-free plan purchases and direct debit", "Ready-made plans with a clear source and risk style"], "theirFear": ["A failed contribution going unnoticed", "Fees erasing the benefit of small purchases", "Mistaking a model plan for personal advice"], "jobsToBeDone": [{"id": "plan-automate", "name": "Invest regularly without monthly administration", "whatItIs": "Turn part of income into planned purchases.", "outcome": "Each planned contribution is invested as instructed or has an explained exception.", "steps": [{"step": "Set the amount, schedule and allocation", "description": "Build a plan and check the weight and cost of every asset.", "streamsNeeded": [{"id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "howItSupports": "Each contribution is invested as instructed or has a visible exception."}], "media": []}, {"step": "Keep funding dependable", "description": "Authorize direct debit and resolve a failed collection before the next date.", "streamsNeeded": [{"id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "howItSupports": "Each contribution is invested as instructed or has a visible exception."}], "media": []}, {"step": "Confirm what was bought", "description": "See purchases, untested or paused assets and leftover cash.", "streamsNeeded": [{"id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "howItSupports": "Each contribution is invested as instructed or has a visible exception."}, {"id": "earn-from-holdings", "name": "Understand Income from Holdings", "howItSupports": "Dividends, splits and optional lending income are correctly credited and explained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-plan-plan-automate.png", "title": "Invest regularly without monthly administration \u2014 overview", "alt": "Invest regularly without monthly administration, 3 illustrated steps: Set amount, schedule and allocation; Keep funding dependable; Confirm what was bought."}]}, {"id": "plan-model", "name": "Follow a professionally built portfolio with informed control", "whatItIs": "Use a model portfolio while retaining the decision and understanding its risks.", "outcome": "The client can explain why they chose the style and what happens when the model changes.", "steps": [{"step": "Compare risk styles", "description": "Review Conservative, Moderate, Adventurous and Income styles without treating target returns as promises.", "streamsNeeded": [{"id": "follow-model-portfolio", "name": "Follow a Model Portfolio with Control", "howItSupports": "The client understands the style, source and cost and authorizes meaningful changes."}, {"id": "choose-an-investment", "name": "Understand and Choose an Investment", "howItSupports": "The client can compare an instrument or model on risk, cost, access and source."}], "media": []}, {"step": "Accept the full cost", "description": "Compare the Prime fee and fund costs with a self-made plan.", "streamsNeeded": [{"id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "howItSupports": "The client chooses a tier from total annual cost and needed capability."}], "media": []}, {"step": "Review a model change", "description": "Understand changed weights, resulting orders and the right to stop.", "streamsNeeded": [{"id": "follow-model-portfolio", "name": "Follow a Model Portfolio with Control", "howItSupports": "The client understands the style, source and cost and authorizes meaningful changes."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-plan-plan-model.png", "title": "Follow a professionally built portfolio with informed control \u2014 overview", "alt": "Follow a professionally built portfolio with informed control, 3 illustrated steps: Compare risk styles; Accept the full cost; Review a model change."}]}], "customerJourneyStories": [{"id": "journey-plan", "name": "Adopting BUX for recurring investing", "linkedJobIds": ["plan-automate", "plan-model"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "Manual monthly purchases are repeatedly postponed or cost too much for small amounts.", "media": []}, {"stage": "Discovery", "narrative": "Comparison articles, colleagues or BUX content introduce Investment Plans.", "media": []}, {"stage": "Evaluation", "narrative": "They compare plan fees, available ETFs, the Prime fee and the execution-only boundary with bank and neobroker plans.", "media": []}, {"stage": "Trial", "narrative": "They run one modest plan for a first cycle and check funding, purchase and residual cash.", "media": []}, {"stage": "Engagement", "narrative": "The plan becomes part of payday, with reviews when income or goals change.", "media": []}, {"stage": "Retention", "narrative": "They stay while exceptions are visible, cost is competitive and the plan can be changed without penalty.", "media": []}], "media": [{"type": "image", "src": "media/journey-plan-plan.png", "title": "Adopting BUX for recurring investing \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: a busy person sees an unfinished task on a calendar. Discovery: a colleague shows the person an article on a tablet. Evaluation: the person compares two blank documents with a calculator. Trial: one plan cycle is checked: coins, a list and one leftover coin. Engagement: the plan sits beside a payday calendar. Retention: the person changes the plan with a pen."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "plan-c-00", "name": "Planned contributions invested as instructed", "description": "Proposed metric; no observed baseline or target. Contributions matching client instructions or a client-approved exception / scheduled contributions.", "unit": "%"}, "branches": [{"id": "plan-c-01", "name": "Dependable plan execution", "description": "Proposed metric; no observed baseline or target. Plan cycles completed without an unresolved exception / scheduled plan cycles.", "unit": "%", "children": [{"id": "plan-c-02", "name": "Funding completed on schedule", "description": "Proposed metric; no observed baseline or target. Direct debits received by the plan deadline / collections due.", "unit": "%", "children": [{"id": "plan-c-03", "name": "Direct-debit failure rate", "description": "Proposed metric; no observed baseline or target. Failed collections / collections attempted.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "plan-c-04", "name": "Failed funding recovered", "description": "Proposed metric; no observed baseline or target. Failed collections resolved before the next cycle / failed collections.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "plan-c-05", "name": "Allocation completed", "description": "Proposed metric; no observed baseline or target. Planned asset purchases completed / eligible planned asset purchases.", "unit": "%", "children": [{"id": "plan-c-06", "name": "Test-paused plan assets", "description": "Proposed metric; no observed baseline or target. Plan assets paused for a missing test / planned assets.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "plan-c-07", "name": "Residual cash explained", "description": "Proposed metric; no observed baseline or target. Cycles with residual cash and a displayed reason / cycles with residual cash.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}, {"id": "plan-c-08", "name": "Informed plan ownership", "description": "Proposed metric; no observed baseline or target. Plan clients who can state allocation, main risk and total cost / surveyed plan clients.", "unit": "%", "children": [{"id": "plan-c-09", "name": "Allocation understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying their largest exposure / surveyed plan clients.", "unit": "%", "children": [{"id": "plan-c-10", "name": "Model change review rate", "description": "Proposed metric; no observed baseline or target. Model-plan clients opening a change notice before it applies / notified clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "plan-c-11", "name": "Overlap awareness", "description": "Proposed metric; no observed baseline or target. Clients viewing overlapping holdings where detected / clients with detected overlap.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "plan-c-12", "name": "Plan cost clarity", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying service, product and selling costs / surveyed plan clients.", "unit": "%", "children": [{"id": "plan-c-13", "name": "Cost-view completion", "description": "Proposed metric; no observed baseline or target. Clients viewing a total cost estimate before activation / activated plans.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "plan-c-14", "name": "Unexpected-fee contacts", "description": "Proposed metric; no observed baseline or target. Fee-surprise contacts per thousand active plans.", "unit": "contacts/1,000 plans", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "plan-b-00", "name": "Contribution per active plan client", "description": "Proposed metric; no observed baseline or target. Attributed subscription, service and other revenue less variable cost / active plan clients.", "unit": "EUR/client-year"}, "branches": [{"id": "plan-b-01", "name": "Retained plan assets", "description": "Proposed metric; no observed baseline or target. Opening plan assets retained after removing market movement / opening plan assets.", "unit": "%", "children": [{"id": "plan-b-02", "name": "Twelve-month plan continuation", "description": "Proposed metric; no observed baseline or target. Plans active or replaced after twelve months / opening plan cohort.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "plan-b-03", "name": "Net plan inflow", "description": "Proposed metric; no observed baseline or target. Plan purchases less plan-linked sales / active plan clients.", "unit": "EUR/client-month", "children": [], "currentValue": "Not measured"}]}, {"id": "plan-b-04", "name": "Sustainable plan margin", "description": "Proposed metric; no observed baseline or target. Plan contribution / attributed plan revenue.", "unit": "%", "children": [{"id": "plan-b-05", "name": "Execution cost per plan purchase", "description": "Proposed metric; no observed baseline or target. Variable execution and clearing cost / plan purchases.", "unit": "EUR/order", "children": [], "currentValue": "Not measured"}, {"id": "plan-b-06", "name": "Prime retention for model-plan clients", "description": "Proposed metric; no observed baseline or target. Prime model-plan clients retained after twelve months / opening cohort.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: Regular investing runs as instructed and every exception remains visible and understandable.", "timeHorizons": {"year1": {"focus": "Proposed: Make every plan cycle explainable", "productTheme": "Plan status, funding recovery and total-cost view", "customerKPI": {"northStar": "Planned contributions invested as instructed", "supporting": ["Dependable plan execution", "Funding completed on schedule"]}, "businessKPI": {"northStar": "Contribution per active plan client", "supporting": ["Retained plan assets", "Twelve-month plan continuation"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Variable service fee on invested assets where the tier schedule applies it.", "Costs or revenue sharing for partner plans are not established publicly."]}}, "year3": {"focus": "Proposed: Help plans follow changing goals", "productTheme": "Goal-based review and model-change comparison", "customerKPI": {"northStar": "Planned contributions invested as instructed", "supporting": ["Dependable plan execution", "Allocation completed"]}, "businessKPI": {"northStar": "Contribution per active plan client", "supporting": ["Retained plan assets", "Net plan inflow"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Variable service fee on invested assets where the tier schedule applies it.", "Costs or revenue sharing for partner plans are not established publicly."]}}, "year5": {"focus": "Proposed: Coordinate long-term saving and investing", "productTheme": "Rules controlled by the client across products", "customerKPI": {"northStar": "Planned contributions invested as instructed", "supporting": ["Informed plan ownership", "Plan cost clarity"]}, "businessKPI": {"northStar": "Contribution per active plan client", "supporting": ["Sustainable plan margin", "Prime retention for model-plan clients"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Variable service fee on invested assets where the tier schedule applies it.", "Costs or revenue sharing for partner plans are not established publicly."]}}}}, "icon": "customer-plan-portrait.jpg", "domain": "New and Recurring Investors"}, {"id": "actv", "name": "Self-Directed Active Investor", "description": "An experienced investor who selects stocks and ETFs, controls order timing and compares total trading cost. Analytical segment, not a reported BUX customer class.", "careAbout": ["Order control and timely status", "Total cost including FX", "Reliable market data"], "winsThem": ["Low per-order cost at the right tier", "Clear limits on each order type"], "theirFear": ["An unexpected execution or missed order", "Hidden currency cost", "App unavailability in a volatile market"], "jobsToBeDone": [{"id": "actv-trade", "name": "Execute an investment decision with known conditions", "whatItIs": "Express the intended price, time and quantity.", "outcome": "The order follows the confirmed conditions and its result can be reconstructed.", "steps": [{"step": "Check the instrument and market state", "description": "Confirm market, currency, opening hours and data freshness.", "streamsNeeded": [{"id": "choose-an-investment", "name": "Understand and Choose an Investment", "howItSupports": "The client can compare an instrument or model on risk, cost, access and source."}], "media": []}, {"step": "Choose an order type", "description": "Compare market, limit, GTC and Zero Orders and their tier restrictions.", "streamsNeeded": [{"id": "place-controlled-order", "name": "Place an Order with Known Conditions", "howItSupports": "The order reaches an accurate terminal state with clear price, timing and cost."}], "media": []}, {"step": "Confirm the result", "description": "Review fill, expiry, partial state or rejection with final charges.", "streamsNeeded": [{"id": "place-controlled-order", "name": "Place an Order with Known Conditions", "howItSupports": "The order reaches an accurate terminal state with clear price, timing and cost."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-actv-actv-trade.png", "title": "Execute an investment decision with known conditions \u2014 overview", "alt": "Execute a decision with known conditions, 3 illustrated steps: Check the market and instrument; Choose an order type; Confirm the result."}]}, {"id": "actv-cost", "name": "Keep total trading cost proportionate", "whatItIs": "Choose a tier and trading pattern from actual annual cost.", "outcome": "The client can compare subscription, order, FX and service costs.", "steps": [{"step": "Review personal trading patterns", "description": "Count order types, markets, currencies and Zero Orders used.", "streamsNeeded": [{"id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "howItSupports": "The client chooses a tier from total annual cost and needed capability."}], "media": []}, {"step": "Compare tiers and alternatives", "description": "Calculate Basic, Plus and Prime for the same activity.", "streamsNeeded": [{"id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "howItSupports": "The client chooses a tier from total annual cost and needed capability."}], "media": []}, {"step": "Review added return and risk", "description": "Assess optional lending income against counterparty and timing risks.", "streamsNeeded": [{"id": "earn-from-holdings", "name": "Understand Income from Holdings", "howItSupports": "Dividends, splits and optional lending income are correctly credited and explained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-actv-actv-cost.png", "title": "Keep total trading cost proportionate \u2014 overview", "alt": "Keep total trading cost proportionate, 3 illustrated steps: Review your own activity; Compare tiers on the same activity; Weigh added return and risk."}]}], "customerJourneyStories": [{"id": "journey-actv", "name": "Adopting BUX for active investing", "linkedJobIds": ["actv-trade", "actv-cost"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "The current broker is costly for EU orders or gives poor order visibility.", "media": []}, {"stage": "Discovery", "narrative": "Broker comparisons and investor communities put BUX on the shortlist.", "media": []}, {"stage": "Evaluation", "narrative": "They compare instruments, execution, order types, FX, fees and app reliability; venue details need direct verification.", "media": []}, {"stage": "Trial", "narrative": "They place a few small orders and reconcile prices and fees with the contract notes.", "media": []}, {"stage": "Engagement", "narrative": "Plus or Prime becomes their regular account when activity justifies the subscription.", "media": []}, {"stage": "Retention", "narrative": "They remain if order outcomes and full costs compare well through a volatile period.", "media": []}], "media": [{"type": "image", "src": "media/journey-actv-actv.png", "title": "Adopting BUX for active investing \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: an investor frowns at an unclear order screen. Discovery: the investor reads a comparison article on a tablet. Evaluation: the investor compares two plain documents and a question mark remains. Trial: one small order is checked against a paper note. Engagement: the investor reviews a monthly activity sheet. Retention: the investor calmly compares options again, with no success badge."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "actv-c-00", "name": "Orders completed within confirmed conditions", "description": "Proposed metric; no observed baseline or target. Orders resolved according to their confirmed conditions / submitted valid orders.", "unit": "%"}, "branches": [{"id": "actv-c-01", "name": "Predictable order handling", "description": "Proposed metric; no observed baseline or target. Orders with a correct terminal state within the order rules / accepted orders.", "unit": "%", "children": [{"id": "actv-c-02", "name": "Clear pre-trade decision", "description": "Proposed metric; no observed baseline or target. Orders confirmed after current price, conditions and charges are shown / submitted orders.", "unit": "%", "children": [{"id": "actv-c-03", "name": "Stale-price warnings resolved", "description": "Proposed metric; no observed baseline or target. Stale-price warnings refreshed or cancelled / warnings displayed.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "actv-c-04", "name": "Order-type correction before submission", "description": "Proposed metric; no observed baseline or target. Invalid order choices corrected in the ticket / invalid order attempts.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "actv-c-05", "name": "Timely order status", "description": "Proposed metric; no observed baseline or target. Order events shown within the agreed service threshold / order events.", "unit": "%", "children": [{"id": "actv-c-06", "name": "Orders stuck in unknown state", "description": "Proposed metric; no observed baseline or target. Orders lacking a terminal or explained state past the threshold.", "unit": "per 10,000 orders", "children": [], "currentValue": "Not measured"}, {"id": "actv-c-07", "name": "Execution discrepancy rate", "description": "Proposed metric; no observed baseline or target. Client and broker records that disagree after settlement.", "unit": "per 10,000 orders", "children": [], "currentValue": "Not measured"}]}]}, {"id": "actv-c-08", "name": "Proportionate total trading cost", "description": "Proposed metric; no observed baseline or target. Clients on their lowest-cost eligible tier for the last twelve months / active traders.", "unit": "%", "children": [{"id": "actv-c-09", "name": "Complete cost visibility", "description": "Proposed metric; no observed baseline or target. Orders showing commission, tax and FX before confirmation / orders.", "unit": "%", "children": [{"id": "actv-c-10", "name": "FX cost estimate variance", "description": "Proposed metric; no observed baseline or target. Absolute difference between displayed and applied FX cost / applied FX cost.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "actv-c-11", "name": "Applicable tax shown correctly", "description": "Proposed metric; no observed baseline or target. Taxable orders showing the final withheld tax / taxable orders.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "actv-c-12", "name": "Beneficial tier choice", "description": "Proposed metric; no observed baseline or target. Tier changes that reduce cost over the next six months / tier changes.", "unit": "%", "children": [{"id": "actv-c-13", "name": "Zero Order allowance use", "description": "Proposed metric; no observed baseline or target. Allowance used / allowance available to active Plus and Prime clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "actv-c-14", "name": "Regretted upgrades", "description": "Proposed metric; no observed baseline or target. Upgrades reversed within three months / upgrades.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "actv-b-00", "name": "Contribution per active trading client", "description": "Proposed metric; no observed baseline or target. Attributed subscription, commission and FX revenue less variable cost / active trading clients.", "unit": "EUR/client-year"}, "branches": [{"id": "actv-b-01", "name": "Retained active traders", "description": "Proposed metric; no observed baseline or target. Opening active traders still active after twelve months / opening cohort.", "unit": "%", "children": [{"id": "actv-b-02", "name": "Paid-tier retention", "description": "Proposed metric; no observed baseline or target. Opening Plus and Prime clients retained after twelve months / opening paid-tier clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "actv-b-03", "name": "Order service availability", "description": "Proposed metric; no observed baseline or target. Available market-hour minutes / scheduled market-hour minutes.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "actv-b-04", "name": "Net revenue per order", "description": "Proposed metric; no observed baseline or target. Client order revenue less direct execution, clearing and market costs / executed orders.", "unit": "EUR/order", "children": [{"id": "actv-b-05", "name": "Direct execution cost per order", "description": "Proposed metric; no observed baseline or target. Venue, clearing and settlement cost / executed orders.", "unit": "EUR/order", "children": [], "currentValue": "Not measured"}, {"id": "actv-b-06", "name": "Order exception handling cost", "description": "Proposed metric; no observed baseline or target. Operational exception cost per thousand orders.", "unit": "EUR/1,000 orders", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: An investor can act with precise conditions and see the full cost and result.", "timeHorizons": {"year1": {"focus": "Proposed: Make order outcomes and cost certain", "productTheme": "Unified order timeline and personal tier comparison", "customerKPI": {"northStar": "Orders completed within confirmed conditions", "supporting": ["Predictable order handling", "Clear pre-trade decision"]}, "businessKPI": {"northStar": "Contribution per active trading client", "supporting": ["Retained active traders", "Paid-tier retention"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Order commissions and FX markup under the published tier schedule."]}}, "year3": {"focus": "Proposed: Improve informed control", "productTheme": "Execution-quality views and richer order monitoring", "customerKPI": {"northStar": "Orders completed within confirmed conditions", "supporting": ["Predictable order handling", "Timely order status"]}, "businessKPI": {"northStar": "Contribution per active trading client", "supporting": ["Retained active traders", "Order service availability"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Order commissions and FX markup under the published tier schedule."]}}, "year5": {"focus": "Proposed: Broaden markets where demand is proven", "productTheme": "Comparable instruments and transparent cross-currency investing", "customerKPI": {"northStar": "Orders completed within confirmed conditions", "supporting": ["Proportionate total trading cost", "Beneficial tier choice"]}, "businessKPI": {"northStar": "Contribution per active trading client", "supporting": ["Net revenue per order", "Order exception handling cost"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Order commissions and FX markup under the published tier schedule."]}}}}, "icon": "customer-actv-portrait.jpg", "domain": "Self-Directed Investors"}, {"id": "swch", "name": "Portfolio Switcher", "description": "An investor with holdings elsewhere who wants a simpler setup without losing cost history, tax evidence or control. Analytical segment, not a reported BUX customer class.", "careAbout": ["Keeping the right positions and cost basis", "Transfer fees and time out of market", "Country-specific tax responsibilities"], "winsThem": ["A check of supported assets before moving", "One record of withheld and client-declared tax"], "theirFear": ["Holdings stuck between brokers", "Unexpected charges or forced sales", "An exit that is harder than entry"], "jobsToBeDone": [{"id": "swch-move", "name": "Consolidate holdings without losing control", "whatItIs": "Move only assets that can be held and understood at BUX.", "outcome": "Accepted positions arrive correctly, while exclusions and charges are known before commitment.", "steps": [{"step": "Check what can move", "description": "Compare ISINs, whole units, sending-broker fees and future exit limits.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}], "media": []}, {"step": "Authorize and follow the transfer", "description": "Know which broker owns the next action and when trading is restricted.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}], "media": []}, {"step": "Verify the result", "description": "Reconcile quantity, purchase price and residual fractions.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}, {"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-swch-swch-move.png", "title": "Consolidate holdings without losing control \u2014 overview", "alt": "Consolidate holdings without losing control, 3 illustrated steps: Check what can move; Authorize and follow the transfer; Verify the result."}]}, {"id": "swch-tax", "name": "Complete a tax year with usable evidence", "whatItIs": "Understand what BUX withheld and what remains the client\u2019s responsibility.", "outcome": "The client has complete records for their own filing or adviser.", "steps": [{"step": "Review taxed events", "description": "Check purchases, sales, dividends and withheld tax.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}, {"id": "earn-from-holdings", "name": "Understand Income from Holdings", "howItSupports": "Dividends, splits and optional lending income are correctly credited and explained."}], "media": []}, {"step": "Separate client-declared items", "description": "Identify country-specific obligations without presenting them as completed.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}], "media": []}, {"step": "Keep a corrected record", "description": "Use a replacement statement if an underlying event changes.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-swch-swch-tax.png", "title": "Complete a tax year with usable evidence \u2014 overview", "alt": "Complete a tax year with usable evidence, 3 illustrated steps: Review taxed events; Separate client-declared items; Keep a corrected record."}]}], "customerJourneyStories": [{"id": "journey-swch", "name": "Moving an investment portfolio to BUX", "linkedJobIds": ["swch-move", "swch-tax"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "Several accounts, high fees or a poor annual overview prompt consolidation.", "media": []}, {"stage": "Discovery", "narrative": "They find the transfer service while comparing brokers or through existing BUX use.", "media": []}, {"stage": "Evaluation", "narrative": "They check supported holdings, sending fees, tax reporting, protection and the ability to transfer out later.", "media": []}, {"stage": "Trial", "narrative": "They request the free switching check and move a limited set of positions where practical.", "media": []}, {"stage": "Engagement", "narrative": "They use BUX statements and corporate-event records as their regular evidence.", "media": []}, {"stage": "Retention", "narrative": "They stay if records remain complete and BUX is open about exit conditions.", "media": []}], "media": [{"type": "image", "src": "media/journey-swch-swch.png", "title": "Moving an investment portfolio to BUX \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: a person is surrounded by several account folders. Discovery: the person sees a transfer page on a laptop. Evaluation: the person checks folders with a question mark over an exit door and an envelope of possible fees. Trial: a few folders move between two buildings while others wait. Engagement: the person matches arrived folders with a list. Retention: the person files yearly documents, with the exit door still in view and no tick on it."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "swch-c-00", "name": "Holdings and tax records usable after switching", "description": "Proposed metric; no observed baseline or target. Switching clients with correct positions and complete annual evidence / completed switching cohort.", "unit": "%"}, "branches": [{"id": "swch-c-01", "name": "Correct and predictable transfers", "description": "Proposed metric; no observed baseline or target. Transfers completed as agreed without position correction / accepted transfers.", "unit": "%", "children": [{"id": "swch-c-02", "name": "Informed transfer commitment", "description": "Proposed metric; no observed baseline or target. Transfers with exclusions and fees confirmed before authorization / authorized transfers.", "unit": "%", "children": [{"id": "swch-c-03", "name": "Unsupported assets found before authorization", "description": "Proposed metric; no observed baseline or target. Unsupported assets detected during the check / all unsupported assets found.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-04", "name": "Unexpected sending-fee reports", "description": "Proposed metric; no observed baseline or target. Transfers with an undisclosed-fee complaint / completed transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-c-05", "name": "Accurate arrived positions", "description": "Proposed metric; no observed baseline or target. Positions matching authorized quantity and cost basis / positions transferred.", "unit": "%", "children": [{"id": "swch-c-06", "name": "Cost-basis corrections", "description": "Proposed metric; no observed baseline or target. Positions needing cost correction / positions transferred.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-07", "name": "Transfers past promised status date", "description": "Proposed metric; no observed baseline or target. Active transfers without an update by the promised date / active transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}, {"id": "swch-c-08", "name": "Usable annual evidence", "description": "Proposed metric; no observed baseline or target. Tax-year packages with all applicable events / issued packages.", "unit": "%", "children": [{"id": "swch-c-09", "name": "Event classification accuracy", "description": "Proposed metric; no observed baseline or target. Dividends, sales and taxes correctly classified / sampled events.", "unit": "%", "children": [{"id": "swch-c-10", "name": "Corrected annual statements", "description": "Proposed metric; no observed baseline or target. Statements reissued after correction / statements issued.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-11", "name": "Foreign withholding displayed", "description": "Proposed metric; no observed baseline or target. Dividends with country and tax shown / dividends subject to foreign tax.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-c-12", "name": "Tax responsibility clarity", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying what they must declare / surveyed clients.", "unit": "%", "children": [{"id": "swch-c-13", "name": "Country guidance coverage", "description": "Proposed metric; no observed baseline or target. Served countries with reviewed current guidance / served countries.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-14", "name": "Tax-season repeat contacts", "description": "Proposed metric; no observed baseline or target. Repeat contacts on the same tax issue / contacting clients.", "unit": "contacts/client", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "swch-b-00", "name": "Contribution per switched client", "description": "Proposed metric; no observed baseline or target. Attributed revenue less transfer and servicing cost / switched clients.", "unit": "EUR/client-year"}, "branches": [{"id": "swch-b-01", "name": "Retained transferred assets", "description": "Proposed metric; no observed baseline or target. Transferred assets retained after twelve months after removing market movement / transferred assets.", "unit": "%", "children": [{"id": "swch-b-02", "name": "Transfer completion rate", "description": "Proposed metric; no observed baseline or target. Completed transfers / authorized transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-b-03", "name": "Post-transfer client retention", "description": "Proposed metric; no observed baseline or target. Switched clients retained after twelve months / completed switching cohort.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-b-04", "name": "Transfer and reporting cost", "description": "Proposed metric; no observed baseline or target. Variable transfer, tax and statement cost / switched clients.", "unit": "EUR/client-year", "children": [{"id": "swch-b-05", "name": "Manual touches per transfer", "description": "Proposed metric; no observed baseline or target. Manual actions / completed transfers.", "unit": "touches/transfer", "children": [], "currentValue": "Not measured"}, {"id": "swch-b-06", "name": "Tax-data correction cost", "description": "Proposed metric; no observed baseline or target. Tax correction cost per thousand clients.", "unit": "EUR/1,000 clients", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: A client can consolidate holdings with accurate records, known tax duties and a credible way to leave.", "timeHorizons": {"year1": {"focus": "Proposed: Make switching limits visible early", "productTheme": "Automated eligibility check and transfer timeline", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Correct and predictable transfers", "Informed transfer commitment"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Retained transferred assets", "Transfer completion rate"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}, "year3": {"focus": "Proposed: Make annual evidence complete by country", "productTheme": "Event-level tax record and reviewed guidance", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Correct and predictable transfers", "Accurate arrived positions"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Retained transferred assets", "Post-transfer client retention"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}, "year5": {"focus": "Proposed: Make portability a trust advantage", "productTheme": "Symmetric transfer support, subject to policy and provider feasibility", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Usable annual evidence", "Tax responsibility clarity"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Transfer and reporting cost", "Tax-data correction cost"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}}}, "icon": "customer-swch-portrait.jpg", "domain": "Self-Directed Investors"}, {"id": "cash", "name": "Interest-Seeking Saver", "description": "A cautious person who keeps money available while considering investments and wants to compare interest, access and protection. Analytical segment, not a reported BUX customer class.", "careAbout": ["Access to money on a known timeline", "A net rate after subscription cost", "Clear deposit protection"], "winsThem": ["Daily accrual without a lock-up", "A familiar banking group behind the service"], "theirFear": ["A rate change going unnoticed", "Confusing savings with investment cash", "A delayed withdrawal"], "jobsToBeDone": [{"id": "cash-earn", "name": "Earn a fair return on available cash", "whatItIs": "Place short-term cash where rate, access and fees make sense.", "outcome": "The client understands the net return and can reach the money.", "steps": [{"step": "Compare the net return", "description": "Subtract the monthly tier fee and compare eligible balance bands.", "streamsNeeded": [{"id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "howItSupports": "The client chooses a tier from total annual cost and needed capability."}], "media": []}, {"step": "Fund and monitor the balance", "description": "Deposit from the linked account and check accrued interest.", "streamsNeeded": [{"id": "hold-and-withdraw-cash", "name": "Hold Cash and Withdraw It on Time", "howItSupports": "The client sees the correct return and receives requested money in the linked account."}], "media": []}, {"step": "Withdraw when needed", "description": "Request withdrawal and follow its status to the bank.", "streamsNeeded": [{"id": "hold-and-withdraw-cash", "name": "Hold Cash and Withdraw It on Time", "howItSupports": "The client sees the correct return and receives requested money in the linked account."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-cash-cash-earn.png", "title": "Earn a fair return on available cash \u2014 overview", "alt": "Earn a fair return on available cash, 3 illustrated steps: Compare the net return; Fund and monitor the balance; Withdraw when needed."}]}, {"id": "cash-protect", "name": "Match savings form to a known need", "whatItIs": "Choose between investment cash, flexible savings and a term without losing needed access.", "outcome": "Money is held under understood access and protection conditions.", "steps": [{"step": "Identify who holds each balance", "description": "Check the bank, protection limit and effect of other balances there.", "streamsNeeded": [{"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}, {"step": "Compare access and term", "description": "When savings becomes available, compare flexible access with a fixed term.", "streamsNeeded": [{"id": "open-planned-savings", "name": "Choose a Planned Savings Product", "howItSupports": "After launch, the client can distinguish flexible savings, term savings and broker cash."}], "media": []}, {"step": "Revisit the choice", "description": "Respond to a rate or maturity notice with a deliberate decision.", "streamsNeeded": [{"id": "open-planned-savings", "name": "Choose a Planned Savings Product", "howItSupports": "After launch, the client can distinguish flexible savings, term savings and broker cash."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-cash-cash-protect.png", "title": "Match savings form to a known need \u2014 overview", "alt": "Match savings form to a known need, 3 illustrated steps: Identify who holds each balance; Compare access and term; Revisit the choice."}]}], "customerJourneyStories": [{"id": "journey-cash", "name": "Adopting BUX for available cash", "linkedJobIds": ["cash-earn", "cash-protect"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "A low bank rate or cash left beside investments prompts a comparison.", "media": []}, {"stage": "Discovery", "narrative": "They see BUX interest on a comparison page, in the app or through ABN AMRO context.", "media": []}, {"stage": "Evaluation", "narrative": "They compare net rate, fee, deposit protection and withdrawal time with a bank account.", "media": []}, {"stage": "Trial", "narrative": "They fund a small balance, follow accrual and complete a test withdrawal.", "media": []}, {"stage": "Engagement", "narrative": "They keep suitable cash and check changes alongside investments.", "media": []}, {"stage": "Retention", "narrative": "They stay while the net rate is fair and access remains dependable.", "media": []}], "media": [{"type": "image", "src": "media/journey-cash-cash.png", "title": "Adopting BUX for available cash \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: a person looks at a nearly unchanged coin jar. Discovery: the person reads a comparison page on a tablet. Evaluation: the person weighs coins, a calendar and a padlock on a table. Trial: a small coin moves to a phone and another returns to the bank. Engagement: the person checks a jar kept beside an investment folder. Retention: the person rereads a notice and decides again."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "cash-c-00", "name": "Cash held with understood access and return", "description": "Proposed metric; no observed baseline or target. Cash clients who can state net rate, protection and access conditions / surveyed cash clients.", "unit": "%"}, "branches": [{"id": "cash-c-01", "name": "Fair net cash return", "description": "Proposed metric; no observed baseline or target. Cash clients with positive interest after subscription cost / cash clients receiving interest.", "unit": "%", "children": [{"id": "cash-c-02", "name": "Correct interest credited", "description": "Proposed metric; no observed baseline or target. Monthly interest credits matching the governed rate and balance / monthly credits.", "unit": "%", "children": [{"id": "cash-c-03", "name": "Rate-band application errors", "description": "Proposed metric; no observed baseline or target. Credits with the wrong rate or balance band.", "unit": "per 100,000 credits", "children": [], "currentValue": "Not measured"}, {"id": "cash-c-04", "name": "Interest correction time", "description": "Proposed metric; no observed baseline or target. Time from confirmed error to corrected credit.", "unit": "days", "children": [], "currentValue": "Not measured"}]}, {"id": "cash-c-05", "name": "Net-rate understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly accounting for tier cost / surveyed cash clients.", "unit": "%", "children": [{"id": "cash-c-06", "name": "Rate-change notices opened", "description": "Proposed metric; no observed baseline or target. Affected clients opening notice before the effective date / affected clients.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "cash-c-07", "name": "Net-return calculator use", "description": "Proposed metric; no observed baseline or target. Clients viewing net return before an interest-led upgrade / such upgrades.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}, {"id": "cash-c-08", "name": "Dependable access to cash", "description": "Proposed metric; no observed baseline or target. Withdrawals reaching the linked account within the stated window / valid withdrawals.", "unit": "%", "children": [{"id": "cash-c-09", "name": "Timely withdrawals", "description": "Proposed metric; no observed baseline or target. Withdrawals released within the internal deadline / valid withdrawals.", "unit": "%", "children": [{"id": "cash-c-10", "name": "Withdrawals needing investigation", "description": "Proposed metric; no observed baseline or target. Withdrawals placed in review / withdrawals requested.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "cash-c-11", "name": "Time from request to release", "description": "Proposed metric; no observed baseline or target. Elapsed time from valid request to payment release.", "unit": "business days", "children": [], "currentValue": "Not measured"}]}, {"id": "cash-c-12", "name": "Protection understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying the cash-holding bank and scheme limit / surveyed clients.", "unit": "%", "children": [{"id": "cash-c-13", "name": "Unmatched deposits", "description": "Proposed metric; no observed baseline or target. Deposits not matched to a client on receipt.", "unit": "per 10,000 deposits", "children": [], "currentValue": "Not measured"}, {"id": "cash-c-14", "name": "Balance discrepancy age", "description": "Proposed metric; no observed baseline or target. Age of unresolved client-cash discrepancies.", "unit": "hours", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "cash-b-00", "name": "Contribution from client cash", "description": "Proposed metric; no observed baseline or target. Net cash and attributed subscription revenue less interest and variable servicing cost / cash clients.", "unit": "EUR/client-year"}, "branches": [{"id": "cash-b-01", "name": "Stable eligible balances", "description": "Proposed metric; no observed baseline or target. Opening eligible balances retained after ninety days / opening eligible balances.", "unit": "%", "children": [{"id": "cash-b-02", "name": "Cash-client retention", "description": "Proposed metric; no observed baseline or target. Opening cash clients retained after twelve months / opening cohort.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "cash-b-03", "name": "Cash-to-investment choice rate", "description": "Proposed metric; no observed baseline or target. Cash clients making a deliberate investment / cash clients; not a target to pressure savers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "cash-b-04", "name": "Cash servicing margin", "description": "Proposed metric; no observed baseline or target. Cash contribution / net cash revenue.", "unit": "%", "children": [{"id": "cash-b-05", "name": "Interest cost ratio", "description": "Proposed metric; no observed baseline or target. Client interest paid / gross cash revenue.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "cash-b-06", "name": "Payment handling cost", "description": "Proposed metric; no observed baseline or target. Deposit and withdrawal processing cost per thousand payments.", "unit": "EUR/1,000 payments", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: Cash earns an understandable return and remains available on the terms the client chose.", "timeHorizons": {"year1": {"focus": "Proposed: Make cash return and access unmistakable", "productTheme": "One governed rate and payment timeline", "customerKPI": {"northStar": "Cash held with understood access and return", "supporting": ["Fair net cash return", "Correct interest credited"]}, "businessKPI": {"northStar": "Contribution from client cash", "supporting": ["Stable eligible balances", "Cash-client retention"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Net revenue from client cash; BUX economics are not public."]}}, "year3": {"focus": "Proposed: Offer distinct savings choices", "productTheme": "Flexible and term savings after launch conditions are verified", "customerKPI": {"northStar": "Cash held with understood access and return", "supporting": ["Fair net cash return", "Net-rate understanding"]}, "businessKPI": {"northStar": "Contribution from client cash", "supporting": ["Stable eligible balances", "Cash-to-investment choice rate"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Net revenue from client cash; BUX economics are not public."]}}, "year5": {"focus": "Proposed: Coordinate liquidity and goals", "productTheme": "Client-controlled cash buffers across savings and investing", "customerKPI": {"northStar": "Cash held with understood access and return", "supporting": ["Dependable access to cash", "Protection understanding"]}, "businessKPI": {"northStar": "Contribution from client cash", "supporting": ["Cash servicing margin", "Payment handling cost"], "revenueStreams": ["Monthly Plus or Prime fees; a Basic client pays no monthly fee.", "Net revenue from client cash; BUX economics are not public."]}}}}, "icon": "customer-cash-portrait.jpg", "domain": "Cash and Savings Clients"}, {"id": "opsu", "name": "Client Operations Specialist", "description": "A proposed internal user who resolves account, order, payment and custody exceptions while preserving client protection and regulatory evidence. Analytical segment, not a reported BUX customer class.", "careAbout": ["One trustworthy case history", "Clear authority and next action", "Fast separation of client and system errors"], "winsThem": ["Linked order, money and custody records", "Controls that explain why a decision was made"], "theirFear": ["Releasing money or access incorrectly", "Giving personal investment advice", "A mass incident hidden in separate cases"], "jobsToBeDone": [{"id": "opsu-resolve", "name": "Restore a client outcome with accountable evidence", "whatItIs": "Resolve the cause without creating a second error.", "outcome": "The client receives a correct outcome and the decision can be reviewed.", "steps": [{"step": "Establish identity and impact", "description": "Confirm authority and find the affected account, order or balance.", "streamsNeeded": [{"id": "resolve-client-issue", "name": "Resolve a Client Issue with Evidence", "howItSupports": "One accountable owner restores the intended outcome and verifies the correction."}], "media": []}, {"step": "Coordinate one owner", "description": "Assign clearing, payment or partner work without losing accountability.", "streamsNeeded": [{"id": "resolve-client-issue", "name": "Resolve a Client Issue with Evidence", "howItSupports": "One accountable owner restores the intended outcome and verifies the correction."}], "media": []}, {"step": "Verify the outcome", "description": "Check records and explain the result to the client.", "streamsNeeded": [{"id": "resolve-client-issue", "name": "Resolve a Client Issue with Evidence", "howItSupports": "One accountable owner restores the intended outcome and verifies the correction."}, {"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-opsu-opsu-resolve.png", "title": "Restore a client outcome with accountable evidence \u2014 overview", "alt": "Restore a client outcome with accountable evidence, 3 illustrated steps: Establish identity and impact; Coordinate one owner; Verify the outcome."}]}, {"id": "opsu-safeguard", "name": "Demonstrate that client money and assets are protected", "whatItIs": "Find differences and suspicious behaviour before they harm clients.", "outcome": "Exceptions are contained, resolved and supported by evidence.", "steps": [{"step": "Compare independent records", "description": "Match BUX records with clearing and custody records.", "streamsNeeded": [{"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}, {"step": "Investigate unusual activity", "description": "Review risk signals proportionately and record the decision.", "streamsNeeded": [{"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}, {"step": "Close regulatory work", "description": "Confirm that required records and reports are complete.", "streamsNeeded": [{"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-opsu-opsu-safeguard.png", "title": "Demonstrate that client money and assets are protected \u2014 overview", "alt": "Demonstrate that client money and assets are protected, 3 illustrated steps: Compare independent records; Investigate unusual activity; Close regulatory work."}]}], "customerJourneyStories": [{"id": "journey-opsu", "name": "Adopting a unified operations workbench", "linkedJobIds": ["opsu-resolve", "opsu-safeguard"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "Incidents require staff to compare several tools and repeat questions to clients.", "media": []}, {"stage": "Discovery", "narrative": "Operations and compliance leaders see a shared case view through an internal improvement proposal.", "media": []}, {"stage": "Evaluation", "narrative": "They evaluate access controls, audit evidence, supplier data and migration risk.", "media": []}, {"stage": "Trial", "narrative": "One team uses it in parallel for a bounded case type such as unmatched deposits.", "media": []}, {"stage": "Engagement", "narrative": "Daily exception handling moves to linked evidence, ownership and controlled actions.", "media": []}, {"stage": "Retention", "narrative": "Teams retain it when corrections fall and reviews no longer require manual reconstruction.", "media": []}], "media": [{"type": "image", "src": "media/journey-opsu-opsu.png", "title": "Adopting a unified operations workbench \u2014 overview", "alt": "Six-stage illustrative journey of an operations team adopting a shared workbench, from scattered tools to routine use."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "opsu-c-00", "name": "Client exceptions resolved correctly once", "description": "Proposed metric; no observed baseline or target. Exceptions closed without reopening or correction / closed exceptions.", "unit": "%"}, "branches": [{"id": "opsu-c-01", "name": "Effective case resolution", "description": "Proposed metric; no observed baseline or target. Cases meeting the agreed client outcome / resolved cases.", "unit": "%", "children": [{"id": "opsu-c-02", "name": "Accountable response", "description": "Proposed metric; no observed baseline or target. Cases with a named owner and next action within the threshold / open cases.", "unit": "%", "children": [{"id": "opsu-c-03", "name": "Unassigned case age", "description": "Proposed metric; no observed baseline or target. Time until an accountable owner is assigned.", "unit": "hours", "children": [], "currentValue": "Not measured"}, {"id": "opsu-c-04", "name": "Promised updates met", "description": "Proposed metric; no observed baseline or target. Client updates sent by the promised time / updates promised.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "opsu-c-05", "name": "Durable correction", "description": "Proposed metric; no observed baseline or target. Corrections still valid after thirty days / sampled corrections.", "unit": "%", "children": [{"id": "opsu-c-06", "name": "Reopened cases", "description": "Proposed metric; no observed baseline or target. Cases reopened within thirty days / resolved cases.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "opsu-c-07", "name": "Related incident detection", "description": "Proposed metric; no observed baseline or target. Time from third related case to a shared incident.", "unit": "minutes", "children": [], "currentValue": "Not measured"}]}]}, {"id": "opsu-c-08", "name": "Demonstrable client protection", "description": "Proposed metric; no observed baseline or target. Required controls completed on time with evidence / controls due.", "unit": "%", "children": [{"id": "opsu-c-09", "name": "Reconciled client records", "description": "Proposed metric; no observed baseline or target. Cash and asset positions matched by deadline / positions due.", "unit": "%", "children": [{"id": "opsu-c-10", "name": "Unresolved position breaks", "description": "Proposed metric; no observed baseline or target. Position differences open past the deadline.", "unit": "count", "children": [], "currentValue": "Not measured"}, {"id": "opsu-c-11", "name": "Unresolved cash breaks", "description": "Proposed metric; no observed baseline or target. Cash differences open past the deadline.", "unit": "count", "children": [], "currentValue": "Not measured"}]}, {"id": "opsu-c-12", "name": "Timely risk decisions", "description": "Proposed metric; no observed baseline or target. Risk alerts decided within policy time / alerts due.", "unit": "%", "children": [{"id": "opsu-c-13", "name": "False-positive alerts", "description": "Proposed metric; no observed baseline or target. Alerts closed without concern / reviewed alerts.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "opsu-c-14", "name": "Regulatory reports corrected", "description": "Proposed metric; no observed baseline or target. Reports needing correction / reports submitted.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "opsu-b-00", "name": "Cost of quality per thousand clients", "description": "Proposed metric; no observed baseline or target. Support, correction, incident and control cost per thousand clients.", "unit": "EUR/1,000 clients"}, "branches": [{"id": "opsu-b-01", "name": "Productive resolution capacity", "description": "Proposed metric; no observed baseline or target. Correctly resolved weighted cases / operations FTE-days.", "unit": "cases/FTE-day", "children": [{"id": "opsu-b-02", "name": "Automation-assisted resolution", "description": "Proposed metric; no observed baseline or target. Cases resolved with controlled automation / resolved cases.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "opsu-b-03", "name": "Case handling effort", "description": "Proposed metric; no observed baseline or target. Active handling time / resolved cases.", "unit": "minutes/case", "children": [], "currentValue": "Not measured"}]}, {"id": "opsu-b-04", "name": "Avoidable loss and correction", "description": "Proposed metric; no observed baseline or target. Compensation, write-off and correction cost per thousand clients.", "unit": "EUR/1,000 clients", "children": [{"id": "opsu-b-05", "name": "Client compensation cost", "description": "Proposed metric; no observed baseline or target. Compensation paid per thousand clients.", "unit": "EUR/1,000 clients", "children": [], "currentValue": "Not measured"}, {"id": "opsu-b-06", "name": "Repeat incident cost", "description": "Proposed metric; no observed baseline or target. Cost of incidents with a previously identified cause.", "unit": "EUR/quarter", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: Every client exception reaches a correct, explainable outcome with money and assets protected.", "timeHorizons": {"year1": {"focus": "Proposed: Create one traceable exception process", "productTheme": "Linked case evidence and owner timeline", "customerKPI": {"northStar": "Client exceptions resolved correctly once", "supporting": ["Effective case resolution", "Accountable response"]}, "businessKPI": {"northStar": "Cost of quality per thousand clients", "supporting": ["Productive resolution capacity", "Automation-assisted resolution"], "revenueStreams": ["Enabling capability; no direct client revenue is asserted."]}}, "year3": {"focus": "Proposed: Prevent recurring failures", "productTheme": "Root-cause clusters and controlled automation", "customerKPI": {"northStar": "Client exceptions resolved correctly once", "supporting": ["Effective case resolution", "Durable correction"]}, "businessKPI": {"northStar": "Cost of quality per thousand clients", "supporting": ["Productive resolution capacity", "Case handling effort"], "revenueStreams": ["Enabling capability; no direct client revenue is asserted."]}}, "year5": {"focus": "Proposed: Operate safely across investing and savings", "productTheme": "Shared controls with explicit entity boundaries", "customerKPI": {"northStar": "Client exceptions resolved correctly once", "supporting": ["Demonstrable client protection", "Timely risk decisions"]}, "businessKPI": {"northStar": "Cost of quality per thousand clients", "supporting": ["Avoidable loss and correction", "Repeat incident cost"], "revenueStreams": ["Enabling capability; no direct client revenue is asserted."]}}}}, "icon": "customer-opsu-portrait.jpg", "domain": "Client Operations"}];
+    const customer = {"id": "swch", "name": "Portfolio Switcher", "description": "An investor with holdings elsewhere who wants a simpler setup without losing cost history, tax evidence or control. Analytical segment, not a reported BUX customer class.", "careAbout": ["Keeping the right positions and cost basis", "Transfer fees and time out of market", "Country-specific tax responsibilities"], "winsThem": ["A check of supported assets before moving", "One record of withheld and client-declared tax"], "theirFear": ["Holdings stuck between brokers", "Unexpected charges or forced sales", "An exit that is harder than entry"], "jobsToBeDone": [{"id": "swch-move", "name": "Consolidate holdings without losing control", "whatItIs": "Move only assets that can be held and understood at BUX.", "outcome": "Accepted positions arrive correctly, while exclusions and charges are known before commitment.", "steps": [{"step": "Check what can move", "description": "Compare ISINs, whole units, sending-broker fees and future exit limits.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}], "media": []}, {"step": "Authorize and follow the transfer", "description": "Know which broker owns the next action and when trading is restricted.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}], "media": []}, {"step": "Verify the result", "description": "Reconcile quantity, purchase price and residual fractions.", "streamsNeeded": [{"id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "howItSupports": "Accepted whole positions arrive correctly with known exclusions, fees and exit limits."}, {"id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "howItSupports": "Client entitlements match independent evidence and exceptions are contained."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-swch-swch-move.png", "title": "Consolidate holdings without losing control \u2014 overview", "alt": "Consolidate holdings without losing control, 3 illustrated steps: Check what can move; Authorize and follow the transfer; Verify the result."}]}, {"id": "swch-tax", "name": "Complete a tax year with usable evidence", "whatItIs": "Understand what BUX withheld and what remains the client\u2019s responsibility.", "outcome": "The client has complete records for their own filing or adviser.", "steps": [{"step": "Review taxed events", "description": "Check purchases, sales, dividends and withheld tax.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}, {"id": "earn-from-holdings", "name": "Understand Income from Holdings", "howItSupports": "Dividends, splits and optional lending income are correctly credited and explained."}], "media": []}, {"step": "Separate client-declared items", "description": "Identify country-specific obligations without presenting them as completed.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}], "media": []}, {"step": "Keep a corrected record", "description": "Use a replacement statement if an underlying event changes.", "streamsNeeded": [{"id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "howItSupports": "The client can separate withheld amounts from obligations they must declare."}], "media": []}], "media": [{"type": "image", "src": "media/jbtd-swch-swch-tax.png", "title": "Complete a tax year with usable evidence \u2014 overview", "alt": "Complete a tax year with usable evidence, 3 illustrated steps: Review taxed events; Separate client-declared items; Keep a corrected record."}]}], "customerJourneyStories": [{"id": "journey-swch", "name": "Moving an investment portfolio to BUX", "linkedJobIds": ["swch-move", "swch-tax"], "summary": "Illustrative adoption journey; no customer interview or conversion result is claimed.", "stages": [{"stage": "Trigger", "narrative": "Several accounts, high fees or a poor annual overview prompt consolidation.", "media": []}, {"stage": "Discovery", "narrative": "They find the transfer service while comparing brokers or through existing BUX use.", "media": []}, {"stage": "Evaluation", "narrative": "They check supported holdings, sending fees, tax reporting, protection and the ability to transfer out later.", "media": []}, {"stage": "Trial", "narrative": "They request the free switching check and move a limited set of positions where practical.", "media": []}, {"stage": "Engagement", "narrative": "They use BUX statements and corporate-event records as their regular evidence.", "media": []}, {"stage": "Retention", "narrative": "They stay if records remain complete and BUX is open about exit conditions.", "media": []}], "media": [{"type": "image", "src": "media/journey-swch-swch.png", "title": "Moving an investment portfolio to BUX \u2014 overview", "alt": "Six-stage illustrative adoption journey. Trigger: a person is surrounded by several account folders. Discovery: the person sees a transfer page on a laptop. Evaluation: the person checks folders with a question mark over an exit door and an envelope of possible fees. Trial: a few folders move between two buildings while others wait. Engagement: the person matches arrived folders with a list. Retention: the person files yearly documents, with the exit door still in view and no tick on it."}]}], "kpiPyramids": {"customerOutcomes": {"top": {"id": "swch-c-00", "name": "Holdings and tax records usable after switching", "description": "Proposed metric; no observed baseline or target. Switching clients with correct positions and complete annual evidence / completed switching cohort.", "unit": "%"}, "branches": [{"id": "swch-c-01", "name": "Correct and predictable transfers", "description": "Proposed metric; no observed baseline or target. Transfers completed as agreed without position correction / accepted transfers.", "unit": "%", "children": [{"id": "swch-c-02", "name": "Informed transfer commitment", "description": "Proposed metric; no observed baseline or target. Transfers with exclusions and fees confirmed before authorization / authorized transfers.", "unit": "%", "children": [{"id": "swch-c-03", "name": "Unsupported assets found before authorization", "description": "Proposed metric; no observed baseline or target. Unsupported assets detected during the check / all unsupported assets found.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-04", "name": "Unexpected sending-fee reports", "description": "Proposed metric; no observed baseline or target. Transfers with an undisclosed-fee complaint / completed transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-c-05", "name": "Accurate arrived positions", "description": "Proposed metric; no observed baseline or target. Positions matching authorized quantity and cost basis / positions transferred.", "unit": "%", "children": [{"id": "swch-c-06", "name": "Cost-basis corrections", "description": "Proposed metric; no observed baseline or target. Positions needing cost correction / positions transferred.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-07", "name": "Transfers past promised status date", "description": "Proposed metric; no observed baseline or target. Active transfers without an update by the promised date / active transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}]}]}, {"id": "swch-c-08", "name": "Usable annual evidence", "description": "Proposed metric; no observed baseline or target. Tax-year packages with all applicable events / issued packages.", "unit": "%", "children": [{"id": "swch-c-09", "name": "Event classification accuracy", "description": "Proposed metric; no observed baseline or target. Dividends, sales and taxes correctly classified / sampled events.", "unit": "%", "children": [{"id": "swch-c-10", "name": "Corrected annual statements", "description": "Proposed metric; no observed baseline or target. Statements reissued after correction / statements issued.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-11", "name": "Foreign withholding displayed", "description": "Proposed metric; no observed baseline or target. Dividends with country and tax shown / dividends subject to foreign tax.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-c-12", "name": "Tax responsibility clarity", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying what they must declare / surveyed clients.", "unit": "%", "children": [{"id": "swch-c-13", "name": "Country guidance coverage", "description": "Proposed metric; no observed baseline or target. Served countries with reviewed current guidance / served countries.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-c-14", "name": "Tax-season repeat contacts", "description": "Proposed metric; no observed baseline or target. Repeat contacts on the same tax issue / contacting clients.", "unit": "contacts/client", "children": [], "currentValue": "Not measured"}]}]}]}, "businessOutcomes": {"top": {"id": "swch-b-00", "name": "Contribution per switched client", "description": "Proposed metric; no observed baseline or target. Attributed revenue less transfer and servicing cost / switched clients.", "unit": "EUR/client-year"}, "branches": [{"id": "swch-b-01", "name": "Retained transferred assets", "description": "Proposed metric; no observed baseline or target. Transferred assets retained after twelve months after removing market movement / transferred assets.", "unit": "%", "children": [{"id": "swch-b-02", "name": "Transfer completion rate", "description": "Proposed metric; no observed baseline or target. Completed transfers / authorized transfers.", "unit": "%", "children": [], "currentValue": "Not measured"}, {"id": "swch-b-03", "name": "Post-transfer client retention", "description": "Proposed metric; no observed baseline or target. Switched clients retained after twelve months / completed switching cohort.", "unit": "%", "children": [], "currentValue": "Not measured"}]}, {"id": "swch-b-04", "name": "Transfer and reporting cost", "description": "Proposed metric; no observed baseline or target. Variable transfer, tax and statement cost / switched clients.", "unit": "EUR/client-year", "children": [{"id": "swch-b-05", "name": "Manual touches per transfer", "description": "Proposed metric; no observed baseline or target. Manual actions / completed transfers.", "unit": "touches/transfer", "children": [], "currentValue": "Not measured"}, {"id": "swch-b-06", "name": "Tax-data correction cost", "description": "Proposed metric; no observed baseline or target. Tax correction cost per thousand clients.", "unit": "EUR/1,000 clients", "children": [], "currentValue": "Not measured"}]}]}}, "productStrategy": {"vision": "Proposed: A client can consolidate holdings with accurate records, known tax duties and a credible way to leave.", "timeHorizons": {"year1": {"focus": "Proposed: Make switching limits visible early", "productTheme": "Automated eligibility check and transfer timeline", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Correct and predictable transfers", "Informed transfer commitment"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Retained transferred assets", "Transfer completion rate"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}, "year3": {"focus": "Proposed: Make annual evidence complete by country", "productTheme": "Event-level tax record and reviewed guidance", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Correct and predictable transfers", "Accurate arrived positions"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Retained transferred assets", "Post-transfer client retention"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}, "year5": {"focus": "Proposed: Make portability a trust advantage", "productTheme": "Symmetric transfer support, subject to policy and provider feasibility", "customerKPI": {"northStar": "Holdings and tax records usable after switching", "supporting": ["Usable annual evidence", "Tax responsibility clarity"]}, "businessKPI": {"northStar": "Contribution per switched client", "supporting": ["Transfer and reporting cost", "Tax-data correction cost"], "revenueStreams": ["Order commissions and FX markup under the published tier schedule.", "Variable service fee on invested assets where the tier schedule applies it.", "Monthly Plus or Prime fees; a Basic client pays no monthly fee."]}}}}, "icon": "customer-swch-portrait.jpg", "domain": "Self-Directed Investors"};
+    // id -> 'stream' | 'brick'; lets JTBD tiles link to the owning page.
+    const streamBrickKinds = {"onbd": "brick", "iden": "brick", "appr": "brick", "tier": "brick", "inst": "brick", "disc": "brick", "plan": "brick", "mpor": "brick", "ordr": "brick", "exec": "brick", "frac": "brick", "cost": "brick", "port": "brick", "mony": "brick", "cint": "brick", "savn": "brick", "feeb": "brick", "cust": "brick", "corp": "brick", "lend": "brick", "xfer": "brick", "taxr": "brick", "supp": "brick", "comm": "brick", "crsk": "brick", "regr": "brick", "start-investing": "stream", "choose-an-investment": "stream", "place-controlled-order": "stream", "run-investment-plan": "stream", "follow-model-portfolio": "stream", "understand-costs-and-tier": "stream", "hold-and-withdraw-cash": "stream", "open-planned-savings": "stream", "transfer-portfolio-in": "stream", "earn-from-holdings": "stream", "complete-tax-year": "stream", "resolve-client-issue": "stream", "safeguard-and-reconcile": "stream"};
+    function streamBrickHref(id) {
+        const kind = streamBrickKinds[id];
+        if (kind === 'stream') return '../../product-bricks/stream_pages/' + id + '.html';
+        if (kind === 'brick') return '../../product-bricks/landing_pages/' + id + '.html';
+        return null;
+    }
+    const customerInsights = [{"id": "bux-11", "title": "Moving in is supported, moving out is not described as equivalent", "summary": "Observed public context: BUX runs a free switching check for inbound portfolios. A November 2024 support article says outbound transfers are not offered and fractions cannot be accepted.", "implication": "Analytical implication: Disclose exit limits before a client moves; confirm whether the older article still applies.", "priority": "high", "tags": ["switching", "lock-in"], "sources": [{"id": "bux-transfer", "title": "Portfolio transfer", "url": "https://bux.com/portfolio-transfer-bux/", "publisher": "BUX", "accessed": "2026-12-18", "note": "Transfer request form and free switching check."}, {"id": "bux-transfer-help", "title": "Can I transfer my existing portfolio to BUX?", "url": "https://support.bux.com/en/support/solutions/articles/1000282175-can-i-transfer-my-existing-portfolio-to-bux-", "publisher": "BUX", "accessed": "2026-12-18", "note": "Inbound-only transfers; fractions and some assets are excluded. Article last modified November 2024."}], "link": {"customerId": "swch", "jobIds": ["swch-move"], "kpiIds": ["swch-c-00", "swch-c-01"]}}, {"id": "bux-12", "title": "Tax work is only partly automated", "summary": "Observed public context: BUX withholds Belgian stock-exchange tax, but lists several Belgian taxes that clients must declare themselves. Its annual statement is not a tax filing.", "implication": "Analytical implication: Separate withheld, reported and client-declared amounts by country.", "priority": "high", "tags": ["tax", "countries"], "sources": [{"id": "bux-belgian-tax", "title": "Belgian tax at BUX", "url": "https://bux.com/knowledge/news-features/belgian-tax-at-bux/", "publisher": "BUX", "accessed": "2026-12-18", "note": "Which Belgian taxes BUX withholds and which the client must declare."}, {"id": "bux-statement", "title": "When do I receive my yearly statement?", "url": "https://support.bux.com/en/support/solutions/articles/1000282182-when-do-i-receive-my-yearly-statement-", "publisher": "BUX", "accessed": "2026-12-18", "note": "Annual statement sent in February; not a tax filing."}, {"id": "bux-ftt", "title": "Financial Transactions Tax", "url": "https://support.bux.com/en/support/solutions/articles/1000294224-financial-transactions-tax-ftt-", "publisher": "BUX", "accessed": "2026-12-18", "note": "French and Spanish transaction taxes withheld on qualifying purchases."}], "link": {"customerId": "swch", "jobIds": ["swch-tax"], "kpiIds": ["swch-c-00", "swch-c-08"]}}, {"id": "bux-13", "title": "Stock lending needs informed consent", "summary": "Observed public context: Lending is opt-in. BUX describes 105% collateral, monthly payouts, temporary loss of voting rights and borrower-default risk. The fees and product pages express the revenue share on different bases.", "implication": "Analytical implication: Show the net client return and the risks together, and make leaving the service easy.", "priority": "medium", "tags": ["lending", "consent"], "sources": [{"id": "bux-lending", "title": "Stock Lending", "url": "https://bux.com/stock-lending/", "publisher": "BUX", "accessed": "2026-12-18", "note": "Opt-in lending, 105% collateral, monthly payouts and stated risks."}, {"id": "bux-fees", "title": "BUX fees", "url": "https://bux.com/fees/", "publisher": "BUX", "accessed": "2026-12-18", "note": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."}], "link": {"customerId": "swch", "jobIds": ["swch-move"], "kpiIds": ["swch-c-00", "swch-c-01"]}}];
+    // Tutorial participants that this persona models: [{name, anchor}].
+    const tutorialParticipants = [{"name": "Investors and savers", "anchor": "participant-investors-and-savers"}];
+</script>
+<div id="Navigation"></div>
+<div style="margin: 20px">
+    <div id="Header"></div>
+
+    <div style="margin: 0; margin-top: 12px">
+        <div class="tab">
+            <button class="tablinks active" id="tab_HomeTab" onclick="openTab('HomeTab')">Home</button>
+            <button class="tablinks" id="tab_JobsTab" onclick="openTab('JobsTab')">Jobs To Be Done</button>
+            <button class="tablinks" id="tab_JourneysTab" onclick="openTab('JourneysTab')">Journeys</button>
+            <button class="tablinks" id="tab_KPITab" onclick="openTab('KPITab')">KPIs</button>
+            <button class="tablinks" id="tab_RoadmapTab" onclick="openTab('RoadmapTab')">Product Vision</button>
+            <button class="tablinks" id="tab_InsightsTab" onclick="openTab('InsightsTab')">Insights</button>
+        </div>
+
+        <div id="tab_content_HomeTab" class="tabcontent" style="padding: 10px">
+            <div id="Home"></div>
+        </div>
+        <div id="tab_content_JobsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Jobs"></div>
+        </div>
+        <div id="tab_content_JourneysTab" class="tabcontent" style="padding: 10px;">
+            <div id="Journeys"></div>
+        </div>
+        <div id="tab_content_KPITab" class="tabcontent" style="padding: 10px;">
+            <div id="KPI"></div>
+        </div>
+        <div id="tab_content_RoadmapTab" class="tabcontent" style="padding: 10px;">
+            <div id="Roadmap"></div>
+        </div>
+        <div id="tab_content_InsightsTab" class="tabcontent" style="padding: 10px;">
+            <div id="Insights"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function addNavigation() {
+        let html = '';
+        html += '<div class="image-tabs" style="margin: 4px 20px 10px 20px; font-size: 85%; color: black">';
+        let prev_domain = all_customers[0].domain;
+        all_customers.forEach(per => {
+            if (prev_domain.toLowerCase() !== per.domain.toLowerCase()) {
+                prev_domain = per.domain;
+                html += '<div style="margin-top: 5px; margin-left: 4px; vertical-align: top; display: inline-block; border-left: 2px solid lightgrey; height: 30px;">&nbsp;</div>';
+            }
+            html += '<a href="' + per.id + '.html">';
+            const tabClass = per.id === customer.id ? 'tab-image-selected' : 'tab-image';
+            html += '<img src="../icons/' + per.icon + '" alt="' + escapeHtml(per.name || per.id) + '" class="' + tabClass + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '</a>';
+        });
+        html += '</div>';
+
+        document.getElementById('Navigation').innerHTML = html;
+    }
+
+    addNavigation();
+
+    function addHeader() {
+        let html = '';
+
+        html += '<table>';
+        html += '<tr>';
+        html += '<td>';
+        html += '<div>';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 200px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="vertical-align: top">';
+        html += '<div style="margin-left: 20px; font-size: 90%; color: grey; vertical-align: top">';
+        html += '<div class="page-type-badge" style="">Customer</div>';
+        html += '</div>';
+        html += '<div class="customer-heading">';
+        html += customer.name;
+        html += '</div>';
+        html += '<div style="font-size: 16px; margin-left: 20px; color: grey; margin-top: 3px">';
+        html += customer.description ? customer.description : '';
+        html += '</div>';
+        // Optional rough counts: [{measures: market|served, estimate, unit, scope, basis, note, sourceTitle, sourceUrl}].
+        const counts = (Array.isArray(customer.customerCount) ? customer.customerCount : [])
+            .filter(count => count && count.estimate)
+            .sort((x, y) => (x.measures === 'market' ? 0 : 1) - (y.measures === 'market' ? 0 : 1));
+        if (counts.length) {
+            const escCount = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="customer-count">';
+            counts.forEach(count => {
+                const label = count.measures === 'served' ? 'Served today' : 'Market size';
+                const basis = {sourced: 'sourced', estimate: 'estimate from sourced figures', assumption: 'modeled assumption'}[count.basis] || 'rough estimate';
+                let source = basis;
+                if (count.sourceUrl && /^https?:\/\//.test(count.sourceUrl)) {
+                    source += ': <a target="_blank" rel="noopener" href="' + escCount(count.sourceUrl) + '">' + escCount(count.sourceTitle || count.sourceUrl) + '</a>';
+                } else if (count.sourceTitle) {
+                    source += ': ' + escCount(count.sourceTitle);
+                }
+                html += '<div class="customer-count-row">';
+                html += '<b>' + label + ':</b> ' + escCount(count.estimate) + ' ' + escCount(count.unit || 'customers');
+                if (count.scope) html += ' <span class="customer-count-scope">(' + escCount(count.scope) + ')</span>';
+                html += ' <span class="customer-count-basis">· ' + source + '</span>';
+                if (count.note) html += '<div class="customer-count-note">' + escCount(count.note) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        if (tutorialParticipants.length) {
+            const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            html += '<div class="tutorial-links">In the domain tutorial: ' + tutorialParticipants.map(person =>
+                '<a href="../../tutorial/index.html#' + esc(person.anchor) + '">' + esc(person.name) + '</a>').join(', ') + '</div>';
+        }
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        document.getElementById('Header').innerHTML = html;
+    }
+
+    function addHome() {
+        let html = '';
+
+        html += '<div class="doc" style="text-align: center; margin-bottom: 22px; margin-left: 24px">';
+        html += '<table>';
+        html += '<tr>';
+        html += '<td style="width: 48px; vertical-align: top">';
+        html += '<img src="../icons/care.png" style="height: 64px; margin: 8px">';
+        html += '<div style="color: darkgreen; font-size: 90%">care about</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.careAbout.forEach(item => {
+            html += '<div style="background-color: rgba(0, 100, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+
+        html += '<td style="width: 22px"></td>';
+
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/win.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: blue; font-size: 90%">wins them</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.winsThem.forEach(item => {
+            html += '<div style="background-color: rgba(0, 0, 100, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="width: 22px"></td>';
+        html += '<td style="width: 24px; vertical-align: top">';
+        html += '<img src="../icons/fear.png" style="height: 64px; margin: 8px">';
+
+        html += '<div style="color: crimson; font-size: 90%">their fear</div>';
+        html += '<div style="color: black; font-size: 100%; width: 240px">';
+        customer.theirFear.forEach(item => {
+            html += '<div style="background-color: rgba(100, 0, 0, 0.1); margin-top: 32px; margin-bottom: 42px;padding: 16px 12px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += item;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+
+        html += '</div>';
+
+        document.getElementById('Home').innerHTML = html;
+    }
+
+    function jobNamesForCustomer(jobIds) {
+        const jobs = (customer.jobsToBeDone || []);
+        const jobLookup = {};
+        jobs.forEach(job => {
+            if (job.id) {
+                jobLookup[job.id] = job.name || job.id;
+            }
+        });
+        return (jobIds || []).map(jobId => jobLookup[jobId] || jobId);
+    }
+
+    function kpiNamesForLink(link) {
+        // Prefer stable KPI IDs resolved against this customer's KPI pyramid; fall back to legacy display-name kpis.
+        if (link && link.kpiIds && link.kpiIds.length) {
+            const lookup = {};
+            function walk(node) {
+                if (!node) return;
+                if (node.id) {
+                    lookup[node.id] = node.name || node.id;
+                }
+                (node.branches || []).forEach(walk);
+                (node.children || []).forEach(walk);
+            }
+            const pyramids = (customer || {}).kpiPyramids || {};
+            ['customerOutcomes', 'businessOutcomes'].forEach(key => {
+                const pyramid = pyramids[key];
+                if (!pyramid) return;
+                walk(pyramid.top);
+                (pyramid.branches || []).forEach(walk);
+            });
+            return link.kpiIds.map(kpiId => lookup[kpiId] || kpiId);
+        }
+        return (link && link.kpis) || [];
+    }
+
+    function addInsights() {
+        let html = '';
+
+        html += '<div style="margin: 24px">';
+
+        if (!customerInsights || customerInsights.length === 0) {
+            html += '<div class="group">No customer-linked insights defined for this domain yet.</div>';
+        } else {
+            customerInsights.forEach(insight => {
+                html += '<div class="group" style="width: 250px; display: inline-block; margin: 8px; padding: 16px; background: white">';
+                html += '<div style="font-size: 150%; color: #1d4ed8; margin-bottom: 8px">' + escapeHtml(insight.title) + '</div>';
+                html += '<div style="margin-bottom: 10px">' + escapeHtml(insight.summary) + '</div>';
+                if (insight.implication) {
+                    html += '<div style="margin-bottom: 10px"><b>Product implication:</b> ' + escapeHtml(insight.implication) + '</div>';
+                }
+                if (insight.link) {
+                    if (insight.link.jobIds && insight.link.jobIds.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>Jobs:</b> ' + escapeHtml(jobNamesForCustomer(insight.link.jobIds).join(', ')) + '</div>';
+                    }
+                    const kpiNames = kpiNamesForLink(insight.link);
+                    if (kpiNames.length) {
+                        html += '<div style="font-size: 13px; color: #4b5563; margin-bottom: 4px"><b>KPIs:</b> ' + escapeHtml(kpiNames.join(', ')) + '</div>';
+                    }
+                }
+                if (insight.tags && insight.tags.length) {
+                    html += '<div style="margin-top: 8px; margin-bottom: 10px">';
+                    insight.tags.forEach(tag => {
+                        html += '<span style="display:inline-block; margin:0 8px 6px 0; padding:4px 10px; border-radius:999px; background:#eef2f6; font-size:12px">' + escapeHtml(tag) + '</span>';
+                    });
+                    html += '</div>';
+                }
+                if (insight.sources && insight.sources.length) {
+                    html += '<div style="margin-top: 8px">';
+                    html += '<div style="font-size: 13px; color: #6b7280; margin-bottom: 4px">Sources</div>';
+                    insight.sources.forEach(source => {
+                        html += '<div style="font-size: 13px; margin-bottom: 4px">';
+                        html += '<a class="activity-link" target="_blank" href="' + escapeHtml(source.url) + '">' + escapeHtml(source.title) + '</a>';
+                        html += '<span class="activity-muted"> (' + escapeHtml(source.publisher || '') + (source.date ? ', ' + escapeHtml(source.date) : '') + ')</span>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        document.getElementById('Insights').innerHTML = html;
+    }
+
+    function addJBTD() {
+        let html = '';
+
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="jobs-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJobsView(\'default\')">Default View</button>';
+        html += '<button id="jobs-view-comic" class="jobs-view-button" onclick="setJobsView(\'comic\')">Comic View</button>';
+        html += '</div>';
+
+        html += '<div id="jobs-default-view">';
+        html += '<table class="job-summary-table">';
+        html += '<tr style="font-size: 80%; color: grey">';
+        html += '<td>Job</td>';
+        html += '<td></td>';
+        html += '<td>Outcome</td>';
+        html += '</tr>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<tr>';
+            html += '<td>';
+            html += '<div style="text-align: left">';
+            html += '<div style="font-size: 100%; color: blue;">' + job.name + '</div>';
+            html += '</div>';
+            html += '<ul style="font-size: 70%">';
+            job.steps.forEach(step => {
+                html += '<li>';
+                html += step.step;
+                html += '</li>';
+            });
+            html += '</ul>';
+            html += '</td>';
+            html += '<td style="width: 20px">';
+            html += '</td>';
+            html += '<td style="vertical-align: top">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">(' + job.whatItIs + ')</div>';
+            html += '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+
+        html += '<div style="height: 50px"></div>';
+
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="group job-detail-group">';
+            if (job.media) {
+                html += '<div style="margin-top: 10px">';
+                job.media.forEach(item => {
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + job.name + '</div>';
+            html += '<div style="">' + job.whatItIs + '</div>';
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            html += '<div  class="outcome">';
+            html += '<div style="">' + job.outcome + '</div>';
+            html += '</div>';
+            html += '<div style=""><img src="../icons/up.png" style="width: 60px"></div>';
+            job.steps.forEach(step => {
+                html += '<div style="" class="step">';
+                html += '<div style="color: blue; font-size: 140%; margin-bottom: 20px">' + step.step + '</div>';
+                html += '<div style="">' + step.description + '</div>';
+                html += '<div style="margin-top: 14px">';
+                html += '<table>';
+                (step.streamsNeeded || []).forEach(stream => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px; border: 1px dashed lightgrey; padding: 6px; ">';
+                    html += '<div style="color: blue; font-size: 80%; overflow-wrap: anywhere;">';
+                    const streamHref = streamBrickHref(stream.id);
+                    html += streamHref
+                        ? '<a href="' + streamHref + '" style="color: blue; text-decoration: none;">' + stream.name + '</a>'
+                        : stream.name;
+                    html += '</div>';
+                    html += '<div style="font-size: 70%;">';
+                    html += stream.howItSupports;
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                (step.bricksNeeded || []).forEach(brick => {
+                    html += '<tr>';
+                    html += '<td style=" text-align: left; padding: 0;">';
+                    html += '<div style="margin: 6px 6px 6px 24px; border-left: 2px solid #eee; padding: 2px 6px; ">';
+                    html += '<div style="color: #888; font-size: 70%; overflow-wrap: anywhere;">';
+                    const brickHref = streamBrickHref(brick.id);
+                    html += '&#8627; ' + (brickHref
+                        ? '<a href="' + brickHref + '" style="color: #888; text-decoration: none;">' + brick.name + '</a>'
+                        : brick.name);
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                html += '</table>';
+                html += '</div>';
+                if (step.media) {
+                    html += '<div style="margin-top: 10px">';
+                    step.media.forEach(item => {
+                        html += '<div class="job-media-frame">';
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="job-step-image" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        html += '<div id="jobs-comic-view" style="display: none">';
+        customer.jobsToBeDone.forEach(job => {
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + job.name + '</div>';
+            if (job.media) {
+                html += '<div class="comic-job-media">';
+                job.media.forEach(item => {
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || job.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            job.steps.forEach(step => {
+                html += '<div class="comic-step">';
+                html += '<div class="comic-step-title">' + step.step + '</div>';
+                if (step.media) {
+                    html += '<div class="comic-step-media">';
+                    step.media.forEach(item => {
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || step.step) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Jobs').innerHTML = html;
+        setJobsView('default');
+    }
+
+    function addJourneys() {
+        const journeys = customer.customerJourneyStories || [];
+        if (!journeys.length) {
+            document.getElementById('Journeys').innerHTML = '<div class="group">No customer journeys defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+        html += '<div class="jobs-view-toggle">';
+        html += '<button id="journeys-view-default" class="jobs-view-button jobs-view-button-active" onclick="setJourneysView(\'default\')">Default View</button>';
+        html += '<button id="journeys-view-comic" class="jobs-view-button" onclick="setJourneysView(\'comic\')">Comics View</button>';
+        html += '</div>';
+
+        html += '<div id="journeys-default-view">';
+        html += '<div style="height: 50px"></div>';
+
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="group job-detail-group">';
+            if (journey.media && journey.media.length) {
+                html += '<div style="margin-top: 10px">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    html += '<div class="job-media-frame">';
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" class="job-detail-hero" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+            html += '<div style="font-size: 210%; color: blue; margin-bottom: 12px">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="margin-bottom: 12px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.linkedJobIds && journey.linkedJobIds.length) {
+                html += '<div style="font-size: 80%; color: grey; margin-top: 8px;">Linked jobs: ' + escapeHtml(journey.linkedJobIds.join(', ')) + '</div>';
+            }
+            html += '<div style="text-align: center; margin-top: 24px; background-color: white" class="group">';
+            stages.forEach((stage, index) => {
+                html += '<div class="step">';
+                html += '<div style="font-size: 70%; color: grey; margin-bottom: 8px">Stage ' + (index + 1) + '</div>';
+                html += '<div style="font-size: 130%; color: blue; margin-bottom: 12px">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<div style="margin-bottom: 12px">';
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" class="review-image-small" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                        html += '</div>';
+                    });
+                }
+                if (stage.narrative) {
+                    html += '<div style="font-size: 90%; margin-top: 8px">' + escapeHtml(stage.narrative) + '</div>';
+                }
+                html += '</div>';
+                if (index < stages.length - 1) {
+                    html += '<div style="display: inline-block; vertical-align: top; margin-top: 120px;">';
+                    html += '<img src="../icons/right.png" style="width: 32px; margin-left: 8px; margin-right: 8px">';
+                    html += '</div>';
+                }
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+
+        html += '</div>';
+
+        html += '<div id="journeys-comic-view" style="display: none">';
+        journeys.forEach(journey => {
+            const stages = journey.stages || [];
+            html += '<div class="comic-job">';
+            html += '<div class="comic-job-title">' + escapeHtml(journey.name || '') + '</div>';
+            if (journey.summary) {
+                html += '<div style="text-align: center; margin-bottom: 16px">' + escapeHtml(journey.summary) + '</div>';
+            }
+            if (journey.media && journey.media.length) {
+                html += '<div class="comic-job-media">';
+                journey.media.forEach(item => {
+                    if (!item || !item.src) {
+                        return;
+                    }
+                    const src = '../' + item.src;
+                    html += '<a target="_blank" href="' + src + '">';
+                    html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || journey.name) + '" loading="lazy" decoding="async">';
+                    html += '</a>';
+                });
+                html += '</div>';
+            }
+            html += '<div class="comic-steps">';
+            stages.forEach((stage, index) => {
+                html += '<div class="comic-step">';
+                html += '<div style="font-size: 75%; color: grey; margin-bottom: 8px; text-align: center">Stage ' + (index + 1) + '</div>';
+                html += '<div class="comic-step-title">' + escapeHtml(stage.stage || '') + '</div>';
+                if (stage.media && stage.media.length) {
+                    html += '<div class="comic-step-media">';
+                    stage.media.forEach(item => {
+                        if (!item || !item.src) {
+                            return;
+                        }
+                        const src = '../' + item.src;
+                        html += '<a target="_blank" href="' + src + '">';
+                        html += '<img src="' + src + '" alt="' + escapeHtml(item.alt || item.title || stage.stage) + '" loading="lazy" decoding="async">';
+                        html += '</a>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+
+        document.getElementById('Journeys').innerHTML = html;
+        setJourneysView('default');
+    }
+
+    function setJobsView(view) {
+        const defaultView = document.getElementById('jobs-default-view');
+        const comicView = document.getElementById('jobs-comic-view');
+        const defaultButton = document.getElementById('jobs-view-default');
+        const comicButton = document.getElementById('jobs-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function setJourneysView(view) {
+        const defaultView = document.getElementById('journeys-default-view');
+        const comicView = document.getElementById('journeys-comic-view');
+        const defaultButton = document.getElementById('journeys-view-default');
+        const comicButton = document.getElementById('journeys-view-comic');
+
+        if (!defaultView || !comicView || !defaultButton || !comicButton) {
+            return;
+        }
+
+        const showComic = view === 'comic';
+        defaultView.style.display = showComic ? 'none' : 'block';
+        comicView.style.display = showComic ? 'block' : 'none';
+
+        defaultButton.className = 'jobs-view-button' + (showComic ? '' : ' jobs-view-button-active');
+        comicButton.className = 'jobs-view-button' + (showComic ? ' jobs-view-button-active' : '');
+    }
+
+    function kpiIconFile(node) {
+        return (node && node.icon) ? node.icon : 'kpi.png';
+    }
+
+    function kpiCurrentValue(node) {
+        if (!node || !node.currentValue) {
+            return '';
+        }
+        return String(node.currentValue) + (node.unit ? ' (' + String(node.unit) + ')' : '');
+    }
+
+    function kpiValueStatusLabel(node) {
+        if (!node || !node.valueStatus) {
+            return '';
+        }
+        const labels = {
+            example: 'illustrative example',
+            baseline: 'measured baseline',
+            target: 'target',
+            placeholder: 'placeholder'
+        };
+        return labels[node.valueStatus] || String(node.valueStatus);
+    }
+
+    function renderKpiMeta(node) {
+        let html = '';
+        if (node && node.currentValue) {
+            const statusLabel = kpiValueStatusLabel(node);
+            const valueLabel = (node.valueStatus === 'target') ? 'Target:' : 'Current:';
+            html += '<div style="font-size: 80%; color: #1d4ed8; margin-top: 10px"><b>' + valueLabel + '</b> ' + escapeHtml(kpiCurrentValue(node));
+            if (statusLabel) {
+                html += ' <span style="color:#888; font-style: italic;">(' + escapeHtml(statusLabel) + ')</span>';
+            }
+            html += '</div>';
+        }
+        if (node && node.target) {
+            html += '<div style="font-size: 80%; color: #047857; margin-top: 2px"><b>Target:</b> ' + escapeHtml(String(node.target)) + '</div>';
+        }
+        if (node && node.guardrailRole) {
+            html += '<div style="font-size: 78%; color: #b91c1c; margin-top: 2px"><b>Guardrail:</b> ' + escapeHtml(String(node.guardrailRole)) + '</div>';
+        }
+        if (node && (node.period || node.calculationMethod || node.valueSource)) {
+            html += '<div style="font-size: 76%; color: #6b7280; margin-top: 3px">';
+            if (node.period) { html += '<div><b>Period:</b> ' + escapeHtml(String(node.period)) + '</div>'; }
+            if (node.calculationMethod) { html += '<div><b>How measured:</b> ' + escapeHtml(String(node.calculationMethod)) + '</div>'; }
+            if (node.valueSource) { html += '<div><b>Value source:</b> ' + escapeHtml(String(node.valueSource)) + '</div>'; }
+            html += '</div>';
+        }
+        if (node && node.guardrail) {
+            html += '<div style="font-size: 76%; color: #7c3aed; margin-top: 3px"><b>Composite guardrail:</b> ' + escapeHtml(String(node.guardrail)) + '</div>';
+        }
+        if (node && node.link) {
+            html += '<div style="font-size: 80%; margin-top: 4px"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(node.link) + '">' + escapeHtml(node.linkLabel || 'Open link') + '</a></div>';
+        }
+        return html;
+    }
+
+    function renderKpiTitle(node) {
+        let html = '';
+        html += '<div class="kpi-title">';
+        html += '<div><img class="kpi-icon" src="../icons/' + escapeHtml(kpiIconFile(node)) + '" onerror="this.onerror=null;this.src=\'../icons/kpi.png\'"></div>';
+        html += '<div><div>' + escapeHtml(node.name || '') + '</div>' + renderKpiMeta(node) + '</div>';
+        html += '</div>';
+        return html;
+    }
+
+    function addKPIChild(child, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '|';
+        html += '<table style="vertical-align: top; width: 100%; max-width:800px">';
+        html += '<tr>';
+        html += '<td colspan="' + (child.children ? child.children.length : 1) + '" style="vertical-align: top">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 100%; padding: 4px">';
+        html += renderKpiTitle(child);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px; padding-top: 8px; padding-bottom: 8px">';
+        html += child.description ? child.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        if (child.children) {
+            child.children.forEach(c => {
+                html += '<td style="vertical-align: top">';
+                html += addKPIChild(c, color);
+                html += '</td>';
+            });
+        }
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIPyramid(pyramid, color) {
+        let html = '';
+
+        html += '<div style="text-align: center; vertical-align: top">';
+        html += '<table style="vertical-align: top">';
+        html += '<tr>';
+        html += '<td colspan="' + pyramid.branches.length + '">';
+        html += '<div class="kpi" style="background-color: ' + color + '">';
+        html += '<div style="font-size: 120%; padding: 4px">';
+        html += renderKpiTitle(pyramid.top);
+        html += '</div>';
+        html += '<div style="background-color: white; font-size: 80%; padding: 2px">';
+        html += pyramid.top.description ? pyramid.top.description : '&nbsp;';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        pyramid.branches.forEach(c => {
+            html += '<td style="vertical-align: top;">';
+            html += addKPIChild(c, color);
+            html += '</td>';
+        });
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>';
+
+        return html;
+    }
+
+    function addKPIs() {
+        if (!customer.kpiPyramids || !customer.kpiPyramids.customerOutcomes || !customer.kpiPyramids.businessOutcomes) {
+            document.getElementById('KPI').innerHTML = '<div class="group">No KPI pyramid defined for this customer yet.</div>';
+            return;
+        }
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Customer Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.customerOutcomes, '#C0F3EA');
+        html += '</div>'
+
+        html += '<div class="group">'
+        html += '<div style="text-align: left; font-size: 150%; color: blue; margin-bottom: 12px">Business Outcomes</div>'
+        html += addKPIPyramid(customer.kpiPyramids.businessOutcomes, '#B7BDF7');
+        html += '</div>'
+
+        document.getElementById('KPI').innerHTML = html;
+    }
+
+    function normalizeRoadmapKpi(value, supportingKey) {
+        if (!value) {
+            return {northStar: '', [supportingKey]: []};
+        }
+        if (typeof value === 'string') {
+            return {northStar: value, [supportingKey]: []};
+        }
+        const normalized = Object.assign({}, value);
+        normalized.northStar = normalized.northStar || normalized.name || '';
+        normalized[supportingKey] = normalized[supportingKey] || [];
+        return normalized;
+    }
+
+    function renderCategoryGate(horizon) {
+        if (!horizon || !horizon.categoryGate) {
+            return '';
+        }
+        return '<div style="padding: 8px 10px; margin: 4px 6px; font-size: 72%; background:#fff8e1; border-left: 3px solid #f0b429; color:#5c4400">'
+            + '<b>Category gate:</b> ' + horizon.categoryGate + '</div>';
+    }
+
+    function addProductVision() {
+        if (!customer.productStrategy || !customer.productStrategy.timeHorizons) {
+            document.getElementById('Roadmap').innerHTML = '<div class="group">No product vision defined for this customer yet.</div>';
+            return;
+        }
+
+        let strategy = customer.productStrategy;
+        const timeHorizon1 = strategy.timeHorizons['year1'];
+        const timeHorizon2 = strategy.timeHorizons['year3'];
+        const timeHorizon3 = strategy.timeHorizons['year5'];
+        const businessKpi1 = normalizeRoadmapKpi(timeHorizon1.businessKPI, 'revenueStreams');
+        const businessKpi2 = normalizeRoadmapKpi(timeHorizon2.businessKPI, 'revenueStreams');
+        const businessKpi3 = normalizeRoadmapKpi(timeHorizon3.businessKPI, 'revenueStreams');
+        const customerKpi1 = normalizeRoadmapKpi(timeHorizon1.customerKPI, 'supporting');
+        const customerKpi2 = normalizeRoadmapKpi(timeHorizon2.customerKPI, 'supporting');
+        const customerKpi3 = normalizeRoadmapKpi(timeHorizon3.customerKPI, 'supporting');
+
+        let html = '';
+
+        html += '<div class="group">';
+        html += '<table>';
+        html += '<tr style="font-size: 80%; color: #a0a0a0">';
+        html += '<td></td>';
+        html += '<td style="padding-left: 16px">Year 1</td>';
+        html += '<td style="padding-left: 16px">Year 3</td>';
+        html += '<td style="padding-left: 16px">Year 5</td>';
+        html += '<td style="padding-left: 16px"></td>';
+        html += '<td rowspan="10" style="width: 280px; vertical-align: top; padding: 20px">';
+        html += '<div style="font-size: 120%; margin-bottom: 24px">';
+        html += 'VISION';
+        html += '</div>';
+        html += '<div style="font-size: 120%">';
+        html += '<img src="../icons/' + customer.icon + '" style="width: 100px" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+        html += '</div>';
+        html += '<div style="font-size: 140%">';
+        html += strategy.vision;
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon1.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon1.focus + '</div>';
+        html += renderCategoryGate(timeHorizon1);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon2.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon2.focus + '</div>';
+        html += renderCategoryGate(timeHorizon2);
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + timeHorizon3.productTheme + '</div>';
+        html += '<div style="padding: 10px; font-size: 80%">' + timeHorizon3.focus + '</div>';
+        html += renderCategoryGate(timeHorizon3);
+        html += '</td>';
+        html += '<td style="padding: 10px"></td>';
+        html += '<td>';
+        html += '</td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td></td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 1 (Year 1)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 2 (Year 3)</td>';
+        html += '<td style="height: 40px; background-color: black; color: #f0f0f0; padding: 20px">Milestone 3 (Year 5)</td>';
+        html += '<td><div class="triangle"></div></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Business<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi1.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi2.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + businessKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        businessKpi3.revenueStreams.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td></td>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<td>Customer<br>KPI</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi1.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi1.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi2.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi2.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td style="padding: 6px; width: 250px; border-left: 2px solid grey; vertical-align: top">';
+        html += '<div style="padding: 6px; width: 250px">' + customerKpi3.northStar + '</div>';
+        html += '<div style="padding: 6px; width: 250px; font-size: 80%">';
+        customerKpi3.supporting.forEach(stream => {
+            html += '<div style="margin-top: 2px; margin-bottom: 2px; padding: 2px; border: 1px solid lightgrey; border-radius: 7px">';
+            html += stream;
+            html += '</div>';
+        });
+        html += '</div>';
+        html += '</td>';
+        html += '<td>';
+        html += '';
+        html += '</td>';
+        html += '</tr>';
+        html += '</table>';
+        html += '</div>'
+
+
+        document.getElementById('Roadmap').innerHTML = html;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return 'No date';
+        const date = new Date(dateValue + 'T00:00:00');
+        if (isNaN(date.getTime())) return dateValue;
+        return date.toLocaleDateString('en-GB', {year: 'numeric', month: 'short', day: 'numeric'});
+    }
+
+    function renderKpis(items) {
+        let html = '';
+        items.forEach(item => {
+            html += '<div><b>' + escapeHtml(item.kpi) + '</b>';
+            if (item.unit) {
+                html += ' <span class="activity-muted">(' + escapeHtml(item.unit) + ')</span>';
+            }
+            if (item.expectedImpact) {
+                html += ': ' + escapeHtml(item.expectedImpact);
+            }
+            if (item.currentValue) {
+                html += '<div class="activity-muted"><b>Current:</b> ' + escapeHtml(String(item.currentValue)) + '</div>';
+            }
+            if (item.description) {
+                html += '<div class="activity-muted">' + escapeHtml(item.description) + '</div>';
+            }
+            if (item.link) {
+                html += '<div class="activity-muted"><a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.link) + '">' + escapeHtml(item.linkLabel || 'Open link') + '</a></div>';
+            }
+            html += '</div>';
+        });
+        return html;
+    }
+
+    function renderImpactCell(item, currentCustomerId) {
+        let html = '';
+        (item.customerImpact || []).forEach(impact => {
+            const isCurrent = impact.customerId === currentCustomerId;
+            html += '<div class="activity-block' + (isCurrent ? ' activity-pill-highlight' : '') + '">';
+            html += '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">';
+            html += '<img class="activity-icon activity-icon-round" src="../icons/' + escapeHtml(impact.customer.icon) + '" onerror="this.onerror=null;this.src=\'../icons/customer.png\'">';
+            html += '<div><div style="font-weight:bold; color:' + (isCurrent ? '#1d4ed8' : '#111827') + '">' + escapeHtml(impact.customer.name) + ' <span class="activity-muted">(' + escapeHtml(impact.customerId) + ')</span></div></div>';
+            html += '</div>';
+            html += renderKpis(impact.customerKPIs || []);
+            html += renderKpis(impact.businessKPIs || []);
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No customer impact listed</span>';
+    }
+
+    function renderBrickCell(item) {
+        let html = '';
+        (item.productBricks || []).forEach(brick => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-bricks/icons/' + escapeHtml(brick.brick.icon) + '" onerror="this.onerror=null;this.src=\'../../product-bricks/icons/logo.png\'">';
+            html += '<div><div><b>' + escapeHtml(brick.brick.name) + '</b> <span class="activity-muted">(#' + escapeHtml(brick.brickId) + ')</span></div><div class="activity-muted">' + escapeHtml(brick.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No product bricks listed</span>';
+    }
+
+    function renderChannelCell(item) {
+        let html = '';
+        (item.deliveryChannels || []).forEach(channel => {
+            html += '<div class="activity-pill">';
+            html += '<img class="activity-icon" src="../../product-deployments/icons/' + escapeHtml(channel.channel.icon) + '" onerror="this.onerror=null;this.src=\'../../product-deployments/icons/product.png\'">';
+            html += '<div><div><b>' + escapeHtml(channel.channel.name) + '</b> <span class="activity-muted">(' + escapeHtml(channel.channelId) + ')</span></div><div class="activity-muted">' + escapeHtml(channel.change) + '</div></div>';
+            html += '</div>';
+        });
+        return html || '<span class="activity-muted">No delivery channels listed</span>';
+    }
+
+    function renderActivityTable(data, kind, currentCustomerId) {
+        const items = (data && data.items) ? data.items : [];
+        let html = '';
+        html += '<div class="activity-summary">';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.length + '</div><div class="activity-stat-label">' + kind + '</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.customerImpact || []).length > 0).length + '</div><div class="activity-stat-label">With customer impact</div></div>';
+        html += '<div class="activity-stat"><div class="activity-stat-value">' + items.filter(item => (item.productBricks || []).length > 0).length + '</div><div class="activity-stat-label">With bricks</div></div>';
+        html += '</div>';
+
+        if (!items.length) {
+            html += '<div class="group" style="margin-top:0">No related ' + kind.toLowerCase() + ' found for this customer.</div>';
+            return html;
+        }
+
+        html += '<table class="activity-table">';
+        html += '<tr><th>Date</th><th>Description</th><th>Customer Impact</th><th>Product Bricks</th><th>Delivery Channels</th></tr>';
+        items.forEach(item => {
+            html += '<tr>';
+            html += '<td style="white-space:nowrap">' + escapeHtml(formatDate(item.date)) + '</td>';
+            html += '<td><a class="activity-link" target="_blank" rel="noopener noreferrer" href="../../' + kind.toLowerCase() + '/landing_pages/' + item.landingPageIndex + '.html">' + escapeHtml(item.description || item.name || kind) + '</a></td>';
+            html += '<td>' + renderImpactCell(item, currentCustomerId) + '</td>';
+            html += '<td>' + renderBrickCell(item) + '</td>';
+            html += '<td>' + renderChannelCell(item) + '</td>';
+            html += '</tr>';
+        });
+        html += '</table>';
+        return html;
+    }
+
+    addHeader();
+    addHome();
+    addJBTD();
+    addJourneys();
+    addKPIs();
+    addProductVision();
+    addInsights();
+
+
+</script>
+
+<script>
+    const breadcrumbs_context = {
+  "breadcrumbs": [
+    {
+      "link": "../../start/index.html",
+      "label": "BUX Home"
+    },
+    {
+      "link": "../index.html",
+      "label": "Customers"
+    },
+    {
+      "label": "Portfolio Switcher"
+    }
+  ]
+};
+    const divId = "breadcrumbs";
+
+    function renderBreadcrumbs() {
+        const container = document.getElementById(divId);
+        if (!container) {
+            console.log('Breadcrumbs container with id "' + divId + '" not found.');
+            return;
+        }
+        container.innerHTML = '';
+        let html = '';
+        html += '<div class="breadcrumbs-container">';
+        if (breadcrumbs_context && breadcrumbs_context.breadcrumbs && breadcrumbs_context.breadcrumbs.length) {
+            breadcrumbs_context.breadcrumbs.forEach((crumb, index) => {
+                html += '<div class="breadcrumb">';
+                let suffix = index < breadcrumbs_context.breadcrumbs.length - 1 ? '&nbsp;&nbsp;>&nbsp;&nbsp;' : '';
+                if (crumb.link) {
+                    html += '<a href="' + crumb.link + '">' + crumb.label + '</a>';
+                } else {
+                    html += '<span>' + crumb.label + '</span>';
+                }
+                html += '<span>' + suffix + '</span>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    renderBreadcrumbs();
+</script>
+
+</body>
+</html>

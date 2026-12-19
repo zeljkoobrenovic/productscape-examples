@@ -1,0 +1,4090 @@
+{
+  "metadata": {
+    "title": "BUX Product Bricks",
+    "description": "Independent analytical model from public sources, reviewed 18 December 2026. Capabilities, modules, dependencies, operating roles and stores are proposals, not observed BUX architecture."
+  },
+  "rootGroups": [
+    {
+      "name": "Onboarding and Product Access",
+      "description": "Establish who the client is, what they may use and which service terms apply.",
+      "subGroups": [
+        {
+          "name": "Identity and eligibility",
+          "bricks": [
+            {
+              "id": "onbd",
+              "name": "Client Onboarding & Identity Verification",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Collect client, residence, tax and linked-account details and reach an explainable account decision.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-onbd-flow",
+                      "name": "Onboarding flow",
+                      "type": "mobile-component",
+                      "description": "Guides an applicant through required details and shows the next action.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-onbd-api",
+                      "name": "Applicant API",
+                      "type": "api",
+                      "description": "Validates and exposes application state.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-decision",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-onbd-decision",
+                      "name": "Account decision orchestrator",
+                      "type": "stateless-service",
+                      "description": "Combines identity, residence and risk results.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-onbd-record",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          },
+                          {
+                            "moduleId": "module-onbd-idv",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-onbd-record",
+                      "name": "Applicant record service",
+                      "type": "stateful-service",
+                      "description": "Keeps evidence and decision history."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-onbd-idv",
+                      "name": "Identity provider adapter",
+                      "type": "integration",
+                      "description": "Exchanges verification requests and results."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-onbd-decision",
+                  "type": "uses",
+                  "description": "Create access for an approved client."
+                },
+                {
+                  "targetBrickId": "crsk",
+                  "moduleId": "module-crsk-api",
+                  "sourceModuleId": "module-onbd-decision",
+                  "type": "uses",
+                  "description": "Screen the applicant before activation."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "client-profile",
+                  "moduleIds": [
+                    "module-onbd-record"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "access-and-device-record",
+                  "moduleIds": [
+                    "module-onbd-decision"
+                  ],
+                  "role": "read",
+                  "description": "Create access for an approved client, through the owning capability."
+                },
+                {
+                  "assetId": "risk-decision",
+                  "moduleIds": [
+                    "module-onbd-decision"
+                  ],
+                  "role": "read",
+                  "description": "Screen the applicant before activation, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Identity verification provider",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Document, liveness and registry evidence.",
+                  "sourceModuleId": "module-onbd-idv"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "About BUX",
+                      "link": "https://bux.com/about-bux/",
+                      "description": "Ownership by ABN AMRO since 2024, eight countries and the planned move into savings."
+                    },
+                    {
+                      "label": "BUX legal documents",
+                      "link": "https://bux.com/legal/",
+                      "description": "List of terms, including documents effective 30 November 2026 and 16 January 2027; the documents themselves were not reviewed."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "iden",
+              "name": "Authentication & Account Access",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Authenticate clients, bind trusted devices and protect sensitive actions.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-iden-access",
+                      "name": "Secure access and device screens",
+                      "type": "mobile-component",
+                      "description": "Handles sign-in, recovery and device approval.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-iden-api",
+                      "name": "Access API",
+                      "type": "api",
+                      "description": "Issues and checks scoped sessions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-iden-service",
+                      "name": "Credential and device service",
+                      "type": "stateful-service",
+                      "description": "Maintains credentials, device trust and revocation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-iden-push",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-iden-push",
+                      "name": "Mobile platform adapter",
+                      "type": "integration",
+                      "description": "Uses device security and approval notifications."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "access-and-device-record",
+                  "moduleIds": [
+                    "module-iden-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Mobile platform identity services",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Device authentication and secure approval.",
+                  "sourceModuleId": "module-iden-push"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX security",
+                      "link": "https://bux.com/bux-security/",
+                      "description": "Segregation through BUX Custody, ABN AMRO Clearing, deposit protection and security practices."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "appr",
+              "name": "Appropriateness & Product Access",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Test required product knowledge and apply the resulting access rule before an order or plan execution.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-appr-test",
+                      "name": "Knowledge test",
+                      "type": "mobile-component",
+                      "description": "Presents questions and a clear result.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-appr-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-appr-api",
+                      "name": "Product access API",
+                      "type": "api",
+                      "description": "Answers whether a client can buy an instrument.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-appr-rules",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-appr-rules",
+                      "name": "Eligibility rules",
+                      "type": "service",
+                      "description": "Applies product, country and test conditions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-appr-record",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-appr-record",
+                      "name": "Test evidence service",
+                      "type": "stateful-service",
+                      "description": "Stores answers, version and outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-appr-rules",
+                  "type": "uses",
+                  "description": "Read instrument classification."
+                },
+                {
+                  "targetBrickId": "onbd",
+                  "moduleId": "module-onbd-api",
+                  "sourceModuleId": "module-appr-rules",
+                  "type": "uses",
+                  "description": "Read residence and client status."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "appropriateness-result",
+                  "moduleIds": [
+                    "module-appr-record"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-appr-rules"
+                  ],
+                  "role": "read",
+                  "description": "Read instrument classification, through the owning capability."
+                },
+                {
+                  "assetId": "client-profile",
+                  "moduleIds": [
+                    "module-appr-rules"
+                  ],
+                  "role": "read",
+                  "description": "Read residence and client status, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Why do I have to take a test?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000331967-why-do-i-have-to-take-a-test-before-i-can-trade-certain-products-",
+                      "description": "Appropriateness test for ETCs and crypto ETPs, also inside Investment Plans."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Service relationship",
+          "bricks": [
+            {
+              "id": "tier",
+              "name": "Service Tiers & Entitlements",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Manage Basic, Plus and Prime entitlements, upgrade timing and a personal cost comparison.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-tier-compare",
+                      "name": "Tier comparison",
+                      "type": "mobile-component",
+                      "description": "Compares annual cost from the client’s activity.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-tier-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-tier-api",
+                      "name": "Entitlement API",
+                      "type": "api",
+                      "description": "Returns active benefits and remaining allowances.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-tier-rules",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-tier-rules",
+                      "name": "Entitlement rules",
+                      "type": "service",
+                      "description": "Applies order allowances and effective dates.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-tier-service",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-tier-service",
+                      "name": "Subscription service",
+                      "type": "stateful-service",
+                      "description": "Stores tier state and changes."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "feeb",
+                  "moduleId": "module-feeb-api",
+                  "sourceModuleId": "module-tier-rules",
+                  "type": "uses",
+                  "description": "Use governed prices and actual charges."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "tier-entitlement",
+                  "moduleIds": [
+                    "module-tier-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "tariff-and-fee-record",
+                  "moduleIds": [
+                    "module-tier-rules"
+                  ],
+                  "role": "read",
+                  "description": "Use governed prices and actual charges, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Investing Experience",
+      "description": "Turn a deliberate investment choice into a transparent plan, order and portfolio.",
+      "subGroups": [
+        {
+          "name": "Understand and plan",
+          "bricks": [
+            {
+              "id": "inst",
+              "name": "Instrument & Market Data",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Maintain supported instruments, classifications, documents and time-stamped prices.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-inst-api",
+                      "name": "Instrument API",
+                      "type": "api",
+                      "description": "Serves searchable instruments and current quotes.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-inst-catalog",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-inst-feed",
+                      "name": "Market-data consumer",
+                      "type": "message-consumer",
+                      "description": "Processes price and reference changes.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-inst-catalog",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-inst-catalog",
+                      "name": "Instrument catalogue",
+                      "type": "stateful-service",
+                      "description": "Maintains listings, currency, documents and restrictions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-inst-market",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-inst-market",
+                      "name": "Market-data adapter",
+                      "type": "integration",
+                      "description": "Receives licensed reference and quote data."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-inst-catalog"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Market-data provider",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Quotes, reference data and product documents.",
+                  "sourceModuleId": "module-inst-market"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX homepage",
+                      "link": "https://bux.com/",
+                      "description": "Neobroker positioning, ABN AMRO group membership, EUR 10 start, savings announcement and app ratings."
+                    },
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "disc",
+              "name": "Discovery & Investor Education",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Help clients compare instruments and understand risk without turning information into personal advice.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-disc-explore",
+                      "name": "Explore and learn screens",
+                      "type": "mobile-component",
+                      "description": "Presents search, themes and explanations.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-disc-bff",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-disc-bff",
+                      "name": "Discovery gateway",
+                      "type": "bff",
+                      "description": "Composes instrument and learning content.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-disc-search",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-disc-search",
+                      "name": "Search and comparison",
+                      "type": "stateless-service",
+                      "description": "Ranks by transparent filters and relevance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-disc-content",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-disc-content",
+                      "name": "Learning content service",
+                      "type": "stateful-service",
+                      "description": "Versions reviewed explanations by language."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-disc-search",
+                  "type": "uses",
+                  "description": "Use instrument facts and risk documents."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "learning-content",
+                  "moduleIds": [
+                    "module-disc-content"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-disc-search"
+                  ],
+                  "role": "read",
+                  "description": "Use instrument facts and risk documents, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX homepage",
+                      "link": "https://bux.com/",
+                      "description": "Neobroker positioning, ABN AMRO group membership, EUR 10 start, savings announcement and app ratings."
+                    },
+                    {
+                      "label": "BUX Prime",
+                      "link": "https://bux.com/prime/",
+                      "description": "Prime benefits and the execution-only statement."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plan",
+              "name": "Investment Plans & Recurring Funding",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Run recurring allocations and make failed funding, paused assets and residual cash visible.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-plan-builder",
+                      "name": "Plan builder",
+                      "type": "mobile-component",
+                      "description": "Sets amount, allocation and schedule.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-plan-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-plan-api",
+                      "name": "Plan API",
+                      "type": "api",
+                      "description": "Creates, changes and stops plans.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-plan-cycle",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-plan-schedule",
+                      "name": "Plan scheduler",
+                      "type": "daemon",
+                      "description": "Starts due cycles and handles deadlines.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-plan-cycle",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-plan-cycle",
+                      "name": "Cycle coordinator",
+                      "type": "stateless-service",
+                      "description": "Links funding to eligible orders and exceptions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-plan-service",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-plan-service",
+                      "name": "Plan record service",
+                      "type": "stateful-service",
+                      "description": "Stores instructions and cycle outcomes."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "appr",
+                  "moduleId": "module-appr-api",
+                  "sourceModuleId": "module-plan-cycle",
+                  "type": "uses",
+                  "description": "Check every asset before execution."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-plan-cycle",
+                  "type": "uses",
+                  "description": "Collect and confirm funding."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-ordr-api",
+                  "sourceModuleId": "module-plan-cycle",
+                  "type": "uses",
+                  "description": "Submit eligible purchases."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-plan-cycle",
+                  "type": "uses",
+                  "description": "Notify the client of exceptions."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "investment-plan",
+                  "moduleIds": [
+                    "module-plan-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "appropriateness-result",
+                  "moduleIds": [
+                    "module-plan-cycle"
+                  ],
+                  "role": "read",
+                  "description": "Check every asset before execution, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-plan-cycle"
+                  ],
+                  "role": "read",
+                  "description": "Collect and confirm funding, through the owning capability."
+                },
+                {
+                  "assetId": "order-record",
+                  "moduleIds": [
+                    "module-plan-cycle"
+                  ],
+                  "role": "read",
+                  "description": "Submit eligible purchases, through the owning capability."
+                },
+                {
+                  "assetId": "notification-record",
+                  "moduleIds": [
+                    "module-plan-cycle"
+                  ],
+                  "role": "read",
+                  "description": "Notify the client of exceptions, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Investment Plan",
+                      "link": "https://bux.com/investment-plan/",
+                      "description": "Recurring fractional investing from EUR 5 per asset, direct debit and ready-made plans."
+                    },
+                    {
+                      "label": "Why do I have to take a test?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000331967-why-do-i-have-to-take-a-test-before-i-can-trade-certain-products-",
+                      "description": "Appropriateness test for ETCs and crypto ETPs, also inside Investment Plans."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mpor",
+              "name": "Model Portfolio Management",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Publish partner-created model portfolios, explain changes and apply only authorized instructions.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-mpor-models",
+                      "name": "Model portfolio screens",
+                      "type": "mobile-component",
+                      "description": "Compare styles, weights, costs and changes.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mpor-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-mpor-api",
+                      "name": "Model portfolio API",
+                      "type": "api",
+                      "description": "Serves current models, disclosures and change notices.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mpor-version",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mpor-publish",
+                      "name": "Model publishing desk",
+                      "type": "backoffice-interface",
+                      "description": "Reviews partner versions before release.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mpor-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-mpor-version",
+                      "name": "Model version rules",
+                      "type": "service",
+                      "description": "Calculates changes and checks supported assets.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mpor-service",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          },
+                          {
+                            "moduleId": "module-mpor-partner",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mpor-service",
+                      "name": "Model catalogue",
+                      "type": "stateful-service",
+                      "description": "Stores versions and disclosures."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-mpor-partner",
+                      "name": "Asset-manager adapter",
+                      "type": "integration",
+                      "description": "Receives model definitions and supporting documents."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "plan",
+                  "moduleId": "module-plan-api",
+                  "sourceModuleId": "module-mpor-version",
+                  "type": "uses",
+                  "description": "Connect a chosen model to recurring instructions."
+                },
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-mpor-version",
+                  "type": "uses",
+                  "description": "Validate each component."
+                },
+                {
+                  "targetBrickId": "tier",
+                  "moduleId": "module-tier-api",
+                  "sourceModuleId": "module-mpor-version",
+                  "type": "uses",
+                  "description": "Check access to Prime plans."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "model-portfolio",
+                  "moduleIds": [
+                    "module-mpor-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "investment-plan",
+                  "moduleIds": [
+                    "module-mpor-version"
+                  ],
+                  "role": "read",
+                  "description": "Connect a chosen model to recurring instructions, through the owning capability."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-mpor-version"
+                  ],
+                  "role": "read",
+                  "description": "Validate each component, through the owning capability."
+                },
+                {
+                  "assetId": "tier-entitlement",
+                  "moduleIds": [
+                    "module-mpor-version"
+                  ],
+                  "role": "read",
+                  "description": "Check access to Prime plans, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "J.P. Morgan Asset Management",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Model definitions and investment content; exchange method is unverified.",
+                  "sourceModuleId": "module-mpor-partner"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX Prime",
+                      "link": "https://bux.com/prime/",
+                      "description": "Prime benefits and the execution-only statement."
+                    },
+                    {
+                      "label": "Prime Investment Plans",
+                      "link": "https://bux.com/prime-investment-plans/",
+                      "description": "Model portfolios of active ETFs created by J.P. Morgan Asset Management."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trade and follow",
+          "bricks": [
+            {
+              "id": "ordr",
+              "name": "Order Entry & Lifecycle",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Capture market, limit, GTC and Zero Orders and maintain one explainable order state.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-ordr-ticket",
+                      "name": "Order ticket",
+                      "type": "mobile-component",
+                      "description": "Shows conditions, timing and cost before confirmation.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ordr-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-ordr-api",
+                      "name": "Order API",
+                      "type": "api",
+                      "description": "Accepts idempotent order instructions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ordr-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-ordr-events",
+                      "name": "Order-event consumer",
+                      "type": "message-consumer",
+                      "description": "Applies fills, rejects and expiry events.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ordr-service",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-ordr-service",
+                      "name": "Order state service",
+                      "type": "stateful-service",
+                      "description": "Maintains instructions and legal transitions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "appr",
+                  "moduleId": "module-appr-api",
+                  "sourceModuleId": "module-ordr-service",
+                  "type": "uses",
+                  "description": "Block ineligible instruments."
+                },
+                {
+                  "targetBrickId": "tier",
+                  "moduleId": "module-tier-api",
+                  "sourceModuleId": "module-ordr-service",
+                  "type": "uses",
+                  "description": "Check order types and allowances."
+                },
+                {
+                  "targetBrickId": "cost",
+                  "moduleId": "module-cost-api",
+                  "sourceModuleId": "module-ordr-service",
+                  "type": "uses",
+                  "description": "Calculate the disclosed charge."
+                },
+                {
+                  "targetBrickId": "exec",
+                  "moduleId": "module-exec-api",
+                  "sourceModuleId": "module-ordr-service",
+                  "type": "uses",
+                  "description": "Route accepted instructions."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-ordr-service",
+                  "type": "uses",
+                  "description": "Reserve available cash."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "order-record",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "appropriateness-result",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "read",
+                  "description": "Block ineligible instruments, through the owning capability."
+                },
+                {
+                  "assetId": "tier-entitlement",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "read",
+                  "description": "Check order types and allowances, through the owning capability."
+                },
+                {
+                  "assetId": "cost-disclosure",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "read",
+                  "description": "Calculate the disclosed charge, through the owning capability."
+                },
+                {
+                  "assetId": "trade-execution",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "read",
+                  "description": "Route accepted instructions, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-ordr-service"
+                  ],
+                  "role": "read",
+                  "description": "Reserve available cash, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "What types of orders do you offer at BUX?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282184-what-types-of-orders-do-you-offer-at-bux-",
+                      "description": "Market, limit, GTC and Zero Orders and their execution limits."
+                    },
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "exec",
+              "name": "Execution Routing & Trade Capture",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Proposed capability: Route accepted orders through supported arrangements and capture trade results without loss or duplication.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-exec-api",
+                      "name": "Execution API",
+                      "type": "api",
+                      "description": "Accepts routable instructions and returns references.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-exec-router",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-exec-queue",
+                      "name": "Durable routing queue",
+                      "type": "message-queue",
+                      "description": "Retains accepted instructions during interruption.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-exec-router",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-exec-router",
+                      "name": "Execution router",
+                      "type": "stateless-service",
+                      "description": "Applies instrument, market and order-policy conditions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-exec-trade",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          },
+                          {
+                            "moduleId": "module-exec-broker",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-exec-trade",
+                      "name": "Trade capture service",
+                      "type": "stateful-service",
+                      "description": "Stores immutable fills and corrections."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-exec-broker",
+                      "name": "Clearing and venue adapter",
+                      "type": "integration",
+                      "description": "Exchanges orders, acknowledgements and fills."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-exec-router",
+                  "type": "uses",
+                  "description": "Read market and settlement rules."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "trade-execution",
+                  "moduleIds": [
+                    "module-exec-trade"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-exec-router"
+                  ],
+                  "role": "read",
+                  "description": "Read market and settlement rules, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "ABN AMRO Clearing and execution venues",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Trading-system connection; exact routing and venues are unverified.",
+                  "sourceModuleId": "module-exec-broker"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX security",
+                      "link": "https://bux.com/bux-security/",
+                      "description": "Segregation through BUX Custody, ABN AMRO Clearing, deposit protection and security practices."
+                    },
+                    {
+                      "label": "What types of orders do you offer at BUX?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282184-what-types-of-orders-do-you-offer-at-bux-",
+                      "description": "Market, limit, GTC and Zero Orders and their execution limits."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "frac",
+              "name": "Fractional Position Allocation",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Allocate whole-market trades and corporate events accurately across fractional client interests.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-frac-api",
+                      "name": "Fraction API",
+                      "type": "api",
+                      "description": "Calculates client allocations and availability.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-frac-allocate",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-frac-allocate",
+                      "name": "Allocation and rounding rules",
+                      "type": "service",
+                      "description": "Allocates quantity, proceeds and residual amounts.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-frac-ledger",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-frac-ledger",
+                      "name": "Fraction ledger",
+                      "type": "stateful-service",
+                      "description": "Keeps traceable fractional interests."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "exec",
+                  "moduleId": "module-exec-api",
+                  "sourceModuleId": "module-frac-allocate",
+                  "type": "uses",
+                  "description": "Receive executed quantity and price."
+                },
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-frac-allocate",
+                  "type": "uses",
+                  "description": "Compare allocated interests with custody totals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "fractional-allocation",
+                  "moduleIds": [
+                    "module-frac-ledger"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "trade-execution",
+                  "moduleIds": [
+                    "module-frac-allocate"
+                  ],
+                  "role": "read",
+                  "description": "Receive executed quantity and price, through the owning capability."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-frac-allocate"
+                  ],
+                  "role": "read",
+                  "description": "Compare allocated interests with custody totals, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Investment Plan",
+                      "link": "https://bux.com/investment-plan/",
+                      "description": "Recurring fractional investing from EUR 5 per asset, direct debit and ready-made plans."
+                    },
+                    {
+                      "label": "What about dividends and stock splits?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000307398-what-about-dividends-and-stock-splits-",
+                      "description": "Proportional treatment of fractions, which cannot be transferred out."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cost",
+              "name": "Cost, Tax & FX Disclosure",
+              "type": "service",
+              "status": "invest",
+              "description": "Proposed capability: Calculate and explain commission, currency and transaction-tax effects before and after an order.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-cost-api",
+                      "name": "Cost quote API",
+                      "type": "api",
+                      "description": "Returns a time-limited itemized quote.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cost-quote",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-cost-quote",
+                      "name": "Quote composer",
+                      "type": "stateless-service",
+                      "description": "Combines fee, tax and FX inputs.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cost-evidence",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-cost-evidence",
+                      "name": "Cost evidence service",
+                      "type": "stateful-service",
+                      "description": "Stores what the client saw and what was applied."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "feeb",
+                  "moduleId": "module-feeb-api",
+                  "sourceModuleId": "module-cost-quote",
+                  "type": "uses",
+                  "description": "Read tier-specific charges."
+                },
+                {
+                  "targetBrickId": "taxr",
+                  "moduleId": "module-taxr-api",
+                  "sourceModuleId": "module-cost-quote",
+                  "type": "uses",
+                  "description": "Read transaction-tax rules."
+                },
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-cost-quote",
+                  "type": "uses",
+                  "description": "Read instrument country and currency."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cost-disclosure",
+                  "moduleIds": [
+                    "module-cost-evidence"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "tariff-and-fee-record",
+                  "moduleIds": [
+                    "module-cost-quote"
+                  ],
+                  "role": "read",
+                  "description": "Read tier-specific charges, through the owning capability."
+                },
+                {
+                  "assetId": "tax-record",
+                  "moduleIds": [
+                    "module-cost-quote"
+                  ],
+                  "role": "read",
+                  "description": "Read transaction-tax rules, through the owning capability."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-cost-quote"
+                  ],
+                  "role": "read",
+                  "description": "Read instrument country and currency, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "FX rate source",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Reference currency rates.",
+                  "sourceModuleId": "module-cost-quote"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    },
+                    {
+                      "label": "Financial Transactions Tax",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000294224-financial-transactions-tax-ftt-",
+                      "description": "French and Spanish transaction taxes withheld on qualifying purchases."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "port",
+              "name": "Portfolio & Performance",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Explain holdings, cash, income, costs and returns from reconciled records.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-port-view",
+                      "name": "Portfolio views",
+                      "type": "mobile-component",
+                      "description": "Shows allocation, return and pending activity.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-port-bff",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-port-bff",
+                      "name": "Portfolio gateway",
+                      "type": "bff",
+                      "description": "Combines client-ready views.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-port-returns",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Decision coordination without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-port-returns",
+                      "name": "Performance calculator",
+                      "type": "stateless-service",
+                      "description": "Separates contributions, movement, income and cost.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-port-snapshot",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-port-snapshot",
+                      "name": "Portfolio snapshot service",
+                      "type": "stateful-service",
+                      "description": "Stores valued positions with source time."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-port-returns",
+                  "type": "uses",
+                  "description": "Use confirmed holdings."
+                },
+                {
+                  "targetBrickId": "corp",
+                  "moduleId": "module-corp-api",
+                  "sourceModuleId": "module-port-returns",
+                  "type": "uses",
+                  "description": "Include income and events."
+                },
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-port-returns",
+                  "type": "uses",
+                  "description": "Value positions."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-port-returns",
+                  "type": "uses",
+                  "description": "Show available and reserved cash."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "portfolio-snapshot",
+                  "moduleIds": [
+                    "module-port-snapshot"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-port-returns"
+                  ],
+                  "role": "read",
+                  "description": "Use confirmed holdings, through the owning capability."
+                },
+                {
+                  "assetId": "corporate-action",
+                  "moduleIds": [
+                    "module-port-returns"
+                  ],
+                  "role": "read",
+                  "description": "Include income and events, through the owning capability."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-port-returns"
+                  ],
+                  "role": "read",
+                  "description": "Value positions, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-port-returns"
+                  ],
+                  "role": "read",
+                  "description": "Show available and reserved cash, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX homepage",
+                      "link": "https://bux.com/",
+                      "description": "Neobroker positioning, ABN AMRO group membership, EUR 10 start, savings announcement and app ratings."
+                    },
+                    {
+                      "label": "How will I receive dividends?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282183-how-will-i-receive-dividends-",
+                      "description": "Dividend crediting after withholding tax and limited elections."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Money and Savings",
+      "description": "Move and earn on cash while keeping purpose, access and charges clear.",
+      "subGroups": [
+        {
+          "name": "Cash movement",
+          "bricks": [
+            {
+              "id": "mony",
+              "name": "Client Money & Linked Accounts",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Process deposits, direct debits and withdrawals through a verified linked account.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-mony-funding",
+                      "name": "Cash movement screens",
+                      "type": "mobile-component",
+                      "description": "Shows funding choices, timing and withdrawal state.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mony-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-mony-api",
+                      "name": "Client money API",
+                      "type": "api",
+                      "description": "Reserves and releases money safely.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mony-ledger",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-mony-payments",
+                      "name": "Payment-event consumer",
+                      "type": "message-consumer",
+                      "description": "Matches receipts and returns.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mony-ledger",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-mony-ledger",
+                      "name": "Client money ledger",
+                      "type": "stateful-service",
+                      "description": "Records available, reserved and pending cash.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-mony-bank",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-mony-bank",
+                      "name": "Bank and payment adapter",
+                      "type": "integration",
+                      "description": "Exchanges SEPA, Tikkie and debit events."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-mony-ledger",
+                  "type": "uses",
+                  "description": "Require strong approval for withdrawals."
+                },
+                {
+                  "targetBrickId": "crsk",
+                  "moduleId": "module-crsk-api",
+                  "sourceModuleId": "module-mony-ledger",
+                  "type": "uses",
+                  "description": "Check unusual money movement."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-mony-ledger"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "access-and-device-record",
+                  "moduleIds": [
+                    "module-mony-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Require strong approval for withdrawals, through the owning capability."
+                },
+                {
+                  "assetId": "risk-decision",
+                  "moduleIds": [
+                    "module-mony-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Check unusual money movement, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Payment providers and ABN AMRO Clearing",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Deposit, debit and withdrawal processing.",
+                  "sourceModuleId": "module-mony-bank"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "How long do deposits take?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000322974-how-long-do-deposits-take-",
+                      "description": "Linked-account rule and deposit timing by payment method."
+                    },
+                    {
+                      "label": "How long do withdrawals take?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000322975-how-long-do-withdrawals-take-",
+                      "description": "Expected withdrawal timing."
+                    },
+                    {
+                      "label": "Investment Plan",
+                      "link": "https://bux.com/investment-plan/",
+                      "description": "Recurring fractional investing from EUR 5 per asset, direct debit and ready-made plans."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cint",
+              "name": "Cash Interest",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Calculate and credit interest from the correct tier, rate and daily balance.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-cint-api",
+                      "name": "Interest API",
+                      "type": "api",
+                      "description": "Explains rate, accrual and payout.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cint-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-cint-accrual",
+                      "name": "Daily accrual process",
+                      "type": "daemon",
+                      "description": "Calculates interest from closing balances.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cint-service",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-cint-service",
+                      "name": "Interest record service",
+                      "type": "stateful-service",
+                      "description": "Stores rate versions, accruals and credits."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-cint-service",
+                  "type": "uses",
+                  "description": "Read balances and credit interest."
+                },
+                {
+                  "targetBrickId": "tier",
+                  "moduleId": "module-tier-api",
+                  "sourceModuleId": "module-cint-service",
+                  "type": "uses",
+                  "description": "Read rate entitlement."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "interest-accrual",
+                  "moduleIds": [
+                    "module-cint-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-cint-service"
+                  ],
+                  "role": "read",
+                  "description": "Read balances and credit interest, through the owning capability."
+                },
+                {
+                  "assetId": "tier-entitlement",
+                  "moduleIds": [
+                    "module-cint-service"
+                  ],
+                  "role": "read",
+                  "description": "Read rate entitlement, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "ABN AMRO Clearing Bank",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Interest payer and cash holder.",
+                  "sourceModuleId": "module-cint-service"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Interest on cash",
+                      "link": "https://bux.com/interest-on-cash/",
+                      "description": "Daily accrual, monthly payment and eligible balances for uninvested cash."
+                    },
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "savn",
+              "name": "Savings Product Access",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Prepare separate access to planned flexible savings and term deposits without mixing them with broker cash.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-savn-savings",
+                      "name": "Planned savings screens",
+                      "type": "mobile-component",
+                      "description": "Presents access, rate, term and protection conditions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-savn-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-savn-api",
+                      "name": "Savings API",
+                      "type": "api",
+                      "description": "Handles selected product instructions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-savn-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-savn-service",
+                      "name": "Savings relationship service",
+                      "type": "stateful-service",
+                      "description": "Stores product state and maturity choices.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-savn-bank",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-savn-bank",
+                      "name": "Savings-bank adapter",
+                      "type": "integration",
+                      "description": "Exchanges account and balance information."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-savn-service",
+                  "type": "uses",
+                  "description": "Reuse secure access."
+                },
+                {
+                  "targetBrickId": "onbd",
+                  "moduleId": "module-onbd-api",
+                  "sourceModuleId": "module-savn-service",
+                  "type": "uses",
+                  "description": "Reuse eligible client evidence."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-savn-service",
+                  "type": "uses",
+                  "description": "Notify rates and maturity."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "savings-relationship",
+                  "moduleIds": [
+                    "module-savn-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "access-and-device-record",
+                  "moduleIds": [
+                    "module-savn-service"
+                  ],
+                  "role": "read",
+                  "description": "Reuse secure access, through the owning capability."
+                },
+                {
+                  "assetId": "client-profile",
+                  "moduleIds": [
+                    "module-savn-service"
+                  ],
+                  "role": "read",
+                  "description": "Reuse eligible client evidence, through the owning capability."
+                },
+                {
+                  "assetId": "notification-record",
+                  "moduleIds": [
+                    "module-savn-service"
+                  ],
+                  "role": "read",
+                  "description": "Notify rates and maturity, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "ABN AMRO savings service",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Planned product partner; final interfaces and account structure are unverified.",
+                  "sourceModuleId": "module-savn-bank"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX Savings: coming soon",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000336914",
+                      "description": "Planned flexible savings accounts and term deposits developed with ABN AMRO."
+                    },
+                    {
+                      "label": "About BUX",
+                      "link": "https://bux.com/about-bux/",
+                      "description": "Ownership by ABN AMRO since 2024, eight countries and the planned move into savings."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Commercial charges",
+          "bricks": [
+            {
+              "id": "feeb",
+              "name": "Pricing & Fee Charging",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Govern dated tariffs and calculate subscription, service and activity charges.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-feeb-api",
+                      "name": "Pricing API",
+                      "type": "api",
+                      "description": "Returns dated prices and fee explanations.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-feeb-rules",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-feeb-charge",
+                      "name": "Recurring charge process",
+                      "type": "daemon",
+                      "description": "Calculates monthly service and subscription fees.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-feeb-rules",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-feeb-rules",
+                      "name": "Tariff rules",
+                      "type": "service",
+                      "description": "Applies tiers, bands and waivers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-feeb-ledger",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-feeb-ledger",
+                      "name": "Fee ledger",
+                      "type": "stateful-service",
+                      "description": "Records calculated, charged and corrected fees."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-feeb-rules",
+                  "type": "uses",
+                  "description": "Collect an authorized charge."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "tariff-and-fee-record",
+                  "moduleIds": [
+                    "module-feeb-ledger"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-feeb-rules"
+                  ],
+                  "role": "read",
+                  "description": "Collect an authorized charge, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custody and Asset Servicing",
+      "description": "Keep client assets, income, transfers and tax evidence correct after the trade.",
+      "subGroups": [
+        {
+          "name": "Holdings and events",
+          "bricks": [
+            {
+              "id": "cust",
+              "name": "Custody & Reconciliation",
+              "type": "integration",
+              "status": "invest",
+              "description": "Proposed capability: Compare client positions and cash with clearing and custody evidence and isolate differences.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-cust-api",
+                      "name": "Holdings API",
+                      "type": "api",
+                      "description": "Returns confirmed positions and restrictions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cust-ledger",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-cust-breaks",
+                      "name": "Break workbench",
+                      "type": "backoffice-interface",
+                      "description": "Assigns and evidences differences.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cust-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-cust-match",
+                      "name": "Reconciliation process",
+                      "type": "daemon",
+                      "description": "Compares independent daily records.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cust-ledger",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-cust-ledger",
+                      "name": "Holdings ledger",
+                      "type": "stateful-service",
+                      "description": "Stores client entitlements and corrections.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cust-custody",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-cust-custody",
+                      "name": "Custody adapter",
+                      "type": "integration",
+                      "description": "Receives external position and cash statements."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "exec",
+                  "moduleId": "module-exec-api",
+                  "sourceModuleId": "module-cust-ledger",
+                  "type": "uses",
+                  "description": "Receive trades for settlement."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-cust-ledger",
+                  "type": "uses",
+                  "description": "Compare client cash."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-cust-ledger"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "trade-execution",
+                  "moduleIds": [
+                    "module-cust-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Receive trades for settlement, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-cust-ledger"
+                  ],
+                  "role": "read",
+                  "description": "Compare client cash, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "ABN AMRO Clearing and BUX Custody",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "External cash and asset evidence.",
+                  "sourceModuleId": "module-cust-custody"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX security",
+                      "link": "https://bux.com/bux-security/",
+                      "description": "Segregation through BUX Custody, ABN AMRO Clearing, deposit protection and security practices."
+                    },
+                    {
+                      "label": "Are the funds and shares in my account protected?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282177-are-the-funds-and-shares-in-my-account-protected-",
+                      "description": "Cash and securities held separately from BUX."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "corp",
+              "name": "Corporate Actions & Dividends",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Apply dividends, splits and elections to entitled clients with traceable tax and fractional treatment.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-corp-api",
+                      "name": "Asset-event API",
+                      "type": "api",
+                      "description": "Explains entitlement and elections.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-corp-entitle",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-corp-events",
+                      "name": "Corporate-event consumer",
+                      "type": "message-consumer",
+                      "description": "Receives event notices and corrections.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-corp-entitle",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-corp-entitle",
+                      "name": "Entitlement rules",
+                      "type": "service",
+                      "description": "Calculates eligible units and proceeds.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-corp-service",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-corp-service",
+                      "name": "Asset-event service",
+                      "type": "stateful-service",
+                      "description": "Stores events, elections and outcomes."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-corp-entitle",
+                  "type": "uses",
+                  "description": "Read entitled holdings."
+                },
+                {
+                  "targetBrickId": "frac",
+                  "moduleId": "module-frac-api",
+                  "sourceModuleId": "module-corp-entitle",
+                  "type": "uses",
+                  "description": "Allocate fractional effects."
+                },
+                {
+                  "targetBrickId": "taxr",
+                  "moduleId": "module-taxr-api",
+                  "sourceModuleId": "module-corp-entitle",
+                  "type": "uses",
+                  "description": "Record tax withheld."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-corp-entitle",
+                  "type": "uses",
+                  "description": "Credit cash proceeds."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "corporate-action",
+                  "moduleIds": [
+                    "module-corp-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-corp-entitle"
+                  ],
+                  "role": "read",
+                  "description": "Read entitled holdings, through the owning capability."
+                },
+                {
+                  "assetId": "fractional-allocation",
+                  "moduleIds": [
+                    "module-corp-entitle"
+                  ],
+                  "role": "read",
+                  "description": "Allocate fractional effects, through the owning capability."
+                },
+                {
+                  "assetId": "tax-record",
+                  "moduleIds": [
+                    "module-corp-entitle"
+                  ],
+                  "role": "read",
+                  "description": "Record tax withheld, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-corp-entitle"
+                  ],
+                  "role": "read",
+                  "description": "Credit cash proceeds, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Custodian event notices",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Dividend, split and election information.",
+                  "sourceModuleId": "module-corp-entitle"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "How will I receive dividends?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282183-how-will-i-receive-dividends-",
+                      "description": "Dividend crediting after withholding tax and limited elections."
+                    },
+                    {
+                      "label": "What about dividends and stock splits?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000307398-what-about-dividends-and-stock-splits-",
+                      "description": "Proportional treatment of fractions, which cannot be transferred out."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lend",
+              "name": "Securities Lending Consent & Income",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Proposed capability: Manage explicit lending consent and show loans, income, collateral context and risk.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-lend-choice",
+                      "name": "Lending choice",
+                      "type": "mobile-component",
+                      "description": "Explains risk, revenue share and opt-out.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-lend-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-lend-api",
+                      "name": "Lending API",
+                      "type": "api",
+                      "description": "Returns consent and loan status.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-lend-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-lend-service",
+                      "name": "Consent and income service",
+                      "type": "stateful-service",
+                      "description": "Stores agreement versions and earned amounts.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-lend-agent",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-lend-agent",
+                      "name": "Lending adapter",
+                      "type": "integration",
+                      "description": "Exchanges loan, collateral and revenue information."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-lend-service",
+                  "type": "uses",
+                  "description": "Identify eligible holdings."
+                },
+                {
+                  "targetBrickId": "tier",
+                  "moduleId": "module-tier-api",
+                  "sourceModuleId": "module-lend-service",
+                  "type": "uses",
+                  "description": "Apply revenue share."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-lend-service",
+                  "type": "uses",
+                  "description": "Credit monthly income."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "lending-agreement",
+                  "moduleIds": [
+                    "module-lend-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-lend-service"
+                  ],
+                  "role": "read",
+                  "description": "Identify eligible holdings, through the owning capability."
+                },
+                {
+                  "assetId": "tier-entitlement",
+                  "moduleIds": [
+                    "module-lend-service"
+                  ],
+                  "role": "read",
+                  "description": "Apply revenue share, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-lend-service"
+                  ],
+                  "role": "read",
+                  "description": "Credit monthly income, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Securities-lending counterparty",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Loan and collateral status; provider is unverified.",
+                  "sourceModuleId": "module-lend-agent"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Stock Lending",
+                      "link": "https://bux.com/stock-lending/",
+                      "description": "Opt-in lending, 105% collateral, monthly payouts and stated risks."
+                    },
+                    {
+                      "label": "BUX fees",
+                      "link": "https://bux.com/fees/",
+                      "description": "Basic, Plus and Prime fees, order commissions, FX markup, interest tiers and Zero Order allowances."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Move and report",
+          "bricks": [
+            {
+              "id": "xfer",
+              "name": "Portfolio Transfer",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Check, authorize and track incoming holdings from another broker.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-xfer-request",
+                      "name": "Transfer request",
+                      "type": "mobile-component",
+                      "description": "Collects holdings and shows exclusions and next action.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-xfer-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-xfer-api",
+                      "name": "Transfer API",
+                      "type": "api",
+                      "description": "Creates and tracks transfer cases.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-xfer-check",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-xfer-desk",
+                      "name": "Transfer desk",
+                      "type": "backoffice-interface",
+                      "description": "Handles manual broker communication.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-xfer-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-xfer-check",
+                      "name": "Eligibility check",
+                      "type": "service",
+                      "description": "Checks ISINs, whole units and known restrictions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-xfer-case",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-xfer-case",
+                      "name": "Transfer case service",
+                      "type": "stateful-service",
+                      "description": "Keeps authorizations and broker exchanges."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "inst",
+                  "moduleId": "module-inst-api",
+                  "sourceModuleId": "module-xfer-check",
+                  "type": "uses",
+                  "description": "Check supported instruments."
+                },
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-xfer-check",
+                  "type": "uses",
+                  "description": "Confirm arrived holdings."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-xfer-check",
+                  "type": "uses",
+                  "description": "Update the client."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "transfer-case",
+                  "moduleIds": [
+                    "module-xfer-case"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "instrument-reference",
+                  "moduleIds": [
+                    "module-xfer-check"
+                  ],
+                  "role": "read",
+                  "description": "Check supported instruments, through the owning capability."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-xfer-check"
+                  ],
+                  "role": "read",
+                  "description": "Confirm arrived holdings, through the owning capability."
+                },
+                {
+                  "assetId": "notification-record",
+                  "moduleIds": [
+                    "module-xfer-check"
+                  ],
+                  "role": "read",
+                  "description": "Update the client, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Sending broker",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Position, ownership and cost-basis information.",
+                  "sourceModuleId": "module-xfer-check"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Portfolio transfer",
+                      "link": "https://bux.com/portfolio-transfer-bux/",
+                      "description": "Transfer request form and free switching check."
+                    },
+                    {
+                      "label": "Can I transfer my existing portfolio to BUX?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282175-can-i-transfer-my-existing-portfolio-to-bux-",
+                      "description": "Inbound-only transfers; fractions and some assets are excluded. Article last modified November 2024."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "taxr",
+              "name": "Tax Rules & Client Statements",
+              "type": "service",
+              "status": "invest",
+              "description": "Proposed capability: Apply supported withholding rules and publish records that distinguish withheld from client-declared tax.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-taxr-api",
+                      "name": "Tax and statement API",
+                      "type": "api",
+                      "description": "Returns tax treatment and documents.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-taxr-rules",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-taxr-annual",
+                      "name": "Annual statement process",
+                      "type": "daemon",
+                      "description": "Builds and releases statements.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-taxr-rules",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-taxr-rules",
+                      "name": "Country tax rules",
+                      "type": "service",
+                      "description": "Applies dated transaction and dividend rules.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-taxr-evidence",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-taxr-evidence",
+                      "name": "Tax evidence service",
+                      "type": "stateful-service",
+                      "description": "Stores events, withheld amounts and document versions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "cust",
+                  "moduleId": "module-cust-api",
+                  "sourceModuleId": "module-taxr-rules",
+                  "type": "uses",
+                  "description": "Read positions and sales."
+                },
+                {
+                  "targetBrickId": "onbd",
+                  "moduleId": "module-onbd-api",
+                  "sourceModuleId": "module-taxr-rules",
+                  "type": "uses",
+                  "description": "Read tax residence."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "tax-record",
+                  "moduleIds": [
+                    "module-taxr-evidence"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "custody-position",
+                  "moduleIds": [
+                    "module-taxr-rules"
+                  ],
+                  "role": "read",
+                  "description": "Read positions and sales, through the owning capability."
+                },
+                {
+                  "assetId": "client-profile",
+                  "moduleIds": [
+                    "module-taxr-rules"
+                  ],
+                  "role": "read",
+                  "description": "Read tax residence, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Tax authorities and withholding agents",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Payment and reporting requirements by country.",
+                  "sourceModuleId": "module-taxr-rules"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "Belgian tax at BUX",
+                      "link": "https://bux.com/knowledge/news-features/belgian-tax-at-bux/",
+                      "description": "Which Belgian taxes BUX withholds and which the client must declare."
+                    },
+                    {
+                      "label": "Financial Transactions Tax",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000294224-financial-transactions-tax-ftt-",
+                      "description": "French and Spanish transaction taxes withheld on qualifying purchases."
+                    },
+                    {
+                      "label": "When do I receive my yearly statement?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282182-when-do-i-receive-my-yearly-statement-",
+                      "description": "Annual statement sent in February; not a tax filing."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Client Protection and Operations",
+      "description": "Resolve exceptions and protect clients through accountable controls.",
+      "subGroups": [
+        {
+          "name": "Help and communication",
+          "bricks": [
+            {
+              "id": "supp",
+              "name": "Client Support & Case Resolution",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Proposed capability: Link client questions to permitted evidence, one owner and a verified resolution.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Client-facing experience.",
+                  "modules": [
+                    {
+                      "id": "module-supp-help",
+                      "name": "Help and conversation",
+                      "type": "mobile-component",
+                      "description": "Shows guidance and case status.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-supp-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-supp-desk",
+                      "name": "Case desk",
+                      "type": "backoffice-interface",
+                      "description": "Presents permitted account, order and money evidence.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-supp-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-supp-api",
+                      "name": "Case API",
+                      "type": "api",
+                      "description": "Creates and updates cases.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-supp-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-supp-service",
+                      "name": "Case service",
+                      "type": "stateful-service",
+                      "description": "Keeps owner, decisions and outcome."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "iden",
+                  "moduleId": "module-iden-api",
+                  "sourceModuleId": "module-supp-service",
+                  "type": "uses",
+                  "description": "Verify authority."
+                },
+                {
+                  "targetBrickId": "ordr",
+                  "moduleId": "module-ordr-api",
+                  "sourceModuleId": "module-supp-service",
+                  "type": "uses",
+                  "description": "Read order evidence."
+                },
+                {
+                  "targetBrickId": "mony",
+                  "moduleId": "module-mony-api",
+                  "sourceModuleId": "module-supp-service",
+                  "type": "uses",
+                  "description": "Read payment state."
+                },
+                {
+                  "targetBrickId": "comm",
+                  "moduleId": "module-comm-api",
+                  "sourceModuleId": "module-supp-service",
+                  "type": "uses",
+                  "description": "Send agreed updates."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "support-case",
+                  "moduleIds": [
+                    "module-supp-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "access-and-device-record",
+                  "moduleIds": [
+                    "module-supp-service"
+                  ],
+                  "role": "read",
+                  "description": "Verify authority, through the owning capability."
+                },
+                {
+                  "assetId": "order-record",
+                  "moduleIds": [
+                    "module-supp-service"
+                  ],
+                  "role": "read",
+                  "description": "Read order evidence, through the owning capability."
+                },
+                {
+                  "assetId": "client-money-ledger",
+                  "moduleIds": [
+                    "module-supp-service"
+                  ],
+                  "role": "read",
+                  "description": "Read payment state, through the owning capability."
+                },
+                {
+                  "assetId": "notification-record",
+                  "moduleIds": [
+                    "module-supp-service"
+                  ],
+                  "role": "read",
+                  "description": "Send agreed updates, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX homepage",
+                      "link": "https://bux.com/",
+                      "description": "Neobroker positioning, ABN AMRO group membership, EUR 10 start, savings announcement and app ratings."
+                    },
+                    {
+                      "label": "BUX security",
+                      "link": "https://bux.com/bux-security/",
+                      "description": "Segregation through BUX Custody, ABN AMRO Clearing, deposit protection and security practices."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "comm",
+              "name": "Client Notifications",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Deliver important account, plan, rate and event information with provable status.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-comm-api",
+                      "name": "Notification API",
+                      "type": "api",
+                      "description": "Accepts classified notices.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-service",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-comm-queue",
+                      "name": "Delivery queue",
+                      "type": "message-queue",
+                      "description": "Retries without duplicate intent.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-service",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-comm-service",
+                      "name": "Preference and delivery service",
+                      "type": "stateful-service",
+                      "description": "Stores channel choices and delivery evidence.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comm-channel",
+                            "type": "uses",
+                            "description": "Uses the external exchange when needed."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Exchange with an external party.",
+                  "modules": [
+                    {
+                      "id": "module-comm-channel",
+                      "name": "Message-channel adapter",
+                      "type": "integration",
+                      "description": "Uses push and email providers."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "notification-record",
+                  "moduleIds": [
+                    "module-comm-service"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Push and email providers",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Message delivery.",
+                  "sourceModuleId": "module-comm-channel"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "When do I receive my yearly statement?",
+                      "link": "https://support.bux.com/en/support/solutions/articles/1000282182-when-do-i-receive-my-yearly-statement-",
+                      "description": "Annual statement sent in February; not a tax filing."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Risk and evidence",
+          "bricks": [
+            {
+              "id": "crsk",
+              "name": "Client Risk & Transaction Monitoring",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Detect suspicious access or money activity and retain a reviewable decision.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-crsk-api",
+                      "name": "Risk decision API",
+                      "type": "api",
+                      "description": "Returns allow, review or stop decisions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-crsk-rules",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-crsk-signals",
+                      "name": "Risk-signal consumer",
+                      "type": "message-consumer",
+                      "description": "Processes account and payment events.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-crsk-rules",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-crsk-rules",
+                      "name": "Risk policy",
+                      "type": "service",
+                      "description": "Evaluates screening and behaviour signals.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-crsk-case",
+                            "type": "uses",
+                            "description": "Reads and records the durable outcome."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-crsk-case",
+                      "name": "Risk decision service",
+                      "type": "stateful-service",
+                      "description": "Keeps evidence and reviewer decisions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "risk-decision",
+                  "moduleIds": [
+                    "module-crsk-case"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Screening-data provider",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Sanctions and other required screening evidence.",
+                  "sourceModuleId": "module-crsk-rules"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX legal documents",
+                      "link": "https://bux.com/legal/",
+                      "description": "List of terms, including documents effective 30 November 2026 and 16 January 2027; the documents themselves were not reviewed."
+                    },
+                    {
+                      "label": "BUX security",
+                      "link": "https://bux.com/bux-security/",
+                      "description": "Segregation through BUX Custody, ABN AMRO Clearing, deposit protection and security practices."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "regr",
+              "name": "Execution Quality & Regulatory Records",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Proposed capability: Retain trade evidence, evaluate execution quality and coordinate required regulatory submissions.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "Controlled access and operating interfaces.",
+                  "modules": [
+                    {
+                      "id": "module-regr-desk",
+                      "name": "Control desk",
+                      "type": "backoffice-interface",
+                      "description": "Shows due reports and execution exceptions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-regr-api",
+                            "type": "uses",
+                            "description": "Reads and changes state through the controlled interface."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-regr-api",
+                      "name": "Evidence API",
+                      "type": "api",
+                      "description": "Retrieves authorized audit records.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-regr-archive",
+                            "type": "uses",
+                            "description": "Applies the business rules before returning a result."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous and scheduled processing.",
+                  "modules": [
+                    {
+                      "id": "module-regr-report",
+                      "name": "Reporting process",
+                      "type": "daemon",
+                      "description": "Builds and submits required reports.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-regr-archive",
+                            "type": "uses",
+                            "description": "Hands due work or received events to the business rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Business rules and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-regr-archive",
+                      "name": "Regulatory evidence service",
+                      "type": "stateful-service",
+                      "description": "Preserves source versions and submissions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "exec",
+                  "moduleId": "module-exec-api",
+                  "sourceModuleId": "module-regr-archive",
+                  "type": "uses",
+                  "description": "Read order and trade evidence."
+                },
+                {
+                  "targetBrickId": "cost",
+                  "moduleId": "module-cost-api",
+                  "sourceModuleId": "module-regr-archive",
+                  "type": "uses",
+                  "description": "Read disclosed charges."
+                },
+                {
+                  "targetBrickId": "crsk",
+                  "moduleId": "module-crsk-api",
+                  "sourceModuleId": "module-regr-archive",
+                  "type": "uses",
+                  "description": "Read control decisions."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "regulatory-evidence",
+                  "moduleIds": [
+                    "module-regr-archive"
+                  ],
+                  "role": "own",
+                  "description": "Proposed logical record owner; the physical implementation is unknown."
+                },
+                {
+                  "assetId": "trade-execution",
+                  "moduleIds": [
+                    "module-regr-archive"
+                  ],
+                  "role": "read",
+                  "description": "Read order and trade evidence, through the owning capability."
+                },
+                {
+                  "assetId": "cost-disclosure",
+                  "moduleIds": [
+                    "module-regr-archive"
+                  ],
+                  "role": "read",
+                  "description": "Read disclosed charges, through the owning capability."
+                },
+                {
+                  "assetId": "risk-decision",
+                  "moduleIds": [
+                    "module-regr-archive"
+                  ],
+                  "role": "read",
+                  "description": "Read control decisions, through the owning capability."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Regulator reporting channels",
+                  "type": "integration",
+                  "interface": "Contract unverified",
+                  "description": "Required submissions; exact obligations need legal confirmation.",
+                  "sourceModuleId": "module-regr-archive"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [],
+              "links": [
+                {
+                  "group": "Public product context",
+                  "description": "These pages establish the public context. The capability design is an inference.",
+                  "links": [
+                    {
+                      "label": "BUX homepage",
+                      "link": "https://bux.com/",
+                      "description": "Neobroker positioning, ABN AMRO group membership, EUR 10 start, savings announcement and app ratings."
+                    },
+                    {
+                      "label": "BUX legal documents",
+                      "link": "https://bux.com/legal/",
+                      "description": "List of terms, including documents effective 30 November 2026 and 16 January 2027; the documents themselves were not reviewed."
+                    },
+                    {
+                      "label": "Trade Republic Rebuilds Trade Execution as EU Payment-for-Order-Flow Ban Takes Hold",
+                      "link": "https://www.financemagnates.com/forex/brokers/trade-republic-rebuilds-trade-execution-as-eu-payment-for-order-flow-ban-takes-hold/",
+                      "description": "Secondary source, 2 July 2026, on the order-flow payment ban and Trade Republic."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

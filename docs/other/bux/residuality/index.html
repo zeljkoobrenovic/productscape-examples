@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore how BUX should change when customers, markets, regulation, operations, or competitors change unexpectedly.">
+    <link rel="icon" href="icons/logo.png" type="image/png">
+    <title>Residuality Stress Test (BUX)</title>
+    <style>
+    .breadcrumbs-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        padding: 6px 4px;
+        font-size: 80%;
+        color: #5b6472;
+    }
+
+    .breadcrumb {
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #343434;
+    }
+</style>
+<script>
+    // Pages shown inside the start page's viewer get their section links,
+    // breadcrumbs and sibling-page icon strips from its sidebar and top bar,
+    // so hide their own.
+    if (window.self !== window.top) {
+        document.documentElement.classList.add('embedded');
+        // Keep links to other Productscape pages inside the viewer instead of a new
+        // browser tab, where they would show without the sidebar.
+        document.addEventListener('click', event => {
+            const link = event.target.closest && event.target.closest('a[target="_blank"]');
+            const href = link && link.getAttribute('href');
+            if (!href || href.startsWith('#') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.location.href = link.href;
+        }, true);
+    }
+</script>
+<style>
+    html.embedded .site-nav,
+    html.embedded #breadcrumbs,
+    html.embedded .image-tabs,
+    html.embedded .nav-strip,
+    html.embedded .channel-nav,
+    html.embedded .section-tabs {
+        display: none !important;
+    }
+</style>
+
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <style>
+    .tab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+
+    .tab button {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 11px 16px;
+        margin-bottom: -1px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab button:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
+    }
+
+    .tab button:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+
+    .tab button.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .tabcontent {
+        display: none;
+        padding: 2px 2px;
+        animation: tabContentFade 0.2s ease;
+    }
+
+    @keyframes tabContentFade {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tab {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tab button {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 0;
+        }
+
+        .tab button.active {
+            border-bottom-color: #1d4ed8;
+        }
+    }
+</style>
+
+    <style>:root {
+    --accent-dark: var(--accent-ink);
+    --amber: #b45309;
+    --amber-soft: #fff7ed;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --blue: var(--accent-ink);
+    --blue-soft: var(--accent-soft);
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 8px 28px 28px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: Vollkorn, Ubuntu, Optima, Segoe, "Segoe UI", Candara, Calibri, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+    margin: 2px 0 10px;
+    padding: 4px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-family: Ubuntu, Optima, Segoe, sans-serif;
+    font-size: 13px;
+}
+
+.site-nav a {
+    color: #6b7280;
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.site-nav a:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.site-nav a.active {
+    color: #1d4ed8;
+    background: #dbeafe;
+    font-weight: 600;
+}
+
+main {
+    width: 100%;
+    margin: 0;
+    padding: 0 0 36px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 10px;
+    padding: 20px 0 6px;
+}
+
+.hero-mark {
+    width: 116px;
+    height: 116px;
+    object-fit: contain;
+    border: 1px solid #d8e0ea;
+    border-radius: 20px;
+    background: white;
+    padding: 12px;
+    box-shadow: var(--shadow);
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    color: #6b7280;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: clamp(42px, 5vw, 58px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+}
+
+h2 {
+    margin: 4px 0 6px;
+    font-size: 31px;
+    letter-spacing: -0.025em;
+}
+
+h3 {
+    line-height: 1.25;
+}
+
+.hero-description {
+    max-width: 980px;
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.hero-scope {
+    max-width: 980px;
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    border-left: 3px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.hero-scope strong {
+    color: var(--ink);
+}
+
+.principle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.principle-row span {
+    padding: 4px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 11px;
+    margin: 12px 0 18px;
+}
+
+.metric-card {
+    min-height: 102px;
+    padding: 13px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    margin: 4px 0 1px;
+    color: var(--accent-dark);
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.metric-note {
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.metric-card.looping .metric-value {
+    color: var(--green);
+}
+
+.metric-card.index .metric-value {
+    color: var(--accent);
+}
+
+.view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.view-tab {
+    position: relative;
+    padding: 11px 16px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.view-tab:hover {
+    color: #1f2937;
+    background: #f3f4f6;
+}
+
+.view-tab.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent-dark);
+    background: transparent;
+    box-shadow: none;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin: 13px 0 19px;
+}
+
+.search-field {
+    position: relative;
+    flex: 1 1 360px;
+    max-width: 570px;
+}
+
+.search-field svg {
+    position: absolute;
+    top: 12px;
+    left: 13px;
+    width: 18px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+
+.search-field input,
+.filter-bar select {
+    width: 100%;
+    height: 43px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: white;
+    color: var(--ink);
+}
+
+.search-field input {
+    padding: 0 13px 0 40px;
+}
+
+.filter-bar select {
+    min-width: 190px;
+    padding: 0 34px 0 11px;
+}
+
+.search-field input:focus,
+.filter-bar select:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: 2px;
+}
+
+.secondary-button {
+    height: 43px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+
+.secondary-button:hover {
+    background: #eef2f7;
+}
+
+.filter-summary {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.view {
+    animation: view-in 0.18s ease-out;
+}
+
+@keyframes view-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.architecture-grid {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 19px;
+}
+
+.architecture-card {
+    padding: 19px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.architecture-card.residual {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+}
+
+.architecture-label {
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.architecture-card h3 {
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.architecture-card p {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.architecture-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.stressor-list {
+    display: grid;
+    gap: 15px;
+}
+
+.stressor-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--amber);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.stressor-card.integrated {
+    border-left-color: var(--blue);
+}
+
+.stressor-card.already-survived {
+    border-left-color: var(--green);
+    background: white;
+}
+
+.stressor-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 17px 20px 13px;
+    border-bottom: 1px solid var(--line);
+}
+
+.stressor-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.sequence {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+}
+
+.context-chip,
+.status-chip,
+.type-chip,
+.count-chip,
+.reuse-chip {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.context-chip {
+    color: #4b5563;
+    background: #eef2f7;
+}
+
+.status-chip.candidate {
+    color: var(--amber);
+    background: var(--amber-soft);
+}
+
+.status-chip.integrated {
+    color: var(--blue);
+    background: var(--blue-soft);
+}
+
+.status-chip.already-survived {
+    color: var(--green);
+    background: var(--green-soft);
+}
+
+.stressor-head h3 {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    letter-spacing: -0.018em;
+}
+
+.impact-count {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 70px;
+    text-align: right;
+}
+
+.impact-count strong {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.impact-count span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-media {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.stressor-media img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.stressor-media figcaption {
+    padding: 8px 20px 9px;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-chain {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+}
+
+.chain-step {
+    position: relative;
+    min-height: 146px;
+    padding: 16px 20px 18px;
+    border-right: 1px solid var(--line);
+}
+
+.chain-step:last-child {
+    border-right: 0;
+    background: var(--accent-soft);
+}
+
+.chain-step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    z-index: 2;
+    top: 21px;
+    right: -10px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.chain-label {
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.chain-step p {
+    margin-bottom: 0;
+    color: #39465b;
+    font-size: 13px;
+}
+
+.reuse-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    padding: 10px 20px;
+    border-top: 1px solid #bce8d6;
+    border-bottom: 1px solid #bce8d6;
+    background: var(--green-soft);
+    color: #16624c;
+    font-size: 12px;
+}
+
+.reuse-row strong {
+    margin-right: 2px;
+}
+
+.reuse-chip {
+    border: 1px solid #a7dcc8;
+    background: white;
+    color: var(--green);
+}
+
+.stressor-impacts {
+    padding: 15px 20px 18px;
+}
+
+.impact-section-label {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.stressor-impact-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stressor-impact-group {
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: white;
+}
+
+.stressor-impact-group-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+    margin-bottom: 9px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--line);
+}
+
+.stressor-impact-group-head strong {
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.stressor-impact-group-head span,
+.stressor-impact-group-empty {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stressor-impact-group-description {
+    margin: -2px 0 9px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.stressor-impact-group .impact-columns {
+    grid-template-columns: 1fr;
+}
+
+.stressor-impact-group-empty {
+    padding: 8px 2px;
+    font-style: italic;
+}
+
+.impact-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+}
+
+.impact-line {
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.impact-line-head {
+    display: flex;
+    gap: 7px;
+    align-items: baseline;
+    margin-bottom: 4px;
+}
+
+.impact-line a,
+.impact-line strong {
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.impact-line a:hover {
+    text-decoration: underline;
+}
+
+.type-chip {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    color: #596579;
+    background: #e8edf4;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.impact-line p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.change-prefix {
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    margin: 7px 0 16px;
+}
+
+.section-heading p {
+    max-width: 890px;
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.impact-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.impact-summary-card {
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+}
+
+.impact-summary-card strong {
+    display: block;
+    font-size: 23px;
+}
+
+.impact-summary-card span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.impact-groups {
+    display: grid;
+    gap: 17px;
+}
+
+.impact-group {
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.impact-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 11px;
+}
+
+.impact-group h3 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.count-chip {
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+}
+
+.target-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+}
+
+.target-card {
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+}
+
+.target-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.target-card-title {
+    min-width: 0;
+}
+
+.target-card-title a,
+.target-card-title strong {
+    color: var(--accent-dark);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.target-card-title a:hover {
+    text-decoration: underline;
+}
+
+.target-context {
+    overflow: hidden;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.target-impact-list {
+    display: grid;
+    gap: 7px;
+}
+
+.target-impact {
+    padding-top: 7px;
+    border-top: 1px solid #edf0f5;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.target-impact strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #344056;
+}
+
+.split-heading {
+    align-items: flex-end;
+}
+
+.matrix-type-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+    max-width: 570px;
+}
+
+.matrix-type-button {
+    padding: 6px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: white;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.matrix-type-button.active {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+.matrix-callouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.matrix-callout {
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+.matrix-callout strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+    font-size: 18px;
+}
+
+.matrix-scroll {
+    overflow: auto;
+    max-height: 680px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: white;
+    box-shadow: rgba(0, 0, 0, 0.05) 0 1px 3px;
+}
+
+.matrix-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: 11px;
+}
+
+.matrix-table th,
+.matrix-table td {
+    border-right: 1px solid #e9edf3;
+    border-bottom: 1px solid #e9edf3;
+    text-align: center;
+}
+
+.matrix-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 170px;
+    background: #f8fafc;
+    vertical-align: bottom;
+}
+
+.matrix-table .row-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 245px;
+    min-width: 245px;
+    padding: 9px 11px;
+    background: white;
+    text-align: left;
+}
+
+.matrix-table thead .row-label {
+    z-index: 6;
+    background: #f8fafc;
+    vertical-align: bottom;
+}
+
+.matrix-column-label {
+    display: inline-block;
+    overflow: hidden;
+    width: 28px;
+    max-height: 150px;
+    padding: 5px 0;
+    color: #48556b;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.matrix-cell {
+    width: 38px;
+    min-width: 38px;
+    height: 37px;
+    color: #b7c0ce;
+}
+
+.matrix-cell.hit {
+    background: #dbeafe;
+    color: var(--accent-dark);
+    font-weight: 900;
+}
+
+.matrix-row.coupled .row-label {
+    box-shadow: inset 4px 0 0 var(--amber);
+}
+
+.matrix-total {
+    min-width: 58px;
+    padding: 7px;
+    background: #f8fafc;
+    font-weight: 850;
+}
+
+.matrix-total.high {
+    background: var(--amber-soft);
+    color: var(--amber);
+}
+
+.matrix-table tfoot th,
+.matrix-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    height: 38px;
+    background: #f8fafc;
+    font-weight: 850;
+}
+
+.matrix-table tfoot .row-label {
+    z-index: 5;
+    background: #f8fafc;
+}
+
+.matrix-table tfoot td.zero {
+    color: var(--red);
+    background: var(--red-soft);
+}
+
+.matrix-table tfoot td.high {
+    color: var(--amber);
+    background: var(--amber-soft);
+}
+
+.trigger-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.trigger-card {
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.trigger-card strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink);
+}
+
+.empty-state {
+    padding: 30px;
+    border: 1px dashed #b9c4d3;
+    border-radius: var(--radius);
+    background: white;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.empty-state strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ink);
+    font-size: 18px;
+}
+
+.empty-state code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #edf0f5;
+    color: var(--accent-dark);
+}
+
+.method-intro {
+    display: flex;
+    justify-content: space-between;
+    gap: 22px;
+    align-items: flex-start;
+    margin: 13px 0 20px;
+    padding: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.method-intro p {
+    max-width: 960px;
+    margin-bottom: 0;
+    color: var(--ink-soft);
+}
+
+.source-link {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    background: white;
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.concept-chain {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr) 24px minmax(150px, 1fr);
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.concept-chain article {
+    min-height: 174px;
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: white;
+}
+
+.concept-chain article > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.concept-chain h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+.concept-chain p {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.chain-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.method-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    margin-bottom: 13px;
+}
+
+.method-card,
+.distinction-card,
+.index-card {
+    padding: 21px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: white;
+}
+
+.method-number {
+    float: right;
+    color: #dbeafe;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.method-card h3,
+.distinction-card h3,
+.index-card h3 {
+    margin-bottom: 7px;
+    font-size: 21px;
+}
+
+.method-card p,
+.method-card li,
+.distinction-card span,
+.index-card p {
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.method-card ul {
+    margin: 10px 0 0;
+    padding-left: 19px;
+}
+
+.method-card li + li {
+    margin-top: 5px;
+}
+
+.distinction-card {
+    margin-bottom: 13px;
+}
+
+.distinction-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.distinction-grid div {
+    padding: 12px;
+    border-radius: 11px;
+    background: var(--surface);
+}
+
+.distinction-grid strong,
+.distinction-grid span {
+    display: block;
+}
+
+.distinction-grid strong {
+    margin-bottom: 4px;
+    color: var(--accent-dark);
+}
+
+.index-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(170px, auto);
+    gap: 25px;
+    align-items: center;
+}
+
+.index-card p {
+    margin-bottom: 0;
+}
+
+.formula {
+    padding: 14px 18px;
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    white-space: nowrap;
+}
+
+.formula span {
+    border-bottom: 1px solid var(--accent-dark);
+}
+
+.index-result {
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.index-result strong {
+    display: block;
+    color: var(--accent);
+    font-size: 29px;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+    .metric-grid,
+    .impact-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stressor-chain {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .chain-step:nth-child(2) {
+        border-right: 0;
+    }
+
+    .chain-step:nth-child(2)::after {
+        content: "↓";
+        top: auto;
+        right: 18px;
+        bottom: -10px;
+    }
+
+    .chain-step:nth-child(3),
+    .chain-step:nth-child(4) {
+        border-top: 1px solid var(--line);
+    }
+
+    .concept-chain {
+        grid-template-columns: repeat(5, minmax(140px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .concept-chain .chain-arrow {
+        display: none;
+    }
+
+    .distinction-grid,
+    .trigger-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stressor-impact-groups {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        margin: 12px;
+    }
+
+    main {
+        padding: 0 0 36px;
+    }
+
+    .site-nav {
+        padding-inline: 0;
+    }
+
+    .hero {
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 13px;
+        padding-top: 19px;
+    }
+
+    .hero-mark {
+        width: 70px;
+        height: 70px;
+        border-radius: 14px;
+        padding: 8px;
+    }
+
+    .hero-description,
+    .principle-row {
+        grid-column: 1 / -1;
+    }
+
+    .metric-grid,
+    .impact-summary,
+    .matrix-callouts {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-bar label,
+    .filter-bar select,
+    .secondary-button {
+        width: 100%;
+        max-width: none;
+    }
+
+    .filter-summary {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .architecture-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .architecture-arrow {
+        height: 24px;
+        transform: rotate(90deg);
+    }
+
+    .stressor-head {
+        grid-template-columns: 1fr;
+    }
+
+    .impact-count {
+        flex-direction: row;
+        gap: 5px;
+        justify-content: flex-start;
+        align-items: baseline;
+        text-align: left;
+    }
+
+    .stressor-chain,
+    .method-grid,
+    .distinction-grid,
+    .trigger-grid,
+    .index-card {
+        grid-template-columns: 1fr;
+    }
+
+    .chain-step {
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .chain-step:nth-child(3),
+    .chain-step:nth-child(4) {
+        border-top: 0;
+    }
+
+    .chain-step:not(:last-child)::after,
+    .chain-step:nth-child(2)::after {
+        content: "↓";
+        top: auto;
+        right: 18px;
+        bottom: -10px;
+    }
+
+    .section-heading,
+    .method-intro {
+        flex-direction: column;
+    }
+
+    .split-heading {
+        align-items: flex-start;
+    }
+
+    .matrix-type-picker {
+        justify-content: flex-start;
+    }
+
+    .source-link {
+        align-self: flex-start;
+    }
+
+    .formula {
+        width: fit-content;
+    }
+
+    footer {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 470px) {
+    .metric-grid,
+    .impact-summary,
+    .matrix-callouts {
+        grid-template-columns: 1fr;
+    }
+
+    .view-tab {
+        flex: 1 1 45%;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+    }
+
+    .site-nav,
+    .view-tabs,
+    .filter-bar,
+    .matrix-type-picker {
+        display: none !important;
+    }
+
+    .view[hidden] {
+        display: block !important;
+    }
+
+    .stressor-card,
+    .target-card,
+    .method-card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+}
+</style>
+    <link rel="stylesheet" target="_blank" href="https://fonts.googleapis.com/css?family=Ubuntu">
+</head>
+<body>
+<nav class="site-nav" aria-label="Productscape sections">
+    <a href="../start/index.html">Home</a>
+    <a href="../customers/index.html">Customers</a>
+    <a href="../product-bricks/index.html">Product Bricks</a>
+    <a href="../product-deployments/index.html">Products</a>
+    <a href="../competition/index.html">Competition</a>
+    <a href="../customers/index.html#insights">Insights</a>
+    <a href="../customers/index.html#kpi-tree">KPI Tree</a>
+    <a href="../residuality/index.html" class="active" aria-current="page">Stress Test</a>
+    <a href="../tutorial/index.html">Domain Tutorial</a>
+</nav>
+<div id="breadcrumbs"></div>
+
+<main>
+    <header class="hero">
+        <img class="hero-mark" src="icons/logo.png" alt="Residuality Stress Test">
+        <div class="hero-copy">
+            <div class="eyebrow">Designing for unexpected change</div>
+            <h1>Residuality Stress Test</h1>
+            <p class="hero-description">Ask a practical question: if the world around this product changed in a way we did not plan for, what would the business need to do and what would we need to change? Each test connects an outside change to a business response, a concrete product or architecture change, and the affected parts of the productscape.</p>
+            <p class="hero-scope"><strong>Focus for this domain:</strong> <span id="heroDescription"></span></p>
+            <div class="principle-row" aria-label="Method principles">
+                <span>Explore before judging likelihood</span>
+                <span>Keep every credible outside change</span>
+                <span>Describe the business situation first</span>
+                <span>Reuse earlier changes when they already work</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="metric-grid" id="metricGrid" aria-label="Stress-test summary"></section>
+
+    <nav class="view-tabs tab" aria-label="Residuality views">
+        <button type="button" class="view-tab tablinks active" data-view="analysis" aria-selected="true">Stress tests</button>
+        <button type="button" class="view-tab tablinks" data-view="impacts" aria-selected="false">What changes</button>
+        <button type="button" class="view-tab tablinks" data-view="contagion" aria-selected="false">Shared impact</button>
+        <button type="button" class="view-tab tablinks" data-view="method" aria-selected="false">How it works</button>
+    </nav>
+
+    <section class="filter-bar" id="filterBar" aria-label="Filter stress tests">
+        <label class="search-field">
+            <span class="sr-only">Search outside changes, responses, and affected items</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
+            <input id="searchInput" type="search" placeholder="Search outside changes, business responses, design changes, or impacts…">
+        </label>
+        <label>
+            <span class="sr-only">Filter by business context</span>
+            <select id="groupFilter"><option value="">All business contexts</option></select>
+        </label>
+        <label>
+            <span class="sr-only">Filter by change status</span>
+            <select id="statusFilter">
+                <option value="">All change states</option>
+                <option value="candidate">Proposed change</option>
+                <option value="integrated">Built into the design</option>
+                <option value="already-survived">Already handled</option>
+            </select>
+        </label>
+        <button type="button" class="secondary-button" id="clearFilters">Clear</button>
+        <div class="filter-summary" id="filterSummary" aria-live="polite"></div>
+    </section>
+
+    <section class="view active" id="view-analysis" data-view-panel="analysis">
+        <div class="architecture-grid" id="architectureGrid"></div>
+        <div class="empty-state" id="analysisEmpty" hidden></div>
+        <div class="stressor-list" id="stressorList"></div>
+    </section>
+
+    <section class="view" id="view-impacts" data-view-panel="impacts" hidden>
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">See exactly what would be different</div>
+                <h2>Changes across the productscape</h2>
+                <p>Each affected item includes a concrete change. Strategy &amp; Vision covers customer goals, journeys, measures, and competitors, and Implementation covers products, streams, and bricks.</p>
+            </div>
+        </div>
+        <div class="impact-summary" id="impactSummary"></div>
+        <div class="empty-state" id="impactEmpty" hidden></div>
+        <div class="impact-groups" id="impactGroups"></div>
+    </section>
+
+    <section class="view" id="view-contagion" data-view-panel="contagion" hidden>
+        <div class="section-heading split-heading">
+            <div>
+                <div class="eyebrow">Where one outside change affects several parts</div>
+                <h2>Shared-impact matrix</h2>
+                <p>A marked cell means that the outside change affects that part of the productscape. Several marks in one row show work that must be coordinated. A column with many marks needs extra attention; a column with none may simply need more tests.</p>
+            </div>
+            <div class="matrix-type-picker" id="matrixTypePicker" aria-label="Matrix target type"></div>
+        </div>
+        <div class="matrix-callouts" id="matrixCallouts"></div>
+        <div class="matrix-scroll" id="matrixContainer"></div>
+        <div class="empty-state" id="matrixEmpty" hidden></div>
+        <div class="trigger-grid" id="triggerGrid"></div>
+    </section>
+
+    <section class="view" id="view-method" data-view-panel="method" hidden>
+        <div class="method-intro">
+            <div>
+                <div class="eyebrow">Based on Barry M. O'Reilly's Residuality Theory</div>
+                <h2>A practical way to design for unexpected change</h2>
+                <p>Start with the simplest design that works today. Introduce an outside change, describe the new situation it creates for the business, decide how the business would respond, and record the concrete change needed in the product or architecture. Repeat until new situations can often be handled by changes already made.</p>
+            </div>
+            <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer">Open source ↗</a>
+        </div>
+
+        <div class="concept-chain" aria-label="Residuality method">
+            <article><span>1</span><h3>Current design</h3><p>The simplest product and architecture that solve today’s stated problem—the happy path.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>2</span><h3>Outside change</h3><p>A credible change in customers, markets, regulation, society, operations, or competition. Residuality calls this a stressor.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>3</span><h3>New business situation</h3><p>The situation the business would repeatedly face after that change. The theory calls this an attractor.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>4</span><h3>Required change</h3><p>The specific product or architecture change needed to handle the new situation. The theory calls this a residue.</p></article>
+            <div class="chain-arrow" aria-hidden="true">→</div>
+            <article><span>5</span><h3>More adaptable design</h3><p>The current design plus the useful changes, combined into one coherent product and architecture.</p></article>
+        </div>
+
+        <div class="method-grid">
+            <article class="method-card">
+                <div class="method-number">01</div>
+                <h3>Explore outside changes</h3>
+                <p>Try varied changes in the business environment. For each one, record what would reveal it, the situation it creates, the business response, and the exact product or architecture change.</p>
+                <ul>
+                    <li>Use changes in customers, markets, regulation, economics, politics, society, and the physical world.</li>
+                    <li>If the list only says that servers or databases fail, the business context is missing.</li>
+                    <li>Do not score likelihood; first use the change to expose assumptions and weak points.</li>
+                    <li>Keep unusual but credible changes long enough to learn from them.</li>
+                    <li>Discuss cost only after the design weakness and possible change are understood.</li>
+                </ul>
+            </article>
+            <article class="method-card">
+                <div class="method-number">02</div>
+                <h3>Find shared impact</h3>
+                <p>Map each outside change to the productscape items it affects. This shows where strategy and implementation must change together.</p>
+                <ul>
+                    <li>Many marks in one row: the change crosses several boundaries and needs coordination.</li>
+                    <li>Many marks in one column: that item carries many responsibilities or is central to adaptation.</li>
+                    <li>Columns that change together may share an unclear boundary or duplicated responsibility.</li>
+                    <li>No marks in a column means “not tested yet,” not “safe.”</li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="distinction-card">
+            <h3>An outside change is not just a renamed risk</h3>
+            <div class="distinction-grid">
+                <div><strong>Requirement</strong><span>What someone says the product should do today. The stress test asks how that need might change.</span></div>
+                <div><strong>Risk</strong><span>Usually estimates likelihood and impact. Here, likelihood is deliberately left aside so the design can be explored first.</span></div>
+                <div><strong>Scenario</strong><span>A planned story about a possible future. An outside change can be stranger; it only needs a credible path to a meaningful business situation.</span></div>
+                <div><strong>Technical failure drill</strong><span>Checks a known system failure such as a database outage. This exercise starts with a change outside the technical system.</span></div>
+            </div>
+        </div>
+
+        <div class="index-card">
+            <div>
+                <div class="eyebrow">Optional evidence check · use only new tests</div>
+                <h3>Did the design become more adaptable?</h3>
+                <p>After making the changes, test both the original and adapted designs against a fresh set of outside changes. X is the number handled by the original design, Y by the adapted design, and S is the number of new tests.</p>
+            </div>
+            <div class="formula">R<sub>i</sub> = <span>(Y − X)</span> / S</div>
+            <div class="index-result" id="methodIndexResult"></div>
+        </div>
+
+        <footer>
+            <span>Generated 2026-12-18</span>
+            <span id="sourceCitation"></span>
+        </footer>
+    </section>
+</main>
+
+<script>
+    window.RESIDUALITY_MODEL = {"metadata": {"title": "BUX Disruption Scenarios", "description": "Hypothetical stressors for the analytical model, not reports of BUX incidents.", "modelVersion": "1.0", "naiveArchitecture": "An accepted order is assumed to be executed, a scheduled plan is assumed to be invested, and cash, savings and custody records are assumed to agree.", "residualArchitecture": "Separate instruction, funding, execution, settlement and client confirmation. Retain dated rules, independent evidence and explicit exception states.", "note": "All responses are candidates for review. No probability, mitigation result or actual incident is claimed."}, "stressors": [{"id": "clearing-outage", "name": "Clearing connectivity fails during a market fall", "group": "Dependency", "detection": "Acknowledgements stop while orders and support contacts rise.", "attractor": "Clients repeat orders because the first result is unknown.", "businessReaction": "Stop unsafe new orders, preserve accepted instructions and publish one truthful status.", "residue": "Idempotent instructions and an explicit unknown state remain useful for every provider interruption.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "exec", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "ordr", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "place-controlled-order", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "basic", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-clearing-outage.jpg", "title": "Clearing connectivity fails during a market fall \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: Acknowledgements stop while orders and support contacts rise. Attractor: Clients repeat orders because the first result is unknown. Response: Stop unsafe new orders, preserve accepted instructions and publish one truthful status. Residue: Idempotent instructions and an explicit unknown state remain useful for every provider interruption."}]}, {"id": "rate-mismatch", "name": "Website, app and calculation use different cash rates", "group": "Trust", "detection": "Displayed and applied rate versions differ.", "attractor": "Clients upgrade for a return they do not receive.", "businessReaction": "Pause affected promotion, identify impacted clients and correct both display and credit.", "residue": "One dated rate record serves marketing, accrual and support.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "feeb", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "cint", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "hold-and-withdraw-cash", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "intr", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-rate-mismatch.jpg", "title": "Website, app and calculation use different cash rates \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: Displayed and applied rate versions differ. Attractor: Clients upgrade for a return they do not receive. Response: Pause affected promotion, identify impacted clients and correct both display and credit. Residue: One dated rate record serves marketing, accrual and support."}]}, {"id": "plan-funding-failure", "name": "A payday direct-debit batch fails", "group": "Payments", "detection": "Failed or late collections cluster around one bank or provider.", "attractor": "Some clients miss a purchase while others are collected twice on retry.", "businessReaction": "Contain the batch, match bank evidence and let clients choose recovery.", "residue": "Each plan cycle has separate funding and investment states.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "mony", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "plan", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "run-investment-plan", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "iplan", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-plan-funding-failure.jpg", "title": "A payday direct-debit batch fails \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: Failed or late collections cluster around one bank or provider. Attractor: Some clients miss a purchase while others are collected twice on retry. Response: Contain the batch, match bank evidence and let clients choose recovery. Residue: Each plan cycle has separate funding and investment states."}]}, {"id": "custody-break", "name": "Custody totals differ from client holdings after a split", "group": "Custody", "detection": "A corporate event creates many similar position differences.", "attractor": "Incorrect fractions spread into sales, dividends and statements.", "businessReaction": "Restrict only affected holdings, recalculate entitlement and notify with evidence.", "residue": "Event lineage supports later corrections without overwriting history.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "cust", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "corp", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "frac", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "safeguard-and-reconcile", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-custody-break.jpg", "title": "Custody totals differ from client holdings after a split \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: A corporate event creates many similar position differences. Attractor: Incorrect fractions spread into sales, dividends and statements. Response: Restrict only affected holdings, recalculate entitlement and notify with evidence. Residue: Event lineage supports later corrections without overwriting history."}]}, {"id": "model-misread", "name": "Clients treat a model target return as a promise", "group": "Conduct", "detection": "Complaints cite an expected annual return after losses.", "attractor": "Pressure grows to offer informal individual recommendations.", "businessReaction": "Correct the presentation, review affected journeys and provide neutral explanations.", "residue": "Versioned disclosures and comprehension checks apply to every guided choice.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "mpor", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "disc", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "follow-model-portfolio", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "pplan", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-model-misread.jpg", "title": "Clients treat a model target return as a promise \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: Complaints cite an expected annual return after losses. Attractor: Pressure grows to offer informal individual recommendations. Response: Correct the presentation, review affected journeys and provide neutral explanations. Residue: Versioned disclosures and comprehension checks apply to every guided choice."}]}, {"id": "account-takeover", "name": "A stolen device is used to change access and withdraw money", "group": "Security", "detection": "New-device approval is followed by unusual account activity.", "attractor": "Support restores access to the attacker or blocks the client for too long.", "businessReaction": "Hold risky actions, verify the client and investigate affected activity.", "residue": "Strong action approval and a reviewable case protect trading, cash and transfers.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "iden", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "crsk", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "mony", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "resolve-client-issue", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-account-takeover.jpg", "title": "A stolen device is used to change access and withdraw money \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: New-device approval is followed by unusual account activity. Attractor: Support restores access to the attacker or blocks the client for too long. Response: Hold risky actions, verify the client and investigate affected activity. Residue: Strong action approval and a reviewable case protect trading, cash and transfers."}]}, {"id": "tax-rule-change", "name": "A country changes investment tax near year-end", "group": "Regulation", "detection": "A new effective date affects events already recorded.", "attractor": "Several clients receive statements based on old treatment.", "businessReaction": "Version the rule, recompute affected records and explain client-declared duties.", "residue": "Dated country rules separate trading facts from tax interpretation.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "taxr", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "brick", "targetId": "cost", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "complete-tax-year", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "move", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-tax-rule-change.jpg", "title": "A country changes investment tax near year-end \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: A new effective date affects events already recorded. Attractor: Several clients receive statements based on old treatment. Response: Version the rule, recompute affected records and explain client-declared duties. Residue: Dated country rules separate trading facts from tax interpretation."}]}, {"id": "savings-launch-delay", "name": "The savings launch slips or changes shape", "group": "Partnership", "detection": "Partner conditions or supported countries differ from the announcement.", "attractor": "Broker cash is marketed as a substitute for a savings product.", "businessReaction": "Keep planned status visible and offer only confirmed cash terms.", "residue": "Separate product identity allows savings to change without altering broker cash.", "status": "candidate", "impacts": [{"targetType": "brick", "targetId": "savn", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "stream", "targetId": "open-planned-savings", "effect": "Review this element against the scenario and its candidate response."}, {"targetType": "product", "targetId": "save", "effect": "Review this element against the scenario and its candidate response."}], "media": [{"type": "image", "src": "media/stressor-savings-launch-delay.jpg", "title": "The savings launch slips or changes shape \u2014 hypothetical scenario", "alt": "Hypothetical scenario. Signal: Partner conditions or supported countries differ from the announcement. Attractor: Broker cash is marketed as a substitute for a savings product. Response: Keep planned status visible and offer only confirmed cash terms. Residue: Separate product identity allows savings to change without altering broker cash."}]}]};
+    window.RESIDUALITY_CATALOG = [{"type": "vision", "id": "begn", "name": "First-Time Investor product vision", "description": "Proposed: A new investor can begin with a small amount, understand the decision and remain in control.", "href": "../customers/landing_pages/begn.html", "context": "New and Recurring Investors"}, {"type": "job", "id": "begn/begn-start", "name": "Make a first investment with understood risk and cost", "description": "Move from intention to a deliberate, affordable first holding.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "journey", "id": "begn/begn-start/establish-an-investing-account", "name": "Establish an investing account", "description": "Prove identity, link a bank account and understand which entity holds cash and securities.", "href": "../customers/landing_pages/begn.html", "context": "Make a first investment with understood risk and cost"}, {"type": "journey", "id": "begn/begn-start/choose-an-instrument-within-personal-limits", "name": "Choose an instrument within personal limits", "description": "Compare the instrument, its risks and any required knowledge test; BUX does not give personal advice.", "href": "../customers/landing_pages/begn.html", "context": "Make a first investment with understood risk and cost"}, {"type": "journey", "id": "begn/begn-start/commit-an-affordable-amount", "name": "Commit an affordable amount", "description": "Review amount, fraction, order fee and market risk, then confirm one purchase.", "href": "../customers/landing_pages/begn.html", "context": "Make a first investment with understood risk and cost"}, {"type": "job", "id": "begn/begn-habit", "name": "Turn a first purchase into a sustainable habit", "description": "Keep investing within a budget and a time horizon that fit ordinary life.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "journey", "id": "begn/begn-habit/set-an-amount-that-survives-real-expenses", "name": "Set an amount that survives real expenses", "description": "Keep money needed soon outside the investment amount.", "href": "../customers/landing_pages/begn.html", "context": "Turn a first purchase into a sustainable habit"}, {"type": "journey", "id": "begn/begn-habit/read-gains-and-losses-in-context", "name": "Read gains and losses in context", "description": "Separate contributions, market movement, income and fees.", "href": "../customers/landing_pages/begn.html", "context": "Turn a first purchase into a sustainable habit"}, {"type": "journey", "id": "begn/begn-habit/change-course-without-pressure", "name": "Change course without pressure", "description": "Pause a plan or withdraw uninvested money with clear timing.", "href": "../customers/landing_pages/begn.html", "context": "Turn a first purchase into a sustainable habit"}, {"type": "kpi", "id": "begn/begn-c-00", "name": "Deliberate first-year investors", "description": "Proposed metric; no observed baseline or target. Clients whose first-year investing activity follows a stated budget and who pass a cost-and-risk recall check / opening cohort.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-01", "name": "Understood first investment", "description": "Proposed metric; no observed baseline or target. First investors who correctly identify product risk and total cost / surveyed first investors.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-02", "name": "Completed account readiness", "description": "Proposed metric; no observed baseline or target. Eligible applicants able to fund and trade / started eligible applications.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-03", "name": "Identity checks completed without support", "description": "Proposed metric; no observed baseline or target. Eligible applicants verified without a support case / eligible applicants verified.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-04", "name": "First deposits matched", "description": "Proposed metric; no observed baseline or target. First deposits credited automatically to the right client / first deposits received.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-05", "name": "Informed first order", "description": "Proposed metric; no observed baseline or target. First orders with instrument information and costs viewed before confirmation / first orders.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-06", "name": "Cost recall accuracy", "description": "Proposed metric; no observed baseline or target. Correct answers about the first order's fees / surveyed clients.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-07", "name": "Appropriateness outcomes understood", "description": "Proposed metric; no observed baseline or target. Tested clients who can explain their access result / surveyed tested clients.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-08", "name": "Sustainable investing habit", "description": "Proposed metric; no observed baseline or target. Clients keeping or deliberately changing their investing routine after twelve months / opening cohort.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-09", "name": "Affordable contribution continuity", "description": "Proposed metric; no observed baseline or target. Scheduled contributions completed without a same-week reversal / scheduled contributions.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-10", "name": "Failed funding attempts", "description": "Proposed metric; no observed baseline or target. Contributions failing for insufficient funds / scheduled contributions.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-11", "name": "Deliberate plan pauses", "description": "Proposed metric; no observed baseline or target. Pauses with a client-selected reason / total plan pauses.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-12", "name": "Confidence after a market fall", "description": "Proposed metric; no observed baseline or target. Clients reporting that they understand a decline / clients surveyed after a defined decline.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-13", "name": "Portfolio explanation use", "description": "Proposed metric; no observed baseline or target. Clients opening return composition during a defined decline / active clients.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-c-14", "name": "Panic-sale regret", "description": "Proposed metric; no observed baseline or target. Surveyed sellers who regret a sale within ninety days / surveyed sellers.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-00", "name": "Contribution per first-year client", "description": "Proposed metric; no observed baseline or target. Attributed revenue less variable service and acquisition costs / clients in the first-year cohort.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-01", "name": "Activated client yield", "description": "Proposed metric; no observed baseline or target. Approved accounts with a settled first investment within ninety days / approved accounts.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-02", "name": "Verified onboarding completion", "description": "Proposed metric; no observed baseline or target. Verified eligible applicants / started eligible applications.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-03", "name": "First settled investment rate", "description": "Proposed metric; no observed baseline or target. Verified clients with a settled investment / verified clients.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-04", "name": "First-year cost to serve", "description": "Proposed metric; no observed baseline or target. Variable onboarding and support cost / clients in cohort.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-05", "name": "Support contacts per new client", "description": "Proposed metric; no observed baseline or target. Support contacts in the first ninety days / new clients.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "kpi", "id": "begn/begn-b-06", "name": "Manual onboarding review share", "description": "Proposed metric; no observed baseline or target. Applications needing manual review / applications.", "href": "../customers/landing_pages/begn.html", "context": "First-Time Investor"}, {"type": "vision", "id": "plan", "name": "Automated Wealth Builder product vision", "description": "Proposed: Regular investing runs as instructed and every exception remains visible and understandable.", "href": "../customers/landing_pages/plan.html", "context": "New and Recurring Investors"}, {"type": "job", "id": "plan/plan-automate", "name": "Invest regularly without monthly administration", "description": "Turn part of income into planned purchases.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "journey", "id": "plan/plan-automate/set-the-amount-schedule-and-allocation", "name": "Set the amount, schedule and allocation", "description": "Build a plan and check the weight and cost of every asset.", "href": "../customers/landing_pages/plan.html", "context": "Invest regularly without monthly administration"}, {"type": "journey", "id": "plan/plan-automate/keep-funding-dependable", "name": "Keep funding dependable", "description": "Authorize direct debit and resolve a failed collection before the next date.", "href": "../customers/landing_pages/plan.html", "context": "Invest regularly without monthly administration"}, {"type": "journey", "id": "plan/plan-automate/confirm-what-was-bought", "name": "Confirm what was bought", "description": "See purchases, untested or paused assets and leftover cash.", "href": "../customers/landing_pages/plan.html", "context": "Invest regularly without monthly administration"}, {"type": "job", "id": "plan/plan-model", "name": "Follow a professionally built portfolio with informed control", "description": "Use a model portfolio while retaining the decision and understanding its risks.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "journey", "id": "plan/plan-model/compare-risk-styles", "name": "Compare risk styles", "description": "Review Conservative, Moderate, Adventurous and Income styles without treating target returns as promises.", "href": "../customers/landing_pages/plan.html", "context": "Follow a professionally built portfolio with informed control"}, {"type": "journey", "id": "plan/plan-model/accept-the-full-cost", "name": "Accept the full cost", "description": "Compare the Prime fee and fund costs with a self-made plan.", "href": "../customers/landing_pages/plan.html", "context": "Follow a professionally built portfolio with informed control"}, {"type": "journey", "id": "plan/plan-model/review-a-model-change", "name": "Review a model change", "description": "Understand changed weights, resulting orders and the right to stop.", "href": "../customers/landing_pages/plan.html", "context": "Follow a professionally built portfolio with informed control"}, {"type": "kpi", "id": "plan/plan-c-00", "name": "Planned contributions invested as instructed", "description": "Proposed metric; no observed baseline or target. Contributions matching client instructions or a client-approved exception / scheduled contributions.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-01", "name": "Dependable plan execution", "description": "Proposed metric; no observed baseline or target. Plan cycles completed without an unresolved exception / scheduled plan cycles.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-02", "name": "Funding completed on schedule", "description": "Proposed metric; no observed baseline or target. Direct debits received by the plan deadline / collections due.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-03", "name": "Direct-debit failure rate", "description": "Proposed metric; no observed baseline or target. Failed collections / collections attempted.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-04", "name": "Failed funding recovered", "description": "Proposed metric; no observed baseline or target. Failed collections resolved before the next cycle / failed collections.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-05", "name": "Allocation completed", "description": "Proposed metric; no observed baseline or target. Planned asset purchases completed / eligible planned asset purchases.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-06", "name": "Test-paused plan assets", "description": "Proposed metric; no observed baseline or target. Plan assets paused for a missing test / planned assets.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-07", "name": "Residual cash explained", "description": "Proposed metric; no observed baseline or target. Cycles with residual cash and a displayed reason / cycles with residual cash.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-08", "name": "Informed plan ownership", "description": "Proposed metric; no observed baseline or target. Plan clients who can state allocation, main risk and total cost / surveyed plan clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-09", "name": "Allocation understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying their largest exposure / surveyed plan clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-10", "name": "Model change review rate", "description": "Proposed metric; no observed baseline or target. Model-plan clients opening a change notice before it applies / notified clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-11", "name": "Overlap awareness", "description": "Proposed metric; no observed baseline or target. Clients viewing overlapping holdings where detected / clients with detected overlap.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-12", "name": "Plan cost clarity", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying service, product and selling costs / surveyed plan clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-13", "name": "Cost-view completion", "description": "Proposed metric; no observed baseline or target. Clients viewing a total cost estimate before activation / activated plans.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-c-14", "name": "Unexpected-fee contacts", "description": "Proposed metric; no observed baseline or target. Fee-surprise contacts per thousand active plans.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-00", "name": "Contribution per active plan client", "description": "Proposed metric; no observed baseline or target. Attributed subscription, service and other revenue less variable cost / active plan clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-01", "name": "Retained plan assets", "description": "Proposed metric; no observed baseline or target. Opening plan assets retained after removing market movement / opening plan assets.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-02", "name": "Twelve-month plan continuation", "description": "Proposed metric; no observed baseline or target. Plans active or replaced after twelve months / opening plan cohort.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-03", "name": "Net plan inflow", "description": "Proposed metric; no observed baseline or target. Plan purchases less plan-linked sales / active plan clients.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-04", "name": "Sustainable plan margin", "description": "Proposed metric; no observed baseline or target. Plan contribution / attributed plan revenue.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-05", "name": "Execution cost per plan purchase", "description": "Proposed metric; no observed baseline or target. Variable execution and clearing cost / plan purchases.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "kpi", "id": "plan/plan-b-06", "name": "Prime retention for model-plan clients", "description": "Proposed metric; no observed baseline or target. Prime model-plan clients retained after twelve months / opening cohort.", "href": "../customers/landing_pages/plan.html", "context": "Automated Wealth Builder"}, {"type": "vision", "id": "actv", "name": "Self-Directed Active Investor product vision", "description": "Proposed: An investor can act with precise conditions and see the full cost and result.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Investors"}, {"type": "job", "id": "actv/actv-trade", "name": "Execute an investment decision with known conditions", "description": "Express the intended price, time and quantity.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "journey", "id": "actv/actv-trade/check-the-instrument-and-market-state", "name": "Check the instrument and market state", "description": "Confirm market, currency, opening hours and data freshness.", "href": "../customers/landing_pages/actv.html", "context": "Execute an investment decision with known conditions"}, {"type": "journey", "id": "actv/actv-trade/choose-an-order-type", "name": "Choose an order type", "description": "Compare market, limit, GTC and Zero Orders and their tier restrictions.", "href": "../customers/landing_pages/actv.html", "context": "Execute an investment decision with known conditions"}, {"type": "journey", "id": "actv/actv-trade/confirm-the-result", "name": "Confirm the result", "description": "Review fill, expiry, partial state or rejection with final charges.", "href": "../customers/landing_pages/actv.html", "context": "Execute an investment decision with known conditions"}, {"type": "job", "id": "actv/actv-cost", "name": "Keep total trading cost proportionate", "description": "Choose a tier and trading pattern from actual annual cost.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "journey", "id": "actv/actv-cost/review-personal-trading-patterns", "name": "Review personal trading patterns", "description": "Count order types, markets, currencies and Zero Orders used.", "href": "../customers/landing_pages/actv.html", "context": "Keep total trading cost proportionate"}, {"type": "journey", "id": "actv/actv-cost/compare-tiers-and-alternatives", "name": "Compare tiers and alternatives", "description": "Calculate Basic, Plus and Prime for the same activity.", "href": "../customers/landing_pages/actv.html", "context": "Keep total trading cost proportionate"}, {"type": "journey", "id": "actv/actv-cost/review-added-return-and-risk", "name": "Review added return and risk", "description": "Assess optional lending income against counterparty and timing risks.", "href": "../customers/landing_pages/actv.html", "context": "Keep total trading cost proportionate"}, {"type": "kpi", "id": "actv/actv-c-00", "name": "Orders completed within confirmed conditions", "description": "Proposed metric; no observed baseline or target. Orders resolved according to their confirmed conditions / submitted valid orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-01", "name": "Predictable order handling", "description": "Proposed metric; no observed baseline or target. Orders with a correct terminal state within the order rules / accepted orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-02", "name": "Clear pre-trade decision", "description": "Proposed metric; no observed baseline or target. Orders confirmed after current price, conditions and charges are shown / submitted orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-03", "name": "Stale-price warnings resolved", "description": "Proposed metric; no observed baseline or target. Stale-price warnings refreshed or cancelled / warnings displayed.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-04", "name": "Order-type correction before submission", "description": "Proposed metric; no observed baseline or target. Invalid order choices corrected in the ticket / invalid order attempts.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-05", "name": "Timely order status", "description": "Proposed metric; no observed baseline or target. Order events shown within the agreed service threshold / order events.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-06", "name": "Orders stuck in unknown state", "description": "Proposed metric; no observed baseline or target. Orders lacking a terminal or explained state past the threshold.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-07", "name": "Execution discrepancy rate", "description": "Proposed metric; no observed baseline or target. Client and broker records that disagree after settlement.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-08", "name": "Proportionate total trading cost", "description": "Proposed metric; no observed baseline or target. Clients on their lowest-cost eligible tier for the last twelve months / active traders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-09", "name": "Complete cost visibility", "description": "Proposed metric; no observed baseline or target. Orders showing commission, tax and FX before confirmation / orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-10", "name": "FX cost estimate variance", "description": "Proposed metric; no observed baseline or target. Absolute difference between displayed and applied FX cost / applied FX cost.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-11", "name": "Applicable tax shown correctly", "description": "Proposed metric; no observed baseline or target. Taxable orders showing the final withheld tax / taxable orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-12", "name": "Beneficial tier choice", "description": "Proposed metric; no observed baseline or target. Tier changes that reduce cost over the next six months / tier changes.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-13", "name": "Zero Order allowance use", "description": "Proposed metric; no observed baseline or target. Allowance used / allowance available to active Plus and Prime clients.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-c-14", "name": "Regretted upgrades", "description": "Proposed metric; no observed baseline or target. Upgrades reversed within three months / upgrades.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-00", "name": "Contribution per active trading client", "description": "Proposed metric; no observed baseline or target. Attributed subscription, commission and FX revenue less variable cost / active trading clients.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-01", "name": "Retained active traders", "description": "Proposed metric; no observed baseline or target. Opening active traders still active after twelve months / opening cohort.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-02", "name": "Paid-tier retention", "description": "Proposed metric; no observed baseline or target. Opening Plus and Prime clients retained after twelve months / opening paid-tier clients.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-03", "name": "Order service availability", "description": "Proposed metric; no observed baseline or target. Available market-hour minutes / scheduled market-hour minutes.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-04", "name": "Net revenue per order", "description": "Proposed metric; no observed baseline or target. Client order revenue less direct execution, clearing and market costs / executed orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-05", "name": "Direct execution cost per order", "description": "Proposed metric; no observed baseline or target. Venue, clearing and settlement cost / executed orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "kpi", "id": "actv/actv-b-06", "name": "Order exception handling cost", "description": "Proposed metric; no observed baseline or target. Operational exception cost per thousand orders.", "href": "../customers/landing_pages/actv.html", "context": "Self-Directed Active Investor"}, {"type": "vision", "id": "swch", "name": "Portfolio Switcher product vision", "description": "Proposed: A client can consolidate holdings with accurate records, known tax duties and a credible way to leave.", "href": "../customers/landing_pages/swch.html", "context": "Self-Directed Investors"}, {"type": "job", "id": "swch/swch-move", "name": "Consolidate holdings without losing control", "description": "Move only assets that can be held and understood at BUX.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "journey", "id": "swch/swch-move/check-what-can-move", "name": "Check what can move", "description": "Compare ISINs, whole units, sending-broker fees and future exit limits.", "href": "../customers/landing_pages/swch.html", "context": "Consolidate holdings without losing control"}, {"type": "journey", "id": "swch/swch-move/authorize-and-follow-the-transfer", "name": "Authorize and follow the transfer", "description": "Know which broker owns the next action and when trading is restricted.", "href": "../customers/landing_pages/swch.html", "context": "Consolidate holdings without losing control"}, {"type": "journey", "id": "swch/swch-move/verify-the-result", "name": "Verify the result", "description": "Reconcile quantity, purchase price and residual fractions.", "href": "../customers/landing_pages/swch.html", "context": "Consolidate holdings without losing control"}, {"type": "job", "id": "swch/swch-tax", "name": "Complete a tax year with usable evidence", "description": "Understand what BUX withheld and what remains the client\u2019s responsibility.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "journey", "id": "swch/swch-tax/review-taxed-events", "name": "Review taxed events", "description": "Check purchases, sales, dividends and withheld tax.", "href": "../customers/landing_pages/swch.html", "context": "Complete a tax year with usable evidence"}, {"type": "journey", "id": "swch/swch-tax/separate-client-declared-items", "name": "Separate client-declared items", "description": "Identify country-specific obligations without presenting them as completed.", "href": "../customers/landing_pages/swch.html", "context": "Complete a tax year with usable evidence"}, {"type": "journey", "id": "swch/swch-tax/keep-a-corrected-record", "name": "Keep a corrected record", "description": "Use a replacement statement if an underlying event changes.", "href": "../customers/landing_pages/swch.html", "context": "Complete a tax year with usable evidence"}, {"type": "kpi", "id": "swch/swch-c-00", "name": "Holdings and tax records usable after switching", "description": "Proposed metric; no observed baseline or target. Switching clients with correct positions and complete annual evidence / completed switching cohort.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-01", "name": "Correct and predictable transfers", "description": "Proposed metric; no observed baseline or target. Transfers completed as agreed without position correction / accepted transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-02", "name": "Informed transfer commitment", "description": "Proposed metric; no observed baseline or target. Transfers with exclusions and fees confirmed before authorization / authorized transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-03", "name": "Unsupported assets found before authorization", "description": "Proposed metric; no observed baseline or target. Unsupported assets detected during the check / all unsupported assets found.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-04", "name": "Unexpected sending-fee reports", "description": "Proposed metric; no observed baseline or target. Transfers with an undisclosed-fee complaint / completed transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-05", "name": "Accurate arrived positions", "description": "Proposed metric; no observed baseline or target. Positions matching authorized quantity and cost basis / positions transferred.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-06", "name": "Cost-basis corrections", "description": "Proposed metric; no observed baseline or target. Positions needing cost correction / positions transferred.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-07", "name": "Transfers past promised status date", "description": "Proposed metric; no observed baseline or target. Active transfers without an update by the promised date / active transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-08", "name": "Usable annual evidence", "description": "Proposed metric; no observed baseline or target. Tax-year packages with all applicable events / issued packages.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-09", "name": "Event classification accuracy", "description": "Proposed metric; no observed baseline or target. Dividends, sales and taxes correctly classified / sampled events.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-10", "name": "Corrected annual statements", "description": "Proposed metric; no observed baseline or target. Statements reissued after correction / statements issued.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-11", "name": "Foreign withholding displayed", "description": "Proposed metric; no observed baseline or target. Dividends with country and tax shown / dividends subject to foreign tax.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-12", "name": "Tax responsibility clarity", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying what they must declare / surveyed clients.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-13", "name": "Country guidance coverage", "description": "Proposed metric; no observed baseline or target. Served countries with reviewed current guidance / served countries.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-c-14", "name": "Tax-season repeat contacts", "description": "Proposed metric; no observed baseline or target. Repeat contacts on the same tax issue / contacting clients.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-00", "name": "Contribution per switched client", "description": "Proposed metric; no observed baseline or target. Attributed revenue less transfer and servicing cost / switched clients.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-01", "name": "Retained transferred assets", "description": "Proposed metric; no observed baseline or target. Transferred assets retained after twelve months after removing market movement / transferred assets.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-02", "name": "Transfer completion rate", "description": "Proposed metric; no observed baseline or target. Completed transfers / authorized transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-03", "name": "Post-transfer client retention", "description": "Proposed metric; no observed baseline or target. Switched clients retained after twelve months / completed switching cohort.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-04", "name": "Transfer and reporting cost", "description": "Proposed metric; no observed baseline or target. Variable transfer, tax and statement cost / switched clients.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-05", "name": "Manual touches per transfer", "description": "Proposed metric; no observed baseline or target. Manual actions / completed transfers.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "kpi", "id": "swch/swch-b-06", "name": "Tax-data correction cost", "description": "Proposed metric; no observed baseline or target. Tax correction cost per thousand clients.", "href": "../customers/landing_pages/swch.html", "context": "Portfolio Switcher"}, {"type": "vision", "id": "cash", "name": "Interest-Seeking Saver product vision", "description": "Proposed: Cash earns an understandable return and remains available on the terms the client chose.", "href": "../customers/landing_pages/cash.html", "context": "Cash and Savings Clients"}, {"type": "job", "id": "cash/cash-earn", "name": "Earn a fair return on available cash", "description": "Place short-term cash where rate, access and fees make sense.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "journey", "id": "cash/cash-earn/compare-the-net-return", "name": "Compare the net return", "description": "Subtract the monthly tier fee and compare eligible balance bands.", "href": "../customers/landing_pages/cash.html", "context": "Earn a fair return on available cash"}, {"type": "journey", "id": "cash/cash-earn/fund-and-monitor-the-balance", "name": "Fund and monitor the balance", "description": "Deposit from the linked account and check accrued interest.", "href": "../customers/landing_pages/cash.html", "context": "Earn a fair return on available cash"}, {"type": "journey", "id": "cash/cash-earn/withdraw-when-needed", "name": "Withdraw when needed", "description": "Request withdrawal and follow its status to the bank.", "href": "../customers/landing_pages/cash.html", "context": "Earn a fair return on available cash"}, {"type": "job", "id": "cash/cash-protect", "name": "Match savings form to a known need", "description": "Choose between investment cash, flexible savings and a term without losing needed access.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "journey", "id": "cash/cash-protect/identify-who-holds-each-balance", "name": "Identify who holds each balance", "description": "Check the bank, protection limit and effect of other balances there.", "href": "../customers/landing_pages/cash.html", "context": "Match savings form to a known need"}, {"type": "journey", "id": "cash/cash-protect/compare-access-and-term", "name": "Compare access and term", "description": "When savings becomes available, compare flexible access with a fixed term.", "href": "../customers/landing_pages/cash.html", "context": "Match savings form to a known need"}, {"type": "journey", "id": "cash/cash-protect/revisit-the-choice", "name": "Revisit the choice", "description": "Respond to a rate or maturity notice with a deliberate decision.", "href": "../customers/landing_pages/cash.html", "context": "Match savings form to a known need"}, {"type": "kpi", "id": "cash/cash-c-00", "name": "Cash held with understood access and return", "description": "Proposed metric; no observed baseline or target. Cash clients who can state net rate, protection and access conditions / surveyed cash clients.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-01", "name": "Fair net cash return", "description": "Proposed metric; no observed baseline or target. Cash clients with positive interest after subscription cost / cash clients receiving interest.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-02", "name": "Correct interest credited", "description": "Proposed metric; no observed baseline or target. Monthly interest credits matching the governed rate and balance / monthly credits.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-03", "name": "Rate-band application errors", "description": "Proposed metric; no observed baseline or target. Credits with the wrong rate or balance band.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-04", "name": "Interest correction time", "description": "Proposed metric; no observed baseline or target. Time from confirmed error to corrected credit.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-05", "name": "Net-rate understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly accounting for tier cost / surveyed cash clients.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-06", "name": "Rate-change notices opened", "description": "Proposed metric; no observed baseline or target. Affected clients opening notice before the effective date / affected clients.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-07", "name": "Net-return calculator use", "description": "Proposed metric; no observed baseline or target. Clients viewing net return before an interest-led upgrade / such upgrades.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-08", "name": "Dependable access to cash", "description": "Proposed metric; no observed baseline or target. Withdrawals reaching the linked account within the stated window / valid withdrawals.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-09", "name": "Timely withdrawals", "description": "Proposed metric; no observed baseline or target. Withdrawals released within the internal deadline / valid withdrawals.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-10", "name": "Withdrawals needing investigation", "description": "Proposed metric; no observed baseline or target. Withdrawals placed in review / withdrawals requested.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-11", "name": "Time from request to release", "description": "Proposed metric; no observed baseline or target. Elapsed time from valid request to payment release.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-12", "name": "Protection understanding", "description": "Proposed metric; no observed baseline or target. Clients correctly identifying the cash-holding bank and scheme limit / surveyed clients.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-13", "name": "Unmatched deposits", "description": "Proposed metric; no observed baseline or target. Deposits not matched to a client on receipt.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-c-14", "name": "Balance discrepancy age", "description": "Proposed metric; no observed baseline or target. Age of unresolved client-cash discrepancies.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-00", "name": "Contribution from client cash", "description": "Proposed metric; no observed baseline or target. Net cash and attributed subscription revenue less interest and variable servicing cost / cash clients.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-01", "name": "Stable eligible balances", "description": "Proposed metric; no observed baseline or target. Opening eligible balances retained after ninety days / opening eligible balances.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-02", "name": "Cash-client retention", "description": "Proposed metric; no observed baseline or target. Opening cash clients retained after twelve months / opening cohort.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-03", "name": "Cash-to-investment choice rate", "description": "Proposed metric; no observed baseline or target. Cash clients making a deliberate investment / cash clients; not a target to pressure savers.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-04", "name": "Cash servicing margin", "description": "Proposed metric; no observed baseline or target. Cash contribution / net cash revenue.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-05", "name": "Interest cost ratio", "description": "Proposed metric; no observed baseline or target. Client interest paid / gross cash revenue.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "kpi", "id": "cash/cash-b-06", "name": "Payment handling cost", "description": "Proposed metric; no observed baseline or target. Deposit and withdrawal processing cost per thousand payments.", "href": "../customers/landing_pages/cash.html", "context": "Interest-Seeking Saver"}, {"type": "vision", "id": "opsu", "name": "Client Operations Specialist product vision", "description": "Proposed: Every client exception reaches a correct, explainable outcome with money and assets protected.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations"}, {"type": "job", "id": "opsu/opsu-resolve", "name": "Restore a client outcome with accountable evidence", "description": "Resolve the cause without creating a second error.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "journey", "id": "opsu/opsu-resolve/establish-identity-and-impact", "name": "Establish identity and impact", "description": "Confirm authority and find the affected account, order or balance.", "href": "../customers/landing_pages/opsu.html", "context": "Restore a client outcome with accountable evidence"}, {"type": "journey", "id": "opsu/opsu-resolve/coordinate-one-owner", "name": "Coordinate one owner", "description": "Assign clearing, payment or partner work without losing accountability.", "href": "../customers/landing_pages/opsu.html", "context": "Restore a client outcome with accountable evidence"}, {"type": "journey", "id": "opsu/opsu-resolve/verify-the-outcome", "name": "Verify the outcome", "description": "Check records and explain the result to the client.", "href": "../customers/landing_pages/opsu.html", "context": "Restore a client outcome with accountable evidence"}, {"type": "job", "id": "opsu/opsu-safeguard", "name": "Demonstrate that client money and assets are protected", "description": "Find differences and suspicious behaviour before they harm clients.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "journey", "id": "opsu/opsu-safeguard/compare-independent-records", "name": "Compare independent records", "description": "Match BUX records with clearing and custody records.", "href": "../customers/landing_pages/opsu.html", "context": "Demonstrate that client money and assets are protected"}, {"type": "journey", "id": "opsu/opsu-safeguard/investigate-unusual-activity", "name": "Investigate unusual activity", "description": "Review risk signals proportionately and record the decision.", "href": "../customers/landing_pages/opsu.html", "context": "Demonstrate that client money and assets are protected"}, {"type": "journey", "id": "opsu/opsu-safeguard/close-regulatory-work", "name": "Close regulatory work", "description": "Confirm that required records and reports are complete.", "href": "../customers/landing_pages/opsu.html", "context": "Demonstrate that client money and assets are protected"}, {"type": "kpi", "id": "opsu/opsu-c-00", "name": "Client exceptions resolved correctly once", "description": "Proposed metric; no observed baseline or target. Exceptions closed without reopening or correction / closed exceptions.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-01", "name": "Effective case resolution", "description": "Proposed metric; no observed baseline or target. Cases meeting the agreed client outcome / resolved cases.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-02", "name": "Accountable response", "description": "Proposed metric; no observed baseline or target. Cases with a named owner and next action within the threshold / open cases.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-03", "name": "Unassigned case age", "description": "Proposed metric; no observed baseline or target. Time until an accountable owner is assigned.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-04", "name": "Promised updates met", "description": "Proposed metric; no observed baseline or target. Client updates sent by the promised time / updates promised.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-05", "name": "Durable correction", "description": "Proposed metric; no observed baseline or target. Corrections still valid after thirty days / sampled corrections.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-06", "name": "Reopened cases", "description": "Proposed metric; no observed baseline or target. Cases reopened within thirty days / resolved cases.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-07", "name": "Related incident detection", "description": "Proposed metric; no observed baseline or target. Time from third related case to a shared incident.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-08", "name": "Demonstrable client protection", "description": "Proposed metric; no observed baseline or target. Required controls completed on time with evidence / controls due.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-09", "name": "Reconciled client records", "description": "Proposed metric; no observed baseline or target. Cash and asset positions matched by deadline / positions due.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-10", "name": "Unresolved position breaks", "description": "Proposed metric; no observed baseline or target. Position differences open past the deadline.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-11", "name": "Unresolved cash breaks", "description": "Proposed metric; no observed baseline or target. Cash differences open past the deadline.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-12", "name": "Timely risk decisions", "description": "Proposed metric; no observed baseline or target. Risk alerts decided within policy time / alerts due.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-13", "name": "False-positive alerts", "description": "Proposed metric; no observed baseline or target. Alerts closed without concern / reviewed alerts.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-c-14", "name": "Regulatory reports corrected", "description": "Proposed metric; no observed baseline or target. Reports needing correction / reports submitted.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-00", "name": "Cost of quality per thousand clients", "description": "Proposed metric; no observed baseline or target. Support, correction, incident and control cost per thousand clients.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-01", "name": "Productive resolution capacity", "description": "Proposed metric; no observed baseline or target. Correctly resolved weighted cases / operations FTE-days.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-02", "name": "Automation-assisted resolution", "description": "Proposed metric; no observed baseline or target. Cases resolved with controlled automation / resolved cases.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-03", "name": "Case handling effort", "description": "Proposed metric; no observed baseline or target. Active handling time / resolved cases.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-04", "name": "Avoidable loss and correction", "description": "Proposed metric; no observed baseline or target. Compensation, write-off and correction cost per thousand clients.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-05", "name": "Client compensation cost", "description": "Proposed metric; no observed baseline or target. Compensation paid per thousand clients.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "kpi", "id": "opsu/opsu-b-06", "name": "Repeat incident cost", "description": "Proposed metric; no observed baseline or target. Cost of incidents with a previously identified cause.", "href": "../customers/landing_pages/opsu.html", "context": "Client Operations Specialist"}, {"type": "product", "id": "basic", "name": "BUX Basic", "description": "Entry tier without a monthly subscription, with market orders, fractions and Investment Plans.", "href": "../product-deployments/landing_pages/basic.html", "context": "Consumer brokerage tier"}, {"type": "product", "id": "plus", "name": "BUX Plus", "description": "Paid tier with limit, GTC and monthly Zero Orders, lower charges and cash interest.", "href": "../product-deployments/landing_pages/plus.html", "context": "Consumer subscription tier"}, {"type": "product", "id": "prime", "name": "BUX Prime", "description": "Highest tier with lower order costs, more Zero Orders and access to Prime plans.", "href": "../product-deployments/landing_pages/prime.html", "context": "Consumer subscription tier"}, {"type": "product", "id": "iplan", "name": "Investment Plans", "description": "Recurring fractional purchases through self-built or ready-made plans.", "href": "../product-deployments/landing_pages/iplan.html", "context": "Recurring investing"}, {"type": "product", "id": "pplan", "name": "Prime Investment Plans", "description": "Model portfolios of active ETFs created by J.P. Morgan Asset Management.", "href": "../product-deployments/landing_pages/pplan.html", "context": "Model portfolios"}, {"type": "product", "id": "intr", "name": "Interest on Cash", "description": "Tier-dependent interest on uninvested money, paid monthly.", "href": "../product-deployments/landing_pages/intr.html", "context": "Cash return"}, {"type": "product", "id": "save", "name": "Planned BUX Savings", "description": "Announced flexible savings and term deposits developed with ABN AMRO; not modeled as live.", "href": "../product-deployments/landing_pages/save.html", "context": "Savings"}, {"type": "product", "id": "loan", "name": "Stock Lending", "description": "Opt-in securities lending with monthly revenue sharing and disclosed risks.", "href": "../product-deployments/landing_pages/loan.html", "context": "Optional income service"}, {"type": "product", "id": "move", "name": "Portfolio Transfer", "description": "Inbound portfolio check and transfer from another broker.", "href": "../product-deployments/landing_pages/move.html", "context": "Switching service"}, {"type": "product", "id": "oper", "name": "Proposed Client Operations Workbench", "description": "Proposed shared workspace for client cases, reconciliation and control evidence.", "href": "../product-deployments/landing_pages/oper.html", "context": "Internal enabling product"}, {"type": "brick", "id": "onbd", "name": "Client Onboarding & Identity Verification", "description": "Proposed capability: Collect client, residence, tax and linked-account details and reach an explainable account decision.", "href": "../product-bricks/landing_pages/onbd.html", "context": "full-stack"}, {"type": "brick", "id": "iden", "name": "Authentication & Account Access", "description": "Proposed capability: Authenticate clients, bind trusted devices and protect sensitive actions.", "href": "../product-bricks/landing_pages/iden.html", "context": "full-stack"}, {"type": "brick", "id": "appr", "name": "Appropriateness & Product Access", "description": "Proposed capability: Test required product knowledge and apply the resulting access rule before an order or plan execution.", "href": "../product-bricks/landing_pages/appr.html", "context": "full-stack"}, {"type": "brick", "id": "tier", "name": "Service Tiers & Entitlements", "description": "Proposed capability: Manage Basic, Plus and Prime entitlements, upgrade timing and a personal cost comparison.", "href": "../product-bricks/landing_pages/tier.html", "context": "full-stack"}, {"type": "brick", "id": "inst", "name": "Instrument & Market Data", "description": "Proposed capability: Maintain supported instruments, classifications, documents and time-stamped prices.", "href": "../product-bricks/landing_pages/inst.html", "context": "service"}, {"type": "brick", "id": "disc", "name": "Discovery & Investor Education", "description": "Proposed capability: Help clients compare instruments and understand risk without turning information into personal advice.", "href": "../product-bricks/landing_pages/disc.html", "context": "full-stack"}, {"type": "brick", "id": "plan", "name": "Investment Plans & Recurring Funding", "description": "Proposed capability: Run recurring allocations and make failed funding, paused assets and residual cash visible.", "href": "../product-bricks/landing_pages/plan.html", "context": "full-stack"}, {"type": "brick", "id": "mpor", "name": "Model Portfolio Management", "description": "Proposed capability: Publish partner-created model portfolios, explain changes and apply only authorized instructions.", "href": "../product-bricks/landing_pages/mpor.html", "context": "full-stack"}, {"type": "brick", "id": "ordr", "name": "Order Entry & Lifecycle", "description": "Proposed capability: Capture market, limit, GTC and Zero Orders and maintain one explainable order state.", "href": "../product-bricks/landing_pages/ordr.html", "context": "full-stack"}, {"type": "brick", "id": "exec", "name": "Execution Routing & Trade Capture", "description": "Proposed capability: Route accepted orders through supported arrangements and capture trade results without loss or duplication.", "href": "../product-bricks/landing_pages/exec.html", "context": "integration"}, {"type": "brick", "id": "frac", "name": "Fractional Position Allocation", "description": "Proposed capability: Allocate whole-market trades and corporate events accurately across fractional client interests.", "href": "../product-bricks/landing_pages/frac.html", "context": "service"}, {"type": "brick", "id": "cost", "name": "Cost, Tax & FX Disclosure", "description": "Proposed capability: Calculate and explain commission, currency and transaction-tax effects before and after an order.", "href": "../product-bricks/landing_pages/cost.html", "context": "service"}, {"type": "brick", "id": "port", "name": "Portfolio & Performance", "description": "Proposed capability: Explain holdings, cash, income, costs and returns from reconciled records.", "href": "../product-bricks/landing_pages/port.html", "context": "full-stack"}, {"type": "brick", "id": "mony", "name": "Client Money & Linked Accounts", "description": "Proposed capability: Process deposits, direct debits and withdrawals through a verified linked account.", "href": "../product-bricks/landing_pages/mony.html", "context": "full-stack"}, {"type": "brick", "id": "cint", "name": "Cash Interest", "description": "Proposed capability: Calculate and credit interest from the correct tier, rate and daily balance.", "href": "../product-bricks/landing_pages/cint.html", "context": "service"}, {"type": "brick", "id": "savn", "name": "Savings Product Access", "description": "Proposed capability: Prepare separate access to planned flexible savings and term deposits without mixing them with broker cash.", "href": "../product-bricks/landing_pages/savn.html", "context": "full-stack"}, {"type": "brick", "id": "feeb", "name": "Pricing & Fee Charging", "description": "Proposed capability: Govern dated tariffs and calculate subscription, service and activity charges.", "href": "../product-bricks/landing_pages/feeb.html", "context": "service"}, {"type": "brick", "id": "cust", "name": "Custody & Reconciliation", "description": "Proposed capability: Compare client positions and cash with clearing and custody evidence and isolate differences.", "href": "../product-bricks/landing_pages/cust.html", "context": "integration"}, {"type": "brick", "id": "corp", "name": "Corporate Actions & Dividends", "description": "Proposed capability: Apply dividends, splits and elections to entitled clients with traceable tax and fractional treatment.", "href": "../product-bricks/landing_pages/corp.html", "context": "service"}, {"type": "brick", "id": "lend", "name": "Securities Lending Consent & Income", "description": "Proposed capability: Manage explicit lending consent and show loans, income, collateral context and risk.", "href": "../product-bricks/landing_pages/lend.html", "context": "full-stack"}, {"type": "brick", "id": "xfer", "name": "Portfolio Transfer", "description": "Proposed capability: Check, authorize and track incoming holdings from another broker.", "href": "../product-bricks/landing_pages/xfer.html", "context": "full-stack"}, {"type": "brick", "id": "taxr", "name": "Tax Rules & Client Statements", "description": "Proposed capability: Apply supported withholding rules and publish records that distinguish withheld from client-declared tax.", "href": "../product-bricks/landing_pages/taxr.html", "context": "service"}, {"type": "brick", "id": "supp", "name": "Client Support & Case Resolution", "description": "Proposed capability: Link client questions to permitted evidence, one owner and a verified resolution.", "href": "../product-bricks/landing_pages/supp.html", "context": "full-stack"}, {"type": "brick", "id": "comm", "name": "Client Notifications", "description": "Proposed capability: Deliver important account, plan, rate and event information with provable status.", "href": "../product-bricks/landing_pages/comm.html", "context": "service"}, {"type": "brick", "id": "crsk", "name": "Client Risk & Transaction Monitoring", "description": "Proposed capability: Detect suspicious access or money activity and retain a reviewable decision.", "href": "../product-bricks/landing_pages/crsk.html", "context": "service"}, {"type": "brick", "id": "regr", "name": "Execution Quality & Regulatory Records", "description": "Proposed capability: Retain trade evidence, evaluate execution quality and coordinate required regulatory submissions.", "href": "../product-bricks/landing_pages/regr.html", "context": "service"}, {"type": "stream", "id": "start-investing", "name": "Open an Account and Start Investing", "description": "Proposed operating flow: A verified client can fund an account and understands where cash and securities are held.", "href": "../product-bricks/stream_pages/start-investing.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "choose-an-investment", "name": "Understand and Choose an Investment", "description": "Proposed operating flow: The client can compare an instrument or model on risk, cost, access and source.", "href": "../product-bricks/stream_pages/choose-an-investment.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "place-controlled-order", "name": "Place an Order with Known Conditions", "description": "Proposed operating flow: The order reaches an accurate terminal state with clear price, timing and cost.", "href": "../product-bricks/stream_pages/place-controlled-order.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "run-investment-plan", "name": "Run a Recurring Investment Plan", "description": "Proposed operating flow: Each contribution is invested as instructed or has a visible exception.", "href": "../product-bricks/stream_pages/run-investment-plan.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "follow-model-portfolio", "name": "Follow a Model Portfolio with Control", "description": "Proposed operating flow: The client understands the style, source and cost and authorizes meaningful changes.", "href": "../product-bricks/stream_pages/follow-model-portfolio.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "understand-costs-and-tier", "name": "Choose a Proportionate Service Tier", "description": "Proposed operating flow: The client chooses a tier from total annual cost and needed capability.", "href": "../product-bricks/stream_pages/understand-costs-and-tier.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "hold-and-withdraw-cash", "name": "Hold Cash and Withdraw It on Time", "description": "Proposed operating flow: The client sees the correct return and receives requested money in the linked account.", "href": "../product-bricks/stream_pages/hold-and-withdraw-cash.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "open-planned-savings", "name": "Choose a Planned Savings Product", "description": "Proposed operating flow: After launch, the client can distinguish flexible savings, term savings and broker cash.", "href": "../product-bricks/stream_pages/open-planned-savings.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "transfer-portfolio-in", "name": "Transfer a Portfolio into BUX", "description": "Proposed operating flow: Accepted whole positions arrive correctly with known exclusions, fees and exit limits.", "href": "../product-bricks/stream_pages/transfer-portfolio-in.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "earn-from-holdings", "name": "Understand Income from Holdings", "description": "Proposed operating flow: Dividends, splits and optional lending income are correctly credited and explained.", "href": "../product-bricks/stream_pages/earn-from-holdings.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "complete-tax-year", "name": "Complete a Tax Year with Usable Evidence", "description": "Proposed operating flow: The client can separate withheld amounts from obligations they must declare.", "href": "../product-bricks/stream_pages/complete-tax-year.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "resolve-client-issue", "name": "Resolve a Client Issue with Evidence", "description": "Proposed operating flow: One accountable owner restores the intended outcome and verifies the correction.", "href": "../product-bricks/stream_pages/resolve-client-issue.html", "context": "outcome-based-stream"}, {"type": "stream", "id": "safeguard-and-reconcile", "name": "Safeguard Client Money and Assets", "description": "Proposed operating flow: Client entitlements match independent evidence and exceptions are contained.", "href": "../product-bricks/stream_pages/safeguard-and-reconcile.html", "context": "outcome-based-stream"}, {"type": "competitor", "id": "trade-republic", "name": "Trade Republic", "description": "German full-service bank and savings platform. It offers savings plans, fractional shares and ETFs, private markets, derivatives, bonds and crypto, plus a card with 1% Saveback. It is a direct alternative to BUX for low-cost trading and recurring investing.", "href": "../competition/landing_pages/trade-republic.html", "context": "regional leader"}, {"type": "competitor", "id": "degiro", "name": "DEGIRO (flatexDEGIRO)", "description": "Direct low-cost online broker with broad exchange access. Strong overlap with active BUX investors in the Netherlands.", "href": "../competition/landing_pages/degiro.html", "context": "regional leader"}, {"type": "competitor", "id": "scalable-capital", "name": "Scalable Capital", "description": "Investment platform combining ETF plans, trading, interest and a paid PRIME+ tier. It overlaps with BUX in recurring investing and subscription pricing.", "href": "../competition/landing_pages/scalable-capital.html", "context": "regional leader"}, {"type": "competitor", "id": "saxo", "name": "Saxo Bank", "description": "Broker with a much wider instrument range. An alternative for experienced investors who outgrow a simple mobile app.", "href": "../competition/landing_pages/saxo.html", "context": "global player"}, {"type": "competitor", "id": "etoro", "name": "eToro", "description": "Multi-asset platform differentiated by social and copy investing. It competes for newer self-directed investors who value community.", "href": "../competition/landing_pages/etoro.html", "context": "global player"}, {"type": "competitor", "id": "peaks", "name": "Peaks", "description": "Dutch execution-only service focused on simple ETF portfolios and very small amounts. It competes for the first investment and the automated habit.", "href": "../competition/landing_pages/peaks.html", "context": "local specialist"}, {"type": "competitor", "id": "brand-new-day", "name": "Brand New Day", "description": "Dutch online pension bank. It is not a general broker, but competes for long-term contributions where tax-advantaged retirement saving is the goal.", "href": "../competition/landing_pages/brand-new-day.html", "context": "adjacent alternative"}];
+</script>
+<script>(function () {
+    'use strict';
+
+    const model = window.RESIDUALITY_MODEL || {};
+    const catalog = Array.isArray(window.RESIDUALITY_CATALOG) ? window.RESIDUALITY_CATALOG : [];
+    const metadata = model.metadata || {};
+    const stressors = Array.isArray(model.stressors) ? model.stressors : [];
+
+    const TYPE_META = {
+        vision: { label: 'Vision', plural: 'Visions', category: 'strategy', order: 1 },
+        job: { label: 'Job to be done', plural: 'Jobs to be done', category: 'strategy', order: 2 },
+        journey: { label: 'Journey step', plural: 'Journey steps', category: 'strategy', order: 3 },
+        kpi: { label: 'KPI', plural: 'KPIs', category: 'strategy', order: 4 },
+        product: { label: 'Product', plural: 'Products', category: 'implementation', order: 5 },
+        stream: { label: 'Product stream', plural: 'Product streams', category: 'implementation', order: 6 },
+        brick: { label: 'Product brick', plural: 'Product bricks', category: 'implementation', order: 7 },
+        competitor: { label: 'Competitor', plural: 'Competition', category: 'strategy', order: 8 }
+    };
+
+    const CATEGORY_META = {
+        strategy: {
+            label: 'Strategy & Vision',
+            description: 'Customer goals, journeys, measures, and competitive positioning.',
+            order: 1
+        },
+        implementation: {
+            label: 'Implementation',
+            description: 'Products, product streams, and product bricks that must work differently.',
+            order: 2
+        }
+    };
+
+    const STATUS_META = {
+        candidate: { label: 'Proposed change', short: 'Proposed' },
+        integrated: { label: 'Built into the design', short: 'Built in' },
+        'already-survived': { label: 'Already handled', short: 'Already handled' }
+    };
+
+    const catalogMap = new Map(catalog.map(function (item) {
+        return [targetKey(item.type, item.id), item];
+    }));
+    const stressorMap = new Map(stressors.map(function (stressor) {
+        return [stressor.id, stressor];
+    }));
+
+    const state = {
+        view: 'analysis',
+        search: '',
+        group: '',
+        status: '',
+        matrixType: catalog.some(function (item) { return item.type === 'brick'; }) ? 'brick' : firstCatalogType()
+    };
+
+    function targetKey(type, id) {
+        return String(type || '') + ':' + String(id || '');
+    }
+
+    function firstCatalogType() {
+        const ordered = Object.keys(TYPE_META).sort(function (a, b) {
+            return TYPE_META[a].order - TYPE_META[b].order;
+        });
+        return ordered.find(function (type) {
+            return catalog.some(function (item) { return item.type === type; });
+        }) || 'brick';
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function typeMeta(type) {
+        return TYPE_META[type] || { label: type || 'Target', plural: type || 'Targets', category: 'strategy', order: 99 };
+    }
+
+    function categoryMeta(category) {
+        return CATEGORY_META[category] || {
+            label: category || 'Other',
+            description: 'Other affected parts of the productscape.',
+            order: 99
+        };
+    }
+
+    function statusMeta(status) {
+        return STATUS_META[status] || STATUS_META.candidate;
+    }
+
+    function catalogTarget(impact) {
+        return catalogMap.get(targetKey(impact.targetType, impact.targetId)) || {
+            type: impact.targetType,
+            id: impact.targetId,
+            name: impact.targetId,
+            description: '',
+            href: '',
+            context: ''
+        };
+    }
+
+    function targetNameHtml(target) {
+        const name = escapeHtml(target.name || target.id);
+        if (target.href) {
+            return '<a href="' + escapeHtml(target.href) + '">' + name + '</a>';
+        }
+        return '<strong>' + name + '</strong>';
+    }
+
+    function allImpactTargets(sourceStressors) {
+        const keys = new Set();
+        sourceStressors.forEach(function (stressor) {
+            (stressor.impacts || []).forEach(function (impact) {
+                keys.add(targetKey(impact.targetType, impact.targetId));
+            });
+        });
+        return keys;
+    }
+
+    function residualIndex() {
+        const test = model.freshStressorTest;
+        if (!test || !test.stressors) return null;
+        return (Number(test.residualSurvivals) - Number(test.naiveSurvivals)) / Number(test.stressors);
+    }
+
+    function formatIndex(value) {
+        if (value == null || Number.isNaN(value)) return 'Not run';
+        const normalized = Math.abs(value) < 0.005 ? 0 : value;
+        return (normalized > 0 ? '+' : '') + normalized.toFixed(2);
+    }
+
+    function renderMetrics() {
+        const candidateCount = stressors.filter(function (item) { return (item.status || 'candidate') === 'candidate'; }).length;
+        const integratedCount = stressors.filter(function (item) { return item.status === 'integrated'; }).length;
+        const loopingCount = stressors.filter(function (item) { return item.status === 'already-survived'; }).length;
+        const impactedCount = allImpactTargets(stressors).size;
+        const ri = residualIndex();
+        const test = model.freshStressorTest;
+        const cards = [
+            { label: 'Situations tested', value: stressors.length, note: 'Outside changes explored' },
+            { label: 'Changes identified', value: candidateCount + integratedCount, note: candidateCount + ' proposed · ' + integratedCount + ' built in' },
+            { label: 'Already handled', value: loopingCount, note: 'Covered by changes made for earlier tests', className: 'looping' },
+            { label: 'Affected items', value: impactedCount, note: 'Across strategy and implementation' },
+            {
+                label: 'Adaptability score',
+                value: formatIndex(ri),
+                note: test
+                    ? test.stressors + ' new tests · ' + test.naiveSurvivals + ' handled before / ' + test.residualSurvivals + ' handled after'
+                    : 'Run with a fresh set of tests after adapting the design',
+                className: 'index'
+            }
+        ];
+        document.getElementById('metricGrid').innerHTML = cards.map(function (card) {
+            return '<article class="metric-card ' + escapeHtml(card.className || '') + '">' +
+                '<div class="metric-label">' + escapeHtml(card.label) + '</div>' +
+                '<div class="metric-value">' + escapeHtml(card.value) + '</div>' +
+                '<div class="metric-note">' + escapeHtml(card.note) + '</div>' +
+                '</article>';
+        }).join('');
+    }
+
+    function renderArchitecture() {
+        const naive = metadata.naiveArchitecture || 'Describe the simplest product and architecture that satisfies the currently stated problem.';
+        const residual = metadata.residualArchitecture || 'Combine the useful changes into one coherent, more adaptable product and architecture.';
+        document.getElementById('architectureGrid').innerHTML =
+            '<article class="architecture-card naive">' +
+            '<div class="architecture-label">Before the stress test</div>' +
+            '<h3>Current design</h3>' +
+            '<p>' + escapeHtml(naive) + '</p>' +
+            '</article>' +
+            '<div class="architecture-arrow" aria-hidden="true">→</div>' +
+            '<article class="architecture-card residual">' +
+            '<div class="architecture-label">After applying the useful changes</div>' +
+            '<h3>Adapted design</h3>' +
+            '<p>' + escapeHtml(residual) + '</p>' +
+            '</article>';
+    }
+
+    function stressorSearchText(stressor) {
+        const targetText = (stressor.impacts || []).map(function (impact) {
+            const target = catalogTarget(impact);
+            return [target.name, target.context, impact.effect, typeMeta(impact.targetType).label].join(' ');
+        }).join(' ');
+        const reusedText = (stressor.reusesResidueIds || []).map(function (id) {
+            const reused = stressorMap.get(id);
+            return reused ? reused.name : id;
+        }).join(' ');
+        return [
+            stressor.id,
+            stressor.name,
+            stressor.group,
+            stressor.detection,
+            stressor.attractor,
+            stressor.businessReaction,
+            stressor.residue,
+            targetText,
+            reusedText
+        ].join(' ').toLowerCase();
+    }
+
+    function filteredStressors() {
+        return stressors.filter(function (stressor) {
+            if (state.group && String(stressor.group || '') !== state.group) return false;
+            if (state.status && String(stressor.status || 'candidate') !== state.status) return false;
+            if (state.search && stressorSearchText(stressor).indexOf(state.search) === -1) return false;
+            return true;
+        });
+    }
+
+    function sortedImpacts(impacts) {
+        return (impacts || []).slice().sort(function (a, b) {
+            const typeDifference = typeMeta(a.targetType).order - typeMeta(b.targetType).order;
+            if (typeDifference) return typeDifference;
+            return String(catalogTarget(a).name).localeCompare(String(catalogTarget(b).name));
+        });
+    }
+
+    function renderImpactLine(impact) {
+        const target = catalogTarget(impact);
+        return '<div class="impact-line">' +
+            '<div class="impact-line-head">' +
+            '<span class="type-chip">' + escapeHtml(typeMeta(impact.targetType).label) + '</span>' +
+            targetNameHtml(target) +
+            '</div>' +
+            '<p><span class="change-prefix">What changes:</span> ' + escapeHtml(impact.effect) + '</p>' +
+            '</div>';
+    }
+
+    function renderStressorImpactGroups(impacts) {
+        const grouped = {};
+        impacts.forEach(function (impact) {
+            const category = typeMeta(impact.targetType).category;
+            if (!grouped[category]) grouped[category] = [];
+            grouped[category].push(impact);
+        });
+
+        return '<div class="stressor-impact-groups">' + Object.keys(CATEGORY_META)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                const categoryImpacts = grouped[category] || [];
+                return '<section class="stressor-impact-group">' +
+                    '<div class="stressor-impact-group-head">' +
+                    '<strong>' + escapeHtml(categoryMeta(category).label) + '</strong>' +
+                    '<span>' + categoryImpacts.length + ' change' + (categoryImpacts.length === 1 ? '' : 's') + '</span>' +
+                    '</div>' +
+                    '<p class="stressor-impact-group-description">' + escapeHtml(categoryMeta(category).description) + '</p>' +
+                    (categoryImpacts.length
+                        ? '<div class="impact-columns">' + categoryImpacts.map(renderImpactLine).join('') + '</div>'
+                        : '<div class="stressor-impact-group-empty">No mapped changes</div>') +
+                    '</section>';
+            }).join('') + '</div>';
+    }
+
+    function renderReuseRow(stressor) {
+        const reusedIds = stressor.reusesResidueIds || [];
+        if (!reusedIds.length) return '';
+        const chips = reusedIds.map(function (id) {
+            const reused = stressorMap.get(id);
+            const label = reused ? reused.name : id;
+            return '<span class="reuse-chip" title="' + escapeHtml(id) + '">' + escapeHtml(label) + '</span>';
+        }).join('');
+        return '<div class="reuse-row"><strong>Already handled using earlier changes</strong>' + chips + '</div>';
+    }
+
+    function renderStressorMedia(stressor) {
+        const media = Array.isArray(stressor.media) ? stressor.media : [];
+        const image = media.find(function (item) {
+            return item && item.type === 'image' && item.src;
+        });
+        if (!image) return '';
+
+        const alt = image.alt || image.title || ('Illustration of ' + stressor.name);
+        return '<figure class="stressor-media">' +
+            '<img src="' + escapeHtml(image.src) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async">' +
+            (image.title ? '<figcaption>' + escapeHtml(image.title) + '</figcaption>' : '') +
+            '</figure>';
+    }
+
+    function renderStressorCard(stressor, originalIndex) {
+        const status = stressor.status || 'candidate';
+        const impacts = sortedImpacts(stressor.impacts);
+        return '<article class="stressor-card ' + escapeHtml(status) + '" id="stressor-' + escapeHtml(stressor.id) + '">' +
+            '<div class="stressor-head">' +
+            '<div>' +
+            '<div class="stressor-kicker">' +
+            '<span class="sequence">#' + String(originalIndex + 1).padStart(2, '0') + ' · ' + escapeHtml(stressor.id) + '</span>' +
+            '<span class="context-chip">' + escapeHtml(stressor.group || 'Business context') + '</span>' +
+            '<span class="status-chip ' + escapeHtml(status) + '">' + escapeHtml(statusMeta(status).label) + '</span>' +
+            '</div>' +
+            '<h3>' + escapeHtml(stressor.name) + '</h3>' +
+            '</div>' +
+            '<div class="impact-count"><strong>' + impacts.length + '</strong><span>affected item' + (impacts.length === 1 ? '' : 's') + '</span></div>' +
+            '</div>' +
+            renderStressorMedia(stressor) +
+            '<div class="stressor-chain">' +
+            '<div class="chain-step"><div class="chain-label">What would tell us</div><p>' + escapeHtml(stressor.detection) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">Situation the business enters</div><p>' + escapeHtml(stressor.attractor) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">What the business does</div><p>' + escapeHtml(stressor.businessReaction) + '</p></div>' +
+            '<div class="chain-step"><div class="chain-label">What we change</div><p>' + escapeHtml(stressor.residue) + '</p></div>' +
+            '</div>' +
+            renderReuseRow(stressor) +
+            '<div class="stressor-impacts">' +
+            '<div class="impact-section-label">Where that change appears in the productscape</div>' +
+            (impacts.length ? renderStressorImpactGroups(impacts) : '<div class="empty-state"><strong>No affected items mapped</strong>Describe the concrete change, then link it to strategy, products, streams, bricks, or competition.</div>') +
+            '</div>' +
+            '</article>';
+    }
+
+    function renderStressors() {
+        const visible = filteredStressors();
+        const list = document.getElementById('stressorList');
+        const empty = document.getElementById('analysisEmpty');
+        list.innerHTML = visible.map(function (stressor) {
+            return renderStressorCard(stressor, stressors.indexOf(stressor));
+        }).join('');
+        list.querySelectorAll('.stressor-media img').forEach(function (image) {
+            image.addEventListener('error', function () {
+                const figure = image.closest('.stressor-media');
+                if (figure) figure.hidden = true;
+            }, { once: true });
+        });
+
+        if (visible.length) {
+            empty.hidden = true;
+        } else {
+            empty.hidden = false;
+            empty.innerHTML = stressors.length
+                ? '<strong>No stress tests match these filters</strong>Clear a filter or use a broader search term.'
+                : '<strong>No stress tests have been added yet</strong>Add <code>residuality/residuality.json</code> to this domain. Start with a credible outside change—such as a new customer type, regulation, competitor move, or physical event—and describe what the business and product would need to do differently.';
+        }
+    }
+
+    function buildImpactsByTarget(sourceStressors) {
+        const targetMap = new Map();
+        sourceStressors.forEach(function (stressor) {
+            (stressor.impacts || []).forEach(function (impact) {
+                const key = targetKey(impact.targetType, impact.targetId);
+                if (!targetMap.has(key)) {
+                    targetMap.set(key, { target: catalogTarget(impact), entries: [] });
+                }
+                targetMap.get(key).entries.push({ stressor: stressor, impact: impact });
+            });
+        });
+        return Array.from(targetMap.values());
+    }
+
+    function renderImpactSummary(groups) {
+        const counts = {};
+        Object.keys(CATEGORY_META).forEach(function (category) { counts[category] = 0; });
+        groups.forEach(function (entry) {
+            counts[typeMeta(entry.target.type).category] += 1;
+        });
+        document.getElementById('impactSummary').innerHTML = Object.keys(CATEGORY_META)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                return '<div class="impact-summary-card"><strong>' + counts[category] + '</strong><span>' + escapeHtml(categoryMeta(category).label) + ' items affected</span></div>';
+            }).join('');
+    }
+
+    function renderTargetCard(entry) {
+        const target = entry.target;
+        const impacts = entry.entries.slice().sort(function (a, b) {
+            return String(a.stressor.name).localeCompare(String(b.stressor.name));
+        });
+        return '<article class="target-card">' +
+            '<div class="target-card-head">' +
+            '<div class="target-card-title">' +
+            '<span class="type-chip">' + escapeHtml(typeMeta(target.type).label) + '</span> ' +
+            targetNameHtml(target) +
+            (target.context ? '<div class="target-context" title="' + escapeHtml(target.context) + '">' + escapeHtml(target.context) + '</div>' : '') +
+            '</div>' +
+            '<span class="count-chip">' + impacts.length + ' test' + (impacts.length === 1 ? '' : 's') + '</span>' +
+            '</div>' +
+            '<div class="target-impact-list">' + impacts.map(function (item) {
+                return '<div class="target-impact">' +
+                    '<strong>Outside change: ' + escapeHtml(item.stressor.name) + '</strong>' +
+                    '<span class="change-prefix">What changes:</span> ' + escapeHtml(item.impact.effect) +
+                    '</div>';
+            }).join('') + '</div>' +
+            '</article>';
+    }
+
+    function renderImpacts() {
+        const entries = buildImpactsByTarget(filteredStressors());
+        renderImpactSummary(entries);
+        const container = document.getElementById('impactGroups');
+        const empty = document.getElementById('impactEmpty');
+
+        if (!entries.length) {
+            container.innerHTML = '';
+            empty.hidden = false;
+            empty.innerHTML = '<strong>No affected items to show</strong>Each test can explain what changes in visions, jobs, journeys, KPIs, products, streams, bricks, and competition.';
+            return;
+        }
+        empty.hidden = true;
+
+        const grouped = {};
+        entries.forEach(function (entry) {
+            const category = typeMeta(entry.target.type).category;
+            if (!grouped[category]) grouped[category] = [];
+            grouped[category].push(entry);
+        });
+
+        container.innerHTML = Object.keys(grouped)
+            .sort(function (a, b) { return categoryMeta(a).order - categoryMeta(b).order; })
+            .map(function (category) {
+                const categoryEntries = grouped[category].sort(function (a, b) {
+                    const typeDifference = typeMeta(a.target.type).order - typeMeta(b.target.type).order;
+                    if (typeDifference) return typeDifference;
+                    return String(a.target.name).localeCompare(String(b.target.name));
+                });
+                return '<section class="impact-group">' +
+                    '<div class="impact-group-head"><h3>' + escapeHtml(categoryMeta(category).label) + '</h3><span class="count-chip">' + categoryEntries.length + ' affected</span></div>' +
+                    '<div class="target-grid">' + categoryEntries.map(renderTargetCard).join('') + '</div>' +
+                    '</section>';
+            }).join('');
+    }
+
+    function availableMatrixTypes() {
+        return Object.keys(TYPE_META)
+            .filter(function (type) { return catalog.some(function (item) { return item.type === type; }); })
+            .sort(function (a, b) { return typeMeta(a).order - typeMeta(b).order; });
+    }
+
+    function renderMatrixTypePicker() {
+        const types = availableMatrixTypes();
+        if (types.length && types.indexOf(state.matrixType) === -1) state.matrixType = types[0];
+        document.getElementById('matrixTypePicker').innerHTML = types.map(function (type) {
+            const count = catalog.filter(function (item) { return item.type === type; }).length;
+            return '<button type="button" class="matrix-type-button ' + (state.matrixType === type ? 'active' : '') + '" data-matrix-type="' + escapeHtml(type) + '">' + escapeHtml(typeMeta(type).plural) + ' · ' + count + '</button>';
+        }).join('');
+        document.querySelectorAll('[data-matrix-type]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                state.matrixType = button.getAttribute('data-matrix-type');
+                renderMatrixTypePicker();
+                renderMatrix();
+            });
+        });
+    }
+
+    function renderMatrixCallouts(rows, targets, rowTotals, columnTotals) {
+        const coupledRows = rowTotals.filter(function (total) { return total > 1; }).length;
+        const maxColumn = columnTotals.length ? Math.max.apply(null, columnTotals) : 0;
+        const mostSensitive = targets.filter(function (_, index) { return columnTotals[index] === maxColumn && maxColumn > 0; });
+        const zeroCount = columnTotals.filter(function (total) { return total === 0; }).length;
+        const sensitiveText = mostSensitive.length
+            ? mostSensitive.slice(0, 2).map(function (item) { return item.name; }).join(', ') + (mostSensitive.length > 2 ? ' +' + (mostSensitive.length - 2) : '')
+            : 'No affected items yet';
+        document.getElementById('matrixCallouts').innerHTML =
+            '<div class="matrix-callout"><strong>' + coupledRows + '</strong>outside change' + (coupledRows === 1 ? '' : 's') + ' affect multiple ' + escapeHtml(typeMeta(state.matrixType).plural.toLowerCase()) + '</div>' +
+            '<div class="matrix-callout"><strong>' + escapeHtml(sensitiveText) + '</strong>affected most often · ' + maxColumn + ' test' + (maxColumn === 1 ? '' : 's') + '</div>' +
+            '<div class="matrix-callout"><strong>' + zeroCount + '</strong>' + escapeHtml(typeMeta(state.matrixType).plural.toLowerCase()) + ' not affected by the current tests</div>';
+    }
+
+    function renderMatrix() {
+        const rows = filteredStressors();
+        const targets = catalog.filter(function (item) { return item.type === state.matrixType; })
+            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        const container = document.getElementById('matrixContainer');
+        const empty = document.getElementById('matrixEmpty');
+
+        if (!rows.length || !targets.length) {
+            container.innerHTML = '';
+            container.hidden = true;
+            document.getElementById('matrixCallouts').innerHTML = '';
+            empty.hidden = false;
+            empty.innerHTML = '<strong>No shared-impact matrix can be built for this view</strong>Map at least one visible test to an item in the selected category.';
+            return;
+        }
+
+        container.hidden = false;
+        empty.hidden = true;
+        const rowTotals = [];
+        const columnTotals = targets.map(function () { return 0; });
+        const hits = rows.map(function (stressor) {
+            const impactKeys = new Set((stressor.impacts || []).map(function (impact) {
+                return targetKey(impact.targetType, impact.targetId);
+            }));
+            const rowHits = targets.map(function (target, index) {
+                const hit = impactKeys.has(targetKey(target.type, target.id));
+                if (hit) columnTotals[index] += 1;
+                return hit;
+            });
+            rowTotals.push(rowHits.filter(Boolean).length);
+            return rowHits;
+        });
+        const maxRow = Math.max.apply(null, rowTotals);
+        const maxColumn = Math.max.apply(null, columnTotals);
+
+        let html = '<table class="matrix-table"><thead><tr><th class="row-label">Outside change</th>';
+        targets.forEach(function (target) {
+            html += '<th title="' + escapeHtml(target.name) + '"><span class="matrix-column-label">' + escapeHtml(target.name) + '</span></th>';
+        });
+        html += '<th class="matrix-total">Total</th></tr></thead><tbody>';
+        rows.forEach(function (stressor, rowIndex) {
+            const total = rowTotals[rowIndex];
+            html += '<tr class="matrix-row ' + (total > 1 ? 'coupled' : '') + '"><th class="row-label" title="' + escapeHtml(stressor.attractor) + '">' + escapeHtml(stressor.name) + '</th>';
+            hits[rowIndex].forEach(function (hit) {
+                html += '<td class="matrix-cell ' + (hit ? 'hit' : '') + '">' + (hit ? '1' : '·') + '</td>';
+            });
+            html += '<td class="matrix-total ' + (total === maxRow && maxRow > 1 ? 'high' : '') + '">' + total + '</td></tr>';
+        });
+        html += '</tbody><tfoot><tr><th class="row-label">Tests affecting each item</th>';
+        columnTotals.forEach(function (total) {
+            const className = total === 0 ? 'zero' : (total === maxColumn && maxColumn > 1 ? 'high' : '');
+            html += '<td class="' + className + '">' + total + '</td>';
+        });
+        html += '<td class="matrix-total">Total=' + columnTotals.reduce(function (sum, total) { return sum + total; }, 0) + '</td></tr></tfoot></table>';
+        container.innerHTML = html;
+        renderMatrixCallouts(rows, targets, rowTotals, columnTotals);
+    }
+
+    function renderTriggers() {
+        const triggers = [
+            ['One change affects many items', 'Coordinate the response and check whether responsibilities are too tightly connected.'],
+            ['One item changes repeatedly', 'It may carry too many responsibilities, or it may be intentionally central and need extra protection.'],
+            ['Several items always change together', 'Their boundary may be unclear, duplicated, or missing a layer that could isolate change.'],
+            ['Many items change for many tests', 'The product may be too tightly connected; revisit how it is divided into products, streams, and bricks.'],
+            ['Combine outside changes', 'Test two changed conditions together to reveal effects that neither creates on its own.'],
+            ['Untouched items', 'Add different tests before assuming that these items will never need to change.']
+        ];
+        document.getElementById('triggerGrid').innerHTML = triggers.map(function (trigger, index) {
+            return '<article class="trigger-card"><strong>' + (index + 1) + '. ' + escapeHtml(trigger[0]) + '</strong>' + escapeHtml(trigger[1]) + '</article>';
+        }).join('');
+    }
+
+    function renderMethodMetadata() {
+        const source = metadata.source || {};
+        const sourceLink = document.getElementById('sourceLink');
+        if (source.url) {
+            sourceLink.href = source.url;
+        } else {
+            sourceLink.hidden = true;
+        }
+        document.getElementById('sourceCitation').textContent = [source.author, source.title, source.year].filter(Boolean).join(' · ');
+
+        const result = document.getElementById('methodIndexResult');
+        const ri = residualIndex();
+        if (ri == null) {
+            result.innerHTML = '<strong>Not run</strong>No fresh set of tests has been recorded for this productscape.';
+        } else {
+            const test = model.freshStressorTest;
+            result.innerHTML = '<strong>' + escapeHtml(formatIndex(ri)) + '</strong>' +
+                escapeHtml(test.residualSurvivals + ' handled after minus ' + test.naiveSurvivals + ' handled before, across ' + test.stressors + ' new tests.');
+        }
+    }
+
+    function populateGroupFilter() {
+        const groups = Array.from(new Set(stressors.map(function (stressor) {
+            return String(stressor.group || 'Business context');
+        }))).sort();
+        const select = document.getElementById('groupFilter');
+        select.innerHTML = '<option value="">All business contexts</option>' + groups.map(function (group) {
+            return '<option value="' + escapeHtml(group) + '">' + escapeHtml(group) + '</option>';
+        }).join('');
+    }
+
+    function updateFilterSummary() {
+        const visible = filteredStressors().length;
+        const filtersActive = Boolean(state.search || state.group || state.status);
+        document.getElementById('filterSummary').textContent = filtersActive
+            ? 'Showing ' + visible + ' of ' + stressors.length + ' tests'
+            : stressors.length + ' stress test' + (stressors.length === 1 ? '' : 's');
+    }
+
+    function renderFilteredViews() {
+        renderStressors();
+        renderImpacts();
+        renderMatrix();
+        updateFilterSummary();
+    }
+
+    function activateView(view, updateHash) {
+        if (['analysis', 'impacts', 'contagion', 'method'].indexOf(view) === -1) view = 'analysis';
+        state.view = view;
+        document.querySelectorAll('[data-view-panel]').forEach(function (panel) {
+            const active = panel.getAttribute('data-view-panel') === view;
+            panel.hidden = !active;
+            panel.classList.toggle('active', active);
+        });
+        document.querySelectorAll('[data-view]').forEach(function (button) {
+            const active = button.getAttribute('data-view') === view;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.getElementById('filterBar').hidden = view === 'method';
+        if (updateHash) history.replaceState(null, '', '#' + view);
+    }
+
+    function wireEvents() {
+        document.querySelectorAll('[data-view]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                activateView(button.getAttribute('data-view'), true);
+            });
+        });
+        document.getElementById('searchInput').addEventListener('input', function (event) {
+            state.search = event.target.value.trim().toLowerCase();
+            renderFilteredViews();
+        });
+        document.getElementById('groupFilter').addEventListener('change', function (event) {
+            state.group = event.target.value;
+            renderFilteredViews();
+        });
+        document.getElementById('statusFilter').addEventListener('change', function (event) {
+            state.status = event.target.value;
+            renderFilteredViews();
+        });
+        document.getElementById('clearFilters').addEventListener('click', function () {
+            state.search = '';
+            state.group = '';
+            state.status = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('groupFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            renderFilteredViews();
+        });
+        window.addEventListener('hashchange', function () {
+            activateView(window.location.hash.slice(1) || 'analysis', false);
+        });
+    }
+
+    function initialize() {
+        document.getElementById('heroDescription').textContent = metadata.description || 'Explore how this product would need to change when customers, markets, regulation, operations, or competitors behave differently from today\'s assumptions.';
+        populateGroupFilter();
+        renderMetrics();
+        renderArchitecture();
+        renderMatrixTypePicker();
+        renderTriggers();
+        renderMethodMetadata();
+        renderFilteredViews();
+        wireEvents();
+        activateView(window.location.hash.slice(1) || 'analysis', false);
+    }
+
+    initialize();
+}());
+</script>
+<script>
+    const breadcrumbs_context = {
+  "breadcrumbs": [
+    {
+      "link": "../start/index.html",
+      "label": "BUX Home"
+    },
+    {
+      "label": "Residuality Stress Test"
+    }
+  ]
+}
+;
+    const divId = "breadcrumbs";
+
+    function renderBreadcrumbs() {
+        const container = document.getElementById(divId);
+        if (!container) {
+            console.log('Breadcrumbs container with id "' + divId + '" not found.');
+            return;
+        }
+        container.innerHTML = '';
+        let html = '';
+        html += '<div class="breadcrumbs-container">';
+        if (breadcrumbs_context && breadcrumbs_context.breadcrumbs && breadcrumbs_context.breadcrumbs.length) {
+            breadcrumbs_context.breadcrumbs.forEach((crumb, index) => {
+                html += '<div class="breadcrumb">';
+                let suffix = index < breadcrumbs_context.breadcrumbs.length - 1 ? '&nbsp;&nbsp;>&nbsp;&nbsp;' : '';
+                if (crumb.link) {
+                    html += '<a href="' + crumb.link + '">' + crumb.label + '</a>';
+                } else {
+                    html += '<span>' + crumb.label + '</span>';
+                }
+                html += '<span>' + suffix + '</span>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    renderBreadcrumbs();
+</script>
+
+</body>
+</html>

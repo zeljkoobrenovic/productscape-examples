@@ -1,0 +1,3569 @@
+{
+  "metadata": {
+    "domainId": "adobe-document-and-agreement-workflows",
+    "title": "Product Bricks",
+    "description": "Brick map of Acrobat Studio and Acrobat Sign. Adobe publishes some component names and data flows in its security overviews, but not its full internal architecture: the brick, module and dependency split is an inference from public documentation, and the invest or sustaining status is the author's reading, not an Adobe roadmap.",
+    "rendering": {
+      "rows": [
+        {
+          "row": 1,
+          "rootGroupNames": [
+            "PDF Work",
+            "Document Intelligence and Creation"
+          ]
+        },
+        {
+          "row": 2,
+          "rootGroupNames": [
+            "Agreements"
+          ]
+        },
+        {
+          "row": 3,
+          "rootGroupNames": [
+            "Integration and Enterprise Control"
+          ]
+        }
+      ]
+    }
+  },
+  "rootGroups": [
+    {
+      "name": "PDF Work",
+      "description": "Everything a person does to the file itself.",
+      "subGroups": [
+        {
+          "name": "Create and Review",
+          "description": "Make, change and agree a document.",
+          "bricks": [
+            {
+              "id": "dced",
+              "name": "PDF Editing and Page Organisation",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Direct editing of text, images and links in a PDF plus page-level work: combine, insert, replace, rotate, reorder, split and delete.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-edit-canvas",
+                      "name": "PDF Edit Canvas",
+                      "type": "web-component",
+                      "description": "Edits text, images and links in place with reflow within the text block.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-pdf-edit-engine",
+                            "type": "uses",
+                            "description": "Sends each text or image change to the engine."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-page-organiser",
+                      "name": "Page Organiser",
+                      "type": "web-component",
+                      "description": "Thumbnail view for combining, ordering, rotating, splitting and deleting pages.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-pdf-edit-engine",
+                            "type": "uses",
+                            "description": "Applies page operations."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mobile-pdf-editor",
+                      "name": "Mobile PDF Editor",
+                      "type": "mobile-component",
+                      "description": "Phone and tablet editing with a reduced tool set."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-edit-engine",
+                      "name": "PDF Edit Engine",
+                      "type": "service",
+                      "description": "Writes changes to the PDF structure and fonts."
+                    },
+                    {
+                      "id": "module-document-version-service",
+                      "name": "Document Version Service",
+                      "type": "stateful-service",
+                      "description": "Keeps saved versions and the current file reference."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcst",
+                  "moduleId": "module-cloud-file-service",
+                  "sourceModuleId": "module-document-version-service",
+                  "type": "uses",
+                  "description": "Saves the edited file in the provisioned storage location."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-pdf-edit-canvas",
+                  "type": "uses",
+                  "description": "Opens only the tools the licence allows."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-pdf-edit-engine",
+                    "module-document-version-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Applies edits and records the new version."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dccv",
+              "name": "Conversion, Scan and OCR",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Creates PDFs from Office, image and web sources, exports PDFs to editable formats and turns scans into searchable text.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-convert-dialog",
+                      "name": "Convert and Export Dialog",
+                      "type": "web-component",
+                      "description": "Chooses source or target format and conversion options.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-conversion-job-queue",
+                            "type": "uses",
+                            "description": "Submits long conversions."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mobile-scan-capture",
+                      "name": "Mobile Scan Capture",
+                      "type": "mobile-component",
+                      "description": "Photographs paper, finds page edges and cleans the image.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ocr-engine",
+                            "type": "uses",
+                            "description": "Passes cleaned page images to text recognition."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-conversion-job-queue",
+                      "name": "Conversion Job Queue",
+                      "type": "message-queue",
+                      "description": "Holds cloud conversion jobs for large or batched files."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-format-conversion-engine",
+                      "name": "Format Conversion Engine",
+                      "type": "service",
+                      "description": "Maps layout, fonts and tables between PDF and Office or image formats."
+                    },
+                    {
+                      "id": "module-ocr-engine",
+                      "name": "OCR Engine",
+                      "type": "service",
+                      "description": "Recognises text in page images and writes a searchable text layer."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcst",
+                  "moduleId": "module-cloud-file-service",
+                  "sourceModuleId": "module-format-conversion-engine",
+                  "type": "uses",
+                  "description": "Stores the converted file next to the original."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-format-conversion-engine",
+                    "module-ocr-engine"
+                  ],
+                  "role": "write",
+                  "description": "Creates converted and searchable files."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Microsoft Office file formats",
+                  "type": "data",
+                  "interface": "DOCX, XLSX and PPTX files",
+                  "description": "Source and target formats named in the PDF Services documentation.",
+                  "sourceModuleId": "module-format-conversion-engine"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcrv",
+              "name": "Viewing, Review and Compare",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Opens PDFs on desktop, web, mobile and in the browser, gathers comments from reviewers and shows differences between two versions.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-viewer",
+                      "name": "PDF Viewer",
+                      "type": "web-component",
+                      "description": "Renders pages, search results and cited passages in the browser and desktop app."
+                    },
+                    {
+                      "id": "module-mobile-reader",
+                      "name": "Mobile Reader",
+                      "type": "mobile-component",
+                      "description": "Reading view that adapts to small screens."
+                    },
+                    {
+                      "id": "module-comment-panel",
+                      "name": "Comment Panel",
+                      "type": "web-component",
+                      "description": "Comment threads, mentions, markup and resolution state.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-review-thread-service",
+                            "type": "uses",
+                            "description": "Reads and writes threads."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-review-reminder-job",
+                      "name": "Review Reminder Job",
+                      "type": "daemon",
+                      "description": "Reminds reviewers before the review closes."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-review-thread-service",
+                      "name": "Review Thread Service",
+                      "type": "stateful-service",
+                      "description": "Stores comments, their anchors and status."
+                    },
+                    {
+                      "id": "module-document-compare-service",
+                      "name": "Document Compare Service",
+                      "type": "service",
+                      "description": "Finds text and layout differences between two files."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcst",
+                  "moduleId": "module-share-link-service",
+                  "sourceModuleId": "module-review-thread-service",
+                  "type": "uses",
+                  "description": "Checks reviewer access before accepting a comment."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-pdf-viewer",
+                    "module-document-compare-service"
+                  ],
+                  "role": "read",
+                  "description": "Reads the pages and text to render or compare."
+                },
+                {
+                  "assetId": "dc-review-comment-set",
+                  "moduleIds": [
+                    "module-review-thread-service"
+                  ],
+                  "role": "own",
+                  "description": "Stores comments and their state."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Web browsers",
+                  "type": "channel-consumer",
+                  "interface": "Acrobat web and browser extension",
+                  "description": "Employees and recipients open PDFs without a desktop install.",
+                  "moduleId": "module-pdf-viewer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Protect and Remediate",
+          "description": "Make a file safe and usable for its readers.",
+          "bricks": [
+            {
+              "id": "dcrd",
+              "name": "Redaction and File Protection",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Permanently removes sensitive text and images, strips hidden data, and applies passwords and usage restrictions to a file before release.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-redaction-workbench",
+                      "name": "Redaction Workbench",
+                      "type": "web-component",
+                      "description": "Marks text, images and search hits for removal and shows the list for approval.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-sensitive-content-finder",
+                            "type": "uses",
+                            "description": "Requests suggested marks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-sensitive-content-finder",
+                      "name": "Sensitive Content Finder",
+                      "type": "service",
+                      "description": "Finds names, numbers and patterns that may need redaction."
+                    },
+                    {
+                      "id": "module-redaction-engine",
+                      "name": "Redaction Engine",
+                      "type": "service",
+                      "description": "Deletes the marked content from the page content rather than drawing over it.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-hidden-data-cleaner",
+                            "type": "uses",
+                            "description": "Cleans hidden data after the visible marks are applied."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-hidden-data-cleaner",
+                      "name": "Hidden Data Cleaner",
+                      "type": "service",
+                      "description": "Removes metadata, comments, hidden text and attachments."
+                    },
+                    {
+                      "id": "module-file-encryption-service",
+                      "name": "File Encryption Service",
+                      "type": "service",
+                      "description": "Sets passwords and printing or editing restrictions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcrv",
+                  "moduleId": "module-pdf-viewer",
+                  "sourceModuleId": "module-redaction-workbench",
+                  "type": "uses",
+                  "description": "Shows the page under review."
+                },
+                {
+                  "targetBrickId": "dced",
+                  "moduleId": "module-document-version-service",
+                  "sourceModuleId": "module-redaction-engine",
+                  "type": "uses",
+                  "description": "Saves the cleaned file as a new version."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-redaction-mark-set",
+                  "moduleIds": [
+                    "module-redaction-workbench",
+                    "module-sensitive-content-finder"
+                  ],
+                  "role": "own",
+                  "description": "Holds proposed and approved marks until they are applied."
+                },
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-redaction-engine",
+                    "module-hidden-data-cleaner",
+                    "module-file-encryption-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Writes the protected copy."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcac",
+              "name": "Accessibility Tagging and Checking",
+              "type": "service",
+              "status": "invest",
+              "description": "Adds structure tags and reading order to PDFs, checks them and reports what still needs a person. Adobe states that automatic tagging does not guarantee WCAG or PDF/UA conformity.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-accessibility-panel",
+                      "name": "Accessibility Panel",
+                      "type": "web-component",
+                      "description": "Shows failed checks and fixes for title, reading order and alternative text."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-auto-tag-worker",
+                      "name": "Auto-Tag Worker",
+                      "type": "message-consumer",
+                      "description": "Processes tagging jobs page by page.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-structure-tagging-service",
+                            "type": "uses",
+                            "description": "Calls tagging for each job."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-structure-tagging-service",
+                      "name": "Structure Tagging Service",
+                      "type": "service",
+                      "description": "Identifies headings, lists, tables and reading order and writes tags."
+                    },
+                    {
+                      "id": "module-accessibility-checker",
+                      "name": "Accessibility Checker",
+                      "type": "service",
+                      "description": "Runs rules and produces a findings report."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcrv",
+                  "moduleId": "module-pdf-viewer",
+                  "sourceModuleId": "module-accessibility-panel",
+                  "type": "uses",
+                  "description": "Highlights the element that failed a check."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-structure-tagging-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Replaces existing tags with the detected structure."
+                },
+                {
+                  "assetId": "dc-accessibility-report",
+                  "moduleIds": [
+                    "module-accessibility-checker",
+                    "module-auto-tag-worker"
+                  ],
+                  "role": "own",
+                  "description": "Creates findings and tagging reports."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Document Intelligence and Creation",
+      "description": "Questions, extraction and new content based on documents.",
+      "subGroups": [
+        {
+          "name": "Ask and Collect",
+          "description": "Cited answers for one file, a space, a collection or a portfolio.",
+          "bricks": [
+            {
+              "id": "dcai",
+              "name": "AI Assistant and Cited Answers",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Conversation beside a document: suggested questions, summaries, follow-up answers and citations that open the source passage.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-assistant-chat-panel",
+                      "name": "Assistant Chat Panel",
+                      "type": "web-component",
+                      "description": "Question box, suggested prompts and answer stream beside the page.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-assistant-session-bff",
+                            "type": "uses",
+                            "description": "Sends questions and receives the answer stream."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-citation-navigator",
+                      "name": "Citation Navigator",
+                      "type": "web-component",
+                      "description": "Opens and highlights the passage behind a citation."
+                    },
+                    {
+                      "id": "module-mobile-assistant",
+                      "name": "Mobile Assistant",
+                      "type": "mobile-component",
+                      "description": "Chat and summaries in the mobile app."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-assistant-session-bff",
+                      "name": "Assistant Session BFF",
+                      "type": "bff",
+                      "description": "Combines file, entitlement and conversation state for each client."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-chat-history-service",
+                      "name": "Chat History Service",
+                      "type": "stateful-service",
+                      "description": "Keeps history on the device for desktop and mobile and in cloud storage for web."
+                    },
+                    {
+                      "id": "module-generative-summary-service",
+                      "name": "Generative Summary Service",
+                      "type": "service",
+                      "description": "Structures a summary by section of the document."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcgn",
+                  "moduleId": "module-document-inference-api",
+                  "sourceModuleId": "module-assistant-session-bff",
+                  "type": "uses",
+                  "description": "Requests answers and summaries with attributions."
+                },
+                {
+                  "targetBrickId": "dcrv",
+                  "moduleId": "module-pdf-viewer",
+                  "sourceModuleId": "module-citation-navigator",
+                  "type": "uses",
+                  "description": "Scrolls to the cited passage."
+                },
+                {
+                  "targetBrickId": "dccp",
+                  "moduleId": "module-ai-feature-policy-service",
+                  "sourceModuleId": "module-chat-history-service",
+                  "type": "uses",
+                  "description": "Checks whether cloud chat history is allowed."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-ai-chat-history",
+                  "moduleIds": [
+                    "module-chat-history-service"
+                  ],
+                  "role": "own",
+                  "description": "Stores questions, answers and citations."
+                },
+                {
+                  "assetId": "dc-extracted-content",
+                  "moduleIds": [
+                    "module-generative-summary-service"
+                  ],
+                  "role": "read",
+                  "description": "Uses extracted sections for the summary."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcsp",
+              "name": "PDF Spaces and Custom Assistants",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Workspace that holds files, links and notes with an overview, private chats and an assistant whose role the owner can define. Roles distinguish owner, editor, reviewer and viewer.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-space-workspace",
+                      "name": "Space Workspace",
+                      "type": "web-component",
+                      "description": "Adds and orders files, links and notes and shows the overview.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-space-access-bff",
+                            "type": "uses",
+                            "description": "Loads content by role."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-assistant-designer",
+                      "name": "Assistant Designer",
+                      "type": "web-component",
+                      "description": "Sets role, tone, goal and audience of the custom assistant.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-assistant-definition-service",
+                            "type": "uses",
+                            "description": "Saves instructions."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-space-access-bff",
+                      "name": "Space Access BFF",
+                      "type": "bff",
+                      "description": "Returns the parts of a space that match the visitor's role."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-space-refresh-worker",
+                      "name": "Space Refresh Worker",
+                      "type": "message-consumer",
+                      "description": "Re-extracts content when files change or an inactive space is reopened."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-space-content-service",
+                      "name": "Space Content Service",
+                      "type": "stateful-service",
+                      "description": "Owns the list of sources, notes and overview blocks."
+                    },
+                    {
+                      "id": "module-assistant-definition-service",
+                      "name": "Assistant Definition Service",
+                      "type": "stateful-service",
+                      "description": "Stores assistant instructions per space."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcgn",
+                  "moduleId": "module-content-extraction-service",
+                  "sourceModuleId": "module-space-refresh-worker",
+                  "type": "uses",
+                  "description": "Extracts added or changed files."
+                },
+                {
+                  "targetBrickId": "dcst",
+                  "moduleId": "module-share-link-service",
+                  "sourceModuleId": "module-space-access-bff",
+                  "type": "uses",
+                  "description": "Checks role and revocation."
+                },
+                {
+                  "targetBrickId": "dcai",
+                  "moduleId": "module-assistant-session-bff",
+                  "sourceModuleId": "module-space-workspace",
+                  "type": "uses",
+                  "description": "Embeds the conversation in the space."
+                },
+                {
+                  "targetBrickId": "dckb",
+                  "moduleId": "module-collection-query-api",
+                  "sourceModuleId": "module-space-content-service",
+                  "type": "uses",
+                  "description": "Includes a linked Knowledge Base collection if the administrator allows it."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-space",
+                  "moduleIds": [
+                    "module-space-content-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns sources, overview and notes."
+                },
+                {
+                  "assetId": "dc-custom-assistant-definition",
+                  "moduleIds": [
+                    "module-assistant-definition-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns assistant instructions."
+                },
+                {
+                  "assetId": "dc-extracted-content",
+                  "moduleIds": [
+                    "module-space-refresh-worker"
+                  ],
+                  "role": "read-write",
+                  "description": "Refreshes and archives extracted content."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dckb",
+              "name": "Knowledge Base Collections",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Curated, synchronised collections that many people can question, with answers grounded in the source and citations. Runs as a separate service from PDF Spaces, with its own storage.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-collection-manager",
+                      "name": "Collection Manager",
+                      "type": "web-component",
+                      "description": "Creates collections, adds files and links, and shares them in the organisation."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-collection-query-api",
+                      "name": "Collection Query API",
+                      "type": "api",
+                      "description": "Answers questions from the web app, chatbots, PDF Spaces and custom integrations."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-collection-sync-worker",
+                      "name": "Collection Sync Worker",
+                      "type": "message-consumer",
+                      "description": "Copies and updates files from SharePoint and Google Drive.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-vector-index-service",
+                            "type": "uses",
+                            "description": "Indexes new and changed chunks."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-authenticated-site-indexer",
+                      "name": "Authenticated Site Indexer",
+                      "type": "daemon",
+                      "description": "Desktop utility that ingests internal sites that need a login."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-vector-index-service",
+                      "name": "Vector Index Service",
+                      "type": "stateful-service",
+                      "description": "Holds chunks and embeddings for retrieval."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-team-chatbot-connector",
+                      "name": "Team Chatbot Connector",
+                      "type": "integration",
+                      "description": "Answers questions asked in Slack or Microsoft Teams.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-collection-query-api",
+                            "type": "uses",
+                            "description": "Forwards the question with the user identity."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-collection-query-api",
+                  "type": "uses",
+                  "description": "Separates collection creators from people who may only ask."
+                },
+                {
+                  "targetBrickId": "dccp",
+                  "moduleId": "module-ai-feature-policy-service",
+                  "sourceModuleId": "module-collection-manager",
+                  "type": "uses",
+                  "description": "Reads the Knowledge Base and PDF Spaces integration toggle."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-knowledge-collection",
+                  "moduleIds": [
+                    "module-collection-manager",
+                    "module-vector-index-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns collection content, chunks and embeddings."
+                },
+                {
+                  "assetId": "dc-ai-chat-history",
+                  "moduleIds": [
+                    "module-collection-query-api"
+                  ],
+                  "role": "write",
+                  "description": "Keeps chats until the document or collection is deleted."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Microsoft SharePoint",
+                  "type": "data",
+                  "interface": "SharePoint connector",
+                  "description": "Source documents and their deletion state.",
+                  "sourceModuleId": "module-collection-sync-worker"
+                },
+                {
+                  "system": "Google Drive",
+                  "type": "data",
+                  "interface": "Google Drive connector",
+                  "description": "Source documents and their deletion state.",
+                  "sourceModuleId": "module-collection-sync-worker"
+                },
+                {
+                  "system": "Microsoft Azure OpenAI",
+                  "type": "ai",
+                  "interface": "Embedding and completion API",
+                  "description": "Creates embeddings and answers.",
+                  "sourceModuleId": "module-vector-index-service"
+                },
+                {
+                  "system": "Slack and Microsoft Teams",
+                  "type": "channel",
+                  "interface": "Chatbot",
+                  "description": "Receives questions and returns answers in a channel.",
+                  "sourceModuleId": "module-team-chatbot-connector"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcan",
+              "name": "Analyzer Attribute Extraction",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Extracts the same set of values, such as notice period or liability cap, from many documents into a filterable table with source citations.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-analysis-table",
+                      "name": "Analysis Table",
+                      "type": "web-component",
+                      "description": "Lists documents by extracted values with filters and CSV export.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-attribute-value-store",
+                            "type": "uses",
+                            "description": "Reads values for filtering."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-attribute-designer",
+                      "name": "Attribute Designer",
+                      "type": "web-component",
+                      "description": "Describes a custom attribute in natural language."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-analyzer-api",
+                      "name": "Analyzer API",
+                      "type": "api",
+                      "description": "Provides extracted values to ERP, CRM and analytics tools."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-extraction-worker",
+                      "name": "Extraction Worker",
+                      "type": "message-consumer",
+                      "description": "Runs each attribute over each document and retries failures.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-attribute-value-store",
+                            "type": "uses",
+                            "description": "Writes value and source passage."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-attribute-value-store",
+                      "name": "Attribute Value Store",
+                      "type": "stateful-service",
+                      "description": "Holds definitions, values and the supporting passages."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-analyzer-sharepoint-sync",
+                      "name": "Analyzer SharePoint Sync",
+                      "type": "integration",
+                      "description": "Synchronises a selected folder."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-analyzer-api",
+                  "type": "uses",
+                  "description": "Requires an Acrobat licence and Shared Credits for extraction."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-usage-metering-service",
+                  "sourceModuleId": "module-extraction-worker",
+                  "type": "uses",
+                  "description": "Records Shared Credit consumption."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-attribute-extraction-set",
+                  "moduleIds": [
+                    "module-attribute-value-store",
+                    "module-attribute-designer"
+                  ],
+                  "role": "own",
+                  "description": "Owns definitions and values."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-extraction-worker"
+                  ],
+                  "role": "read",
+                  "description": "Reads signed agreements that a user adds; data is not shared automatically with Acrobat Sign."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Microsoft Azure OpenAI",
+                  "type": "ai",
+                  "interface": "Model inference API",
+                  "description": "Extracts values from retrieved passages.",
+                  "sourceModuleId": "module-extraction-worker"
+                },
+                {
+                  "system": "Microsoft SharePoint",
+                  "type": "data",
+                  "interface": "Folder sync",
+                  "description": "Source folder with its own retention.",
+                  "sourceModuleId": "module-analyzer-sharepoint-sync"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "ERP, CRM and analytics applications",
+                  "type": "api-consumer",
+                  "interface": "Analyzer API",
+                  "description": "Consume extracted contract values.",
+                  "moduleId": "module-analyzer-api"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Act and Create",
+          "description": "Carry out requests and produce new formats.",
+          "bricks": [
+            {
+              "id": "dcpa",
+              "name": "Productivity Agent and PDF Actions",
+              "type": "service",
+              "status": "invest",
+              "description": "Turns a plain-language request such as \"rotate page 5\" into tool calls or step-by-step help. Adobe announced the productivity agent on 6 May 2026.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-action-api",
+                      "name": "PDF Action API",
+                      "type": "api",
+                      "description": "Receives an action request and returns a tool choice or guidance.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-intent-router",
+                            "type": "uses",
+                            "description": "Classifies every request."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration without own durable state.",
+                  "modules": [
+                    {
+                      "id": "module-intent-router",
+                      "name": "Intent Router",
+                      "type": "stateless-service",
+                      "description": "Separates content questions, edit commands and help requests.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-help-content-index",
+                            "type": "uses",
+                            "description": "Looks up instructions for help requests."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-action-planner",
+                      "name": "Action Planner",
+                      "type": "service",
+                      "description": "Orders several tool calls and asks for missing details."
+                    },
+                    {
+                      "id": "module-help-content-index",
+                      "name": "Help Content Index",
+                      "type": "stateful-service",
+                      "description": "Indexed product help used to answer how-to questions."
+                    },
+                    {
+                      "id": "module-action-confirmation-service",
+                      "name": "Action Confirmation Service",
+                      "type": "service",
+                      "description": "Shows the proposed change and records acceptance or undo."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcgn",
+                  "moduleId": "module-document-inference-api",
+                  "sourceModuleId": "module-intent-router",
+                  "type": "uses",
+                  "description": "Uses the language model to recognise intent."
+                },
+                {
+                  "targetBrickId": "dced",
+                  "moduleId": "module-pdf-edit-engine",
+                  "sourceModuleId": "module-action-planner",
+                  "type": "uses",
+                  "description": "Runs edit and page operations."
+                },
+                {
+                  "targetBrickId": "dcrd",
+                  "moduleId": "module-file-encryption-service",
+                  "sourceModuleId": "module-action-planner",
+                  "type": "uses",
+                  "description": "Adds a password when asked."
+                },
+                {
+                  "targetBrickId": "dccv",
+                  "moduleId": "module-format-conversion-engine",
+                  "sourceModuleId": "module-action-planner",
+                  "type": "uses",
+                  "description": "Runs conversions from chat."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-action-planner"
+                  ],
+                  "role": "read-write",
+                  "description": "Changes the open file through existing tools."
+                },
+                {
+                  "assetId": "dc-ai-chat-history",
+                  "moduleIds": [
+                    "module-action-confirmation-service"
+                  ],
+                  "role": "write",
+                  "description": "Adds the executed action to the conversation."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Third-party assistants (ChatGPT, Claude)",
+                  "type": "channel-consumer",
+                  "interface": "Acrobat app in an assistant",
+                  "description": "Adobe states that Acrobat capabilities are extended to these platforms; the interface is not modelled in detail.",
+                  "moduleId": "module-pdf-action-api"
+                }
+              ]
+            },
+            {
+              "id": "dcex",
+              "name": "Express Premium Creation in Acrobat",
+              "type": "integration",
+              "status": "invest",
+              "description": "Creates presentations, podcasts, restyled and translated files from documents. Uses Adobe Express Premium, which belongs to adobe-creative-and-content-production; this brick covers only the part built into Acrobat Studio.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-creation-launcher",
+                      "name": "Creation Launcher",
+                      "type": "web-component",
+                      "description": "Offers presentation, podcast, stylise, translate and image actions for the current file or space.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-presentation-composer",
+                            "type": "uses",
+                            "description": "Starts a deck."
+                          },
+                          {
+                            "moduleId": "module-podcast-generator",
+                            "type": "uses",
+                            "description": "Starts a podcast."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration without own durable state.",
+                  "modules": [
+                    {
+                      "id": "module-presentation-composer",
+                      "name": "Presentation Composer",
+                      "type": "stateless-service",
+                      "description": "Combines generated outline, images and an Express layout."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-podcast-generator",
+                      "name": "Podcast Generator",
+                      "type": "service",
+                      "description": "Writes a script, requests voices and joins audio segments."
+                    },
+                    {
+                      "id": "module-creation-library",
+                      "name": "Creation Library",
+                      "type": "stateful-service",
+                      "description": "Stores outputs in the chat history or in the space when saved."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-express-handoff-adapter",
+                      "name": "Express Handoff Adapter",
+                      "type": "integration",
+                      "description": "Opens files in Express and returns the exported PDF or image."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcgn",
+                  "moduleId": "module-document-inference-api",
+                  "sourceModuleId": "module-presentation-composer",
+                  "type": "uses",
+                  "description": "Generates outline and text from extracted content."
+                },
+                {
+                  "targetBrickId": "dcsp",
+                  "moduleId": "module-space-content-service",
+                  "sourceModuleId": "module-creation-library",
+                  "type": "uses",
+                  "description": "Saves a creation to the space."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-generated-creation",
+                  "moduleIds": [
+                    "module-creation-library",
+                    "module-podcast-generator"
+                  ],
+                  "role": "own",
+                  "description": "Owns scripts, audio and decks made in Acrobat."
+                },
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-express-handoff-adapter"
+                  ],
+                  "role": "read",
+                  "description": "Passes a copy to Express; the original is unchanged."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Adobe Express (adobe-creative-and-content-production)",
+                  "type": "business-application",
+                  "interface": "Import, content fitting and export",
+                  "description": "Layouts, templates, brand kits and translation.",
+                  "sourceModuleId": "module-express-handoff-adapter"
+                },
+                {
+                  "system": "Adobe Firefly (adobe-creative-and-content-production)",
+                  "type": "ai",
+                  "interface": "Image generation",
+                  "description": "Images for slides; Adobe documents Google Gemini as the partner model for this feature.",
+                  "sourceModuleId": "module-presentation-composer"
+                },
+                {
+                  "system": "Google Chirp text-to-speech",
+                  "type": "ai",
+                  "interface": "Speech synthesis API",
+                  "description": "Voices for podcasts.",
+                  "sourceModuleId": "module-podcast-generator"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "AI Foundation",
+          "description": "Shared extraction, model access and attribution.",
+          "bricks": [
+            {
+              "id": "dcgn",
+              "name": "Acrobat Generative AI Service",
+              "type": "service",
+              "status": "invest",
+              "description": "Shared service behind AI Assistant and PDF Spaces: extracts document content, caches it, prepares prompts for the language model and attaches source attributions. Component name and data flow are published in Adobe's Acrobat Studio security overview; the module split is inferred.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-document-inference-api",
+                      "name": "Document Inference API",
+                      "type": "api",
+                      "description": "Accepts questions, summaries and generation requests with a session key.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-prompt-orchestrator",
+                            "type": "uses",
+                            "description": "Passes the authorised request on."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration without own durable state.",
+                  "modules": [
+                    {
+                      "id": "module-prompt-orchestrator",
+                      "name": "Prompt Orchestrator",
+                      "type": "stateless-service",
+                      "description": "Selects relevant passages and builds the model request.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-extracted-content-cache",
+                            "type": "uses",
+                            "description": "Reads cached passages."
+                          },
+                          {
+                            "moduleId": "module-attribution-service",
+                            "type": "uses",
+                            "description": "Requests source links for the answer."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-content-extraction-service",
+                      "name": "Content Extraction Service",
+                      "type": "service",
+                      "description": "Extracts text, layout and structure from supported files."
+                    },
+                    {
+                      "id": "module-extracted-content-cache",
+                      "name": "Extracted Content Cache",
+                      "type": "stateful-service",
+                      "description": "Keeps extracted content for 12 hours for AI Assistant and in encrypted storage for PDF Spaces."
+                    },
+                    {
+                      "id": "module-attribution-service",
+                      "name": "Attribution Service",
+                      "type": "service",
+                      "description": "Links parts of an answer to passages in the source file."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-language-model-adapter",
+                      "name": "Language Model Adapter",
+                      "type": "integration",
+                      "description": "Sends requests to the model provider and normalises responses."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-document-inference-api",
+                  "type": "uses",
+                  "description": "Rejects users without the AI entitlement."
+                },
+                {
+                  "targetBrickId": "dccv",
+                  "moduleId": "module-ocr-engine",
+                  "sourceModuleId": "module-content-extraction-service",
+                  "type": "uses",
+                  "description": "Reads text from scanned pages."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-extracted-content",
+                  "moduleIds": [
+                    "module-content-extraction-service",
+                    "module-extracted-content-cache"
+                  ],
+                  "role": "own",
+                  "description": "Creates, caches and archives extracted content."
+                },
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-content-extraction-service"
+                  ],
+                  "role": "read",
+                  "description": "Reads only files the user selected."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Microsoft Azure OpenAI",
+                  "type": "ai",
+                  "interface": "Model inference API",
+                  "description": "Generates answers, summaries and suggested prompts; Adobe states that logging and abuse monitoring are disabled.",
+                  "sourceModuleId": "module-language-model-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agreements",
+      "description": "Acrobat Sign from draft to evidence.",
+      "subGroups": [
+        {
+          "name": "Prepare and Send",
+          "description": "Compose one agreement or thousands.",
+          "bricks": [
+            {
+              "id": "dcag",
+              "name": "Agreement Composition and Sending",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Turns a document into an agreement: recipients, roles, order, authentication, deadline and message, then sends the request.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-composer",
+                      "name": "Agreement Composer",
+                      "type": "web-component",
+                      "description": "Collects files, recipients, roles, order and options.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-agreement-creation-api",
+                            "type": "uses",
+                            "description": "Submits the draft."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mobile-agreement-sender",
+                      "name": "Mobile Agreement Sender",
+                      "type": "mobile-component",
+                      "description": "Sends from a phone with a stored template."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-creation-api",
+                      "name": "Agreement Creation API",
+                      "type": "api",
+                      "description": "Creates drafts and agreements for the web app, connectors and API clients."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-event-queue",
+                      "name": "Agreement Event Queue",
+                      "type": "message-queue",
+                      "description": "Distributes state changes to notifications, audit and connectors."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-lifecycle-service",
+                      "name": "Agreement Lifecycle Service",
+                      "type": "stateful-service",
+                      "description": "Owns agreement state from draft to completed, declined, cancelled or expired.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-agreement-event-queue",
+                            "type": "uses",
+                            "description": "Publishes each state change."
+                          },
+                          {
+                            "moduleId": "module-recipient-routing-service",
+                            "type": "uses",
+                            "description": "Asks for the next participant."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-recipient-routing-service",
+                      "name": "Recipient Routing Service",
+                      "type": "service",
+                      "description": "Decides who acts next for sequential, parallel and mixed order."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcfa",
+                  "moduleId": "module-library-template-service",
+                  "sourceModuleId": "module-agreement-composer",
+                  "type": "uses",
+                  "description": "Loads an approved template."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-audit-event-recorder",
+                  "sourceModuleId": "module-agreement-lifecycle-service",
+                  "type": "uses",
+                  "description": "Records creation and sending."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-agreement-creation-api",
+                  "type": "uses",
+                  "description": "Checks sending rights and group."
+                },
+                {
+                  "targetBrickId": "dctr",
+                  "moduleId": "module-notification-service",
+                  "sourceModuleId": "module-recipient-routing-service",
+                  "type": "uses",
+                  "description": "Notifies the next recipient."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-agreement-lifecycle-service",
+                    "module-agreement-creation-api"
+                  ],
+                  "role": "own",
+                  "description": "Owns files, recipients and state."
+                },
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-agreement-composer"
+                  ],
+                  "role": "read",
+                  "description": "Takes the source document."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Customer applications",
+                  "type": "api-consumer",
+                  "interface": "Agreement creation through the Sign API",
+                  "description": "Portals and back-office systems create agreements.",
+                  "moduleId": "module-agreement-creation-api"
+                }
+              ]
+            },
+            {
+              "id": "dcfa",
+              "name": "Field Authoring and Library Templates",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Places signature, text, date, payment and conditional fields and saves approved documents or field layers as reusable templates.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-field-authoring-canvas",
+                      "name": "Field Authoring Canvas",
+                      "type": "web-component",
+                      "description": "Places and assigns fields to recipients.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-field-rule-service",
+                            "type": "uses",
+                            "description": "Edits rules."
+                          },
+                          {
+                            "moduleId": "module-library-template-service",
+                            "type": "uses",
+                            "description": "Saves a template."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-text-tag-parser",
+                      "name": "Text Tag Parser",
+                      "type": "service",
+                      "description": "Turns tags written in a Word or PDF file into fields."
+                    },
+                    {
+                      "id": "module-field-rule-service",
+                      "name": "Field Rule Service",
+                      "type": "service",
+                      "description": "Validation, masking, calculation and conditions."
+                    },
+                    {
+                      "id": "module-library-template-service",
+                      "name": "Library Template Service",
+                      "type": "stateful-service",
+                      "description": "Stores templates with owner, sharing scope and status."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcrv",
+                  "moduleId": "module-pdf-viewer",
+                  "sourceModuleId": "module-field-authoring-canvas",
+                  "type": "uses",
+                  "description": "Shows the page behind the fields."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-group-policy-service",
+                  "sourceModuleId": "module-library-template-service",
+                  "type": "uses",
+                  "description": "Limits sharing to a group or account."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-library-template",
+                  "moduleIds": [
+                    "module-library-template-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns template files and field layers."
+                },
+                {
+                  "assetId": "dc-agreement-field-data",
+                  "moduleIds": [
+                    "module-field-rule-service"
+                  ],
+                  "role": "read",
+                  "description": "Uses field definitions to validate values."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcwf",
+              "name": "Custom Workflow Designer",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Lets an administrator predefine documents, participants, order, instructions and deadlines, so senders fill in a short form instead of composing an agreement.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-workflow-designer-canvas",
+                      "name": "Workflow Designer Canvas",
+                      "type": "web-component",
+                      "description": "Draws steps and sets participant roles."
+                    },
+                    {
+                      "id": "module-workflow-send-form",
+                      "name": "Workflow Send Form",
+                      "type": "web-component",
+                      "description": "Shows senders only the inputs the workflow needs.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-workflow-engine",
+                            "type": "uses",
+                            "description": "Submits sender inputs."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration without own durable state.",
+                  "modules": [
+                    {
+                      "id": "module-workflow-engine",
+                      "name": "Workflow Engine",
+                      "type": "stateless-service",
+                      "description": "Evaluates preconditions and starts the next step."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-workflow-definition-service",
+                      "name": "Workflow Definition Service",
+                      "type": "stateful-service",
+                      "description": "Stores versions and who may start them."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-creation-api",
+                  "sourceModuleId": "module-workflow-engine",
+                  "type": "uses",
+                  "description": "Creates an agreement from the definition."
+                },
+                {
+                  "targetBrickId": "dcfa",
+                  "moduleId": "module-library-template-service",
+                  "sourceModuleId": "module-workflow-designer-canvas",
+                  "type": "uses",
+                  "description": "Attaches required templates."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-group-policy-service",
+                  "sourceModuleId": "module-workflow-definition-service",
+                  "type": "uses",
+                  "description": "Publishes to selected groups."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-workflow-definition",
+                  "moduleIds": [
+                    "module-workflow-definition-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns versions and permissions."
+                },
+                {
+                  "assetId": "dc-library-template",
+                  "moduleIds": [
+                    "module-workflow-engine"
+                  ],
+                  "role": "read",
+                  "description": "Loads the document set."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcbk",
+              "name": "Bulk Send and Web Forms",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Creates one individual agreement per row of a recipient file, or per visitor who completes a published form.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-bulk-recipient-loader",
+                      "name": "Bulk Recipient Loader",
+                      "type": "web-component",
+                      "description": "Uploads and checks a recipient file and maps columns to fields.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-bulk-batch-service",
+                            "type": "uses",
+                            "description": "Creates the batch."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-web-form-publisher",
+                      "name": "Web Form Publisher",
+                      "type": "web-component",
+                      "description": "Publishes a signable form by link or embed code and can switch it off."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-bulk-fan-out-worker",
+                      "name": "Bulk Fan-out Worker",
+                      "type": "message-consumer",
+                      "description": "Creates child agreements and reports failed rows."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-bulk-batch-service",
+                      "name": "Bulk Batch Service",
+                      "type": "stateful-service",
+                      "description": "Tracks the batch and its child agreements.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-bulk-fan-out-worker",
+                            "type": "uses",
+                            "description": "Releases rows for processing."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-web-form-verification-service",
+                      "name": "Web Form Verification Service",
+                      "type": "service",
+                      "description": "Verifies the visitor's email before the agreement counts."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-creation-api",
+                  "sourceModuleId": "module-bulk-fan-out-worker",
+                  "type": "uses",
+                  "description": "Creates one agreement per recipient."
+                },
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-creation-api",
+                  "sourceModuleId": "module-web-form-verification-service",
+                  "type": "uses",
+                  "description": "Creates an agreement after verification."
+                },
+                {
+                  "targetBrickId": "dcfa",
+                  "moduleId": "module-library-template-service",
+                  "sourceModuleId": "module-bulk-recipient-loader",
+                  "type": "uses",
+                  "description": "Uses a template as the base document."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-usage-metering-service",
+                  "sourceModuleId": "module-bulk-batch-service",
+                  "type": "uses",
+                  "description": "Checks volume before the batch starts."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-bulk-batch-and-web-form",
+                  "moduleIds": [
+                    "module-bulk-batch-service",
+                    "module-web-form-publisher"
+                  ],
+                  "role": "own",
+                  "description": "Owns batches and form definitions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Customer websites",
+                  "type": "channel-consumer",
+                  "interface": "Link or embedded form",
+                  "description": "Visitors start the agreement themselves.",
+                  "moduleId": "module-web-form-publisher"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Identify and Sign",
+          "description": "Confirm the person and apply the right kind of signature.",
+          "bricks": [
+            {
+              "id": "dcsg",
+              "name": "Signer Experience",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Browser and mobile page on which a recipient reads, completes, signs, declines or delegates without installing software.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-signing-page",
+                      "name": "Signing Page",
+                      "type": "web-component",
+                      "description": "Guides through required fields and captures the signature.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-signing-session-bff",
+                            "type": "uses",
+                            "description": "Opens the session."
+                          },
+                          {
+                            "moduleId": "module-consent-and-signature-service",
+                            "type": "uses",
+                            "description": "Submits the signature."
+                          },
+                          {
+                            "moduleId": "module-decline-and-delegate-service",
+                            "type": "uses",
+                            "description": "Submits a decline or a new signatory."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mobile-signing-page",
+                      "name": "Mobile Signing Page",
+                      "type": "mobile-component",
+                      "description": "Touch layout with drawn, typed or image signature."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-signing-session-bff",
+                      "name": "Signing Session BFF",
+                      "type": "bff",
+                      "description": "Loads agreement, language and identity requirements for one recipient."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-consent-and-signature-service",
+                      "name": "Consent and Signature Service",
+                      "type": "service",
+                      "description": "Records consent, the signing action and reason."
+                    },
+                    {
+                      "id": "module-decline-and-delegate-service",
+                      "name": "Decline and Delegate Service",
+                      "type": "service",
+                      "description": "Ends or passes on the request with a reason."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcid",
+                  "moduleId": "module-identity-challenge-service",
+                  "sourceModuleId": "module-signing-session-bff",
+                  "type": "uses",
+                  "description": "Requires the identity step before access."
+                },
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-lifecycle-service",
+                  "sourceModuleId": "module-consent-and-signature-service",
+                  "type": "uses",
+                  "description": "Reports the completed action."
+                },
+                {
+                  "targetBrickId": "dcds",
+                  "moduleId": "module-remote-signature-service",
+                  "sourceModuleId": "module-consent-and-signature-service",
+                  "type": "uses",
+                  "description": "Starts certificate-based signing when required."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-audit-event-recorder",
+                  "sourceModuleId": "module-consent-and-signature-service",
+                  "type": "uses",
+                  "description": "Records view, consent and signature."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-agreement-field-data",
+                  "moduleIds": [
+                    "module-consent-and-signature-service"
+                  ],
+                  "role": "own",
+                  "description": "Stores values entered by recipients."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-signing-session-bff"
+                  ],
+                  "role": "read",
+                  "description": "Loads content for the authorised recipient."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Recipient browsers",
+                  "type": "channel-consumer",
+                  "interface": "Signing link",
+                  "description": "Recipients reach the page from an email, message or embedded view.",
+                  "moduleId": "module-signing-page"
+                }
+              ]
+            },
+            {
+              "id": "dcid",
+              "name": "Signer Identity Verification",
+              "type": "integration",
+              "status": "invest",
+              "description": "Applies the identity check the sender chose: email access, password, SMS code, knowledge-based questions, government ID with selfie, or an external identity provider.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-identity-step-page",
+                      "name": "Identity Step Page",
+                      "type": "web-component",
+                      "description": "Explains and runs the chosen check.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-identity-challenge-service",
+                            "type": "uses",
+                            "description": "Submits the answer or code."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration without own durable state.",
+                  "modules": [
+                    {
+                      "id": "module-identity-challenge-service",
+                      "name": "Identity Challenge Service",
+                      "type": "stateless-service",
+                      "description": "Chooses the check, counts attempts and locks or releases access.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-identity-gateway-adapter",
+                            "type": "uses",
+                            "description": "Starts an external check."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-identity-evidence-service",
+                      "name": "Identity Evidence Service",
+                      "type": "stateful-service",
+                      "description": "Stores result, method and time rather than more ID detail than needed."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-identity-gateway-adapter",
+                      "name": "Digital Identity Gateway Adapter",
+                      "type": "integration",
+                      "description": "Redirects to external providers and receives the verified result."
+                    },
+                    {
+                      "id": "module-phone-and-kba-adapter",
+                      "name": "Phone and KBA Adapter",
+                      "type": "integration",
+                      "description": "Sends codes and runs knowledge-based questions."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dccp",
+                  "moduleId": "module-signature-policy-service",
+                  "sourceModuleId": "module-identity-challenge-service",
+                  "type": "uses",
+                  "description": "Reads the methods allowed for the group."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-audit-event-recorder",
+                  "sourceModuleId": "module-identity-evidence-service",
+                  "type": "uses",
+                  "description": "Adds the method and outcome to the audit trail."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-signer-identity-evidence",
+                  "moduleIds": [
+                    "module-identity-evidence-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns method, outcome and reference."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Digital identity providers and eID schemes",
+                  "type": "identity",
+                  "interface": "Digital Identity Gateway",
+                  "description": "Verify identity with government eID or bank identity.",
+                  "sourceModuleId": "module-identity-gateway-adapter"
+                },
+                {
+                  "system": "SMS, voice and KBA providers",
+                  "type": "identity",
+                  "interface": "Verification API",
+                  "description": "Deliver codes and question sets.",
+                  "sourceModuleId": "module-phone-and-kba-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcds",
+              "name": "Digital Signatures, Seals and Timestamps",
+              "type": "integration",
+              "status": "invest",
+              "description": "Applies certificate-based signatures through a trust service provider chosen by the customer, for advanced and qualified levels, and adds timestamps for long-term validity.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-certificate-chooser",
+                      "name": "Certificate Chooser",
+                      "type": "web-component",
+                      "description": "Lets the signer select provider and certificate.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-csc-provider-adapter",
+                            "type": "uses",
+                            "description": "Lists the signer's certificates."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-remote-signature-service",
+                      "name": "Remote Signature Service",
+                      "type": "service",
+                      "description": "Prepares the document hash, obtains the signature and embeds it in the PDF.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-timestamp-adapter",
+                            "type": "uses",
+                            "description": "Adds a timestamp after signing."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-signature-validation-service",
+                      "name": "Signature Validation Service",
+                      "type": "service",
+                      "description": "Checks certificate chain, revocation and integrity."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-csc-provider-adapter",
+                      "name": "CSC Provider Adapter",
+                      "type": "integration",
+                      "description": "Connects to trust service providers over the Cloud Signature Consortium standard."
+                    },
+                    {
+                      "id": "module-timestamp-adapter",
+                      "name": "Timestamp Adapter",
+                      "type": "integration",
+                      "description": "Requests trusted or qualified timestamps."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dccp",
+                  "moduleId": "module-signature-policy-service",
+                  "sourceModuleId": "module-remote-signature-service",
+                  "type": "uses",
+                  "description": "Reads permitted providers and levels."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-certified-document-service",
+                  "sourceModuleId": "module-signature-validation-service",
+                  "type": "uses",
+                  "description": "Supplies validation results with the final file."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-signature-certificate-evidence",
+                  "moduleIds": [
+                    "module-remote-signature-service",
+                    "module-signature-validation-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns signature, certificate reference and timestamp."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-remote-signature-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Embeds the signature in the agreement PDF."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Trust service providers",
+                  "type": "trust-service",
+                  "interface": "Cloud Signature Consortium API",
+                  "description": "Issue certificates and create remote signatures; Adobe does not sell certificate-based IDs itself.",
+                  "sourceModuleId": "module-csc-provider-adapter"
+                },
+                {
+                  "system": "Timestamp authorities",
+                  "type": "trust-service",
+                  "interface": "Timestamp request",
+                  "description": "Provide proof of time.",
+                  "sourceModuleId": "module-timestamp-adapter"
+                },
+                {
+                  "system": "EU Trusted Lists",
+                  "type": "reference-data",
+                  "interface": "Trusted list",
+                  "description": "Show which providers are qualified.",
+                  "sourceModuleId": "module-signature-validation-service"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Track and Prove",
+          "description": "Follow progress and keep evidence.",
+          "bricks": [
+            {
+              "id": "dctr",
+              "name": "Agreement Tracking and Reporting",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Shows who has an agreement, sends notifications and reminders, and reports volume, duration and collected form data.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-agreement-manage-page",
+                      "name": "Agreement Manage Page",
+                      "type": "web-component",
+                      "description": "Lists agreements by status with activity and actions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-notification-service",
+                            "type": "uses",
+                            "description": "Sends a manual reminder."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-agreement-report-builder",
+                      "name": "Agreement Report Builder",
+                      "type": "web-component",
+                      "description": "Charts and exports by group, sender, workflow and period.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-agreement-report-store",
+                            "type": "uses",
+                            "description": "Queries aggregates."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-reminder-scheduler",
+                      "name": "Reminder Scheduler",
+                      "type": "daemon",
+                      "description": "Sends reminders and closes expired agreements."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-notification-service",
+                      "name": "Notification Service",
+                      "type": "service",
+                      "description": "Sends requests, completions and exception messages by email."
+                    },
+                    {
+                      "id": "module-agreement-report-store",
+                      "name": "Agreement Report Store",
+                      "type": "stateful-service",
+                      "description": "Aggregates events for reporting."
+                    },
+                    {
+                      "id": "module-form-data-export",
+                      "name": "Form Data Export",
+                      "type": "service",
+                      "description": "Writes collected field values to CSV."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-lifecycle-service",
+                  "sourceModuleId": "module-agreement-manage-page",
+                  "type": "uses",
+                  "description": "Reads status and submits cancel or replace actions."
+                },
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-lifecycle-service",
+                  "sourceModuleId": "module-reminder-scheduler",
+                  "type": "uses",
+                  "description": "Finds waiting and expired agreements."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-agreement-manage-page",
+                    "module-agreement-report-store"
+                  ],
+                  "role": "read",
+                  "description": "Reads state and timing."
+                },
+                {
+                  "assetId": "dc-agreement-field-data",
+                  "moduleIds": [
+                    "module-form-data-export"
+                  ],
+                  "role": "read",
+                  "description": "Exports values."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Email delivery infrastructure",
+                  "type": "channel",
+                  "interface": "Authenticated email",
+                  "description": "Delivers requests with DKIM, DMARC and SPF.",
+                  "sourceModuleId": "module-notification-service"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcau",
+              "name": "Audit Trail and Certified Evidence",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Records each event in order, builds the audit report and certifies the final PDF and report so later changes are visible.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-evidence-retrieval-api",
+                      "name": "Evidence Retrieval API",
+                      "type": "api",
+                      "description": "Returns the signed PDF and audit report for authorised users and systems."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-audit-event-recorder",
+                      "name": "Audit Event Recorder",
+                      "type": "message-consumer",
+                      "description": "Appends time-stamped events from sending to completion.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-audit-trail-store",
+                            "type": "uses",
+                            "description": "Appends events."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-audit-trail-store",
+                      "name": "Audit Trail Store",
+                      "type": "stateful-service",
+                      "description": "Keeps the sequence of events per transaction ID."
+                    },
+                    {
+                      "id": "module-audit-report-builder",
+                      "name": "Audit Report Builder",
+                      "type": "service",
+                      "description": "Creates a PDF with people, times, methods and reasons.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-audit-trail-store",
+                            "type": "uses",
+                            "description": "Reads the sequence."
+                          },
+                          {
+                            "moduleId": "module-certified-document-service",
+                            "type": "uses",
+                            "description": "Has the report certified."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-certified-document-service",
+                      "name": "Certified Document Service",
+                      "type": "service",
+                      "description": "Applies Adobe's certification signature to agreement and report."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dccp",
+                  "moduleId": "module-retention-rule-service",
+                  "sourceModuleId": "module-evidence-retrieval-api",
+                  "type": "uses",
+                  "description": "Checks whether the record still exists and may be released."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-audit-trail-and-report",
+                  "moduleIds": [
+                    "module-audit-trail-store",
+                    "module-audit-report-builder"
+                  ],
+                  "role": "own",
+                  "description": "Owns events and reports."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-certified-document-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Certifies the final file."
+                },
+                {
+                  "assetId": "dc-signer-identity-evidence",
+                  "moduleIds": [
+                    "module-audit-report-builder"
+                  ],
+                  "role": "read",
+                  "description": "Shows the identity method."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Records and archive systems",
+                  "type": "api-consumer",
+                  "interface": "Download of agreement and audit report",
+                  "description": "Keep the final evidence in the customer's system of record.",
+                  "moduleId": "module-evidence-retrieval-api"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Integration and Enterprise Control",
+      "description": "Access from other systems, and control over users, storage and policy.",
+      "subGroups": [
+        {
+          "name": "Integrations and APIs",
+          "description": "Packaged connectors and developer services.",
+          "bricks": [
+            {
+              "id": "dcin",
+              "name": "Business Application Connectors",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Packaged connections that start document and signing work inside Microsoft 365, Salesforce, Workday and other applications and bring status and files back.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-embedded-send-panel",
+                      "name": "Embedded Send Panel",
+                      "type": "web-component",
+                      "description": "Sending and status panel inside Office, CRM or HR screens.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-connector-configuration-service",
+                            "type": "uses",
+                            "description": "Reads field mapping."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-record-writeback-worker",
+                      "name": "Record Write-back Worker",
+                      "type": "message-consumer",
+                      "description": "Updates the business record and attaches the signed file."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-connector-configuration-service",
+                      "name": "Connector Configuration Service",
+                      "type": "stateful-service",
+                      "description": "Stores mapping, triggers and service accounts per connection."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-microsoft-365-connector",
+                      "name": "Microsoft 365 Connector",
+                      "type": "integration",
+                      "description": "PDF and signing actions in Word, Outlook, PowerPoint, Teams and SharePoint."
+                    },
+                    {
+                      "id": "module-salesforce-connector",
+                      "name": "Salesforce Connector",
+                      "type": "integration",
+                      "description": "Generates documents from records and sends and tracks agreements."
+                    },
+                    {
+                      "id": "module-workday-connector",
+                      "name": "Workday Connector",
+                      "type": "integration",
+                      "description": "Adds signing steps to the Workday business process framework."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-creation-api",
+                  "sourceModuleId": "module-embedded-send-panel",
+                  "type": "uses",
+                  "description": "Creates the agreement from the record."
+                },
+                {
+                  "targetBrickId": "dcsa",
+                  "moduleId": "module-webhook-dispatcher",
+                  "sourceModuleId": "module-record-writeback-worker",
+                  "type": "uses",
+                  "description": "Receives agreement events."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-evidence-retrieval-api",
+                  "sourceModuleId": "module-record-writeback-worker",
+                  "type": "uses",
+                  "description": "Fetches the signed file and report."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-connector-credential",
+                  "moduleIds": [
+                    "module-connector-configuration-service"
+                  ],
+                  "role": "read",
+                  "description": "Uses the approved account and scopes."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-record-writeback-worker"
+                  ],
+                  "role": "read",
+                  "description": "Copies status and file."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Microsoft 365, SharePoint and Teams",
+                  "type": "business-application",
+                  "interface": "Add-ins and connectors",
+                  "description": "Hosts document and signing actions.",
+                  "sourceModuleId": "module-microsoft-365-connector"
+                },
+                {
+                  "system": "Salesforce",
+                  "type": "business-application",
+                  "interface": "Managed package",
+                  "description": "Supplies record data and shows status.",
+                  "sourceModuleId": "module-salesforce-connector"
+                },
+                {
+                  "system": "Workday",
+                  "type": "business-application",
+                  "interface": "Business process step",
+                  "description": "Starts signing for HR documents.",
+                  "sourceModuleId": "module-workday-connector"
+                },
+                {
+                  "system": "Other packaged integrations (ServiceNow, SAP Ariba, Veeva, Icertis)",
+                  "type": "business-application",
+                  "interface": "Partner connectors",
+                  "description": "Adobe lists further integrations for procurement, service and contract systems.",
+                  "sourceModuleId": "module-connector-configuration-service"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcsa",
+              "name": "Acrobat Sign API and Webhooks",
+              "type": "service",
+              "status": "sustaining",
+              "description": "REST resources to create, send, embed and retrieve agreements, and HTTPS events that tell applications what changed.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-sign-rest-api",
+                      "name": "Sign REST API",
+                      "type": "api",
+                      "description": "Agreements, users, library documents, web forms, bulk sends and audit reports."
+                    },
+                    {
+                      "id": "module-embedded-signing-view",
+                      "name": "Embedded Signing View",
+                      "type": "bff",
+                      "description": "Short-lived sending or signing view for use inside another application."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-webhook-dispatcher",
+                      "name": "Webhook Dispatcher",
+                      "type": "message-consumer",
+                      "description": "Posts events, retries and reports failures.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-webhook-subscription-service",
+                            "type": "uses",
+                            "description": "Finds subscribers for an event."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-webhook-subscription-service",
+                      "name": "Webhook Subscription Service",
+                      "type": "stateful-service",
+                      "description": "Stores event choice, scope and target URL."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-creation-api",
+                  "sourceModuleId": "module-sign-rest-api",
+                  "type": "uses",
+                  "description": "Creates and controls agreements."
+                },
+                {
+                  "targetBrickId": "dcsg",
+                  "moduleId": "module-signing-session-bff",
+                  "sourceModuleId": "module-embedded-signing-view",
+                  "type": "uses",
+                  "description": "Opens a recipient session."
+                },
+                {
+                  "targetBrickId": "dcau",
+                  "moduleId": "module-evidence-retrieval-api",
+                  "sourceModuleId": "module-sign-rest-api",
+                  "type": "uses",
+                  "description": "Returns files and audit report."
+                },
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-event-queue",
+                  "sourceModuleId": "module-webhook-dispatcher",
+                  "type": "uses",
+                  "description": "Reads state changes."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-connector-credential",
+                  "moduleIds": [
+                    "module-webhook-subscription-service",
+                    "module-sign-rest-api"
+                  ],
+                  "role": "own",
+                  "description": "Owns application registration, scopes and webhook targets."
+                },
+                {
+                  "assetId": "dc-usage-ledger",
+                  "moduleIds": [
+                    "module-sign-rest-api"
+                  ],
+                  "role": "write",
+                  "description": "Adds API-created transactions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Customer and partner applications",
+                  "type": "api-consumer",
+                  "interface": "REST API",
+                  "description": "Build signing into own products.",
+                  "moduleId": "module-sign-rest-api"
+                },
+                {
+                  "system": "Customer event endpoints",
+                  "type": "event-consumer",
+                  "interface": "HTTPS POST",
+                  "description": "Must answer within the documented five seconds and tolerate duplicates.",
+                  "moduleId": "module-webhook-dispatcher"
+                }
+              ]
+            },
+            {
+              "id": "dcps",
+              "name": "Acrobat Services APIs",
+              "type": "service",
+              "status": "invest",
+              "description": "Developer APIs for PDF creation, conversion, OCR, extraction to JSON or Markdown, document generation, auto-tagging, electronic seals and an embeddable viewer.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-embed-viewer",
+                      "name": "PDF Embed Viewer",
+                      "type": "web-component",
+                      "description": "JavaScript viewer for web pages with commenting options and events."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-pdf-operations-api",
+                      "name": "PDF Operations API",
+                      "type": "api",
+                      "description": "Accepts jobs for create, export, combine, OCR, protect, tag and other operations.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-operation-job-queue",
+                            "type": "uses",
+                            "description": "Queues accepted jobs."
+                          },
+                          {
+                            "moduleId": "module-content-extract-service",
+                            "type": "uses",
+                            "description": "Runs extraction."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Asynchronous processing.",
+                  "modules": [
+                    {
+                      "id": "module-operation-job-queue",
+                      "name": "Operation Job Queue",
+                      "type": "message-queue",
+                      "description": "Holds jobs per client within rate limits."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-document-generation-service",
+                      "name": "Document Generation Service",
+                      "type": "service",
+                      "description": "Merges JSON data into tagged Word templates."
+                    },
+                    {
+                      "id": "module-content-extract-service",
+                      "name": "Content Extract Service",
+                      "type": "service",
+                      "description": "Returns text, tables and figures as JSON or Markdown."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-electronic-seal-adapter",
+                      "name": "Electronic Seal Adapter",
+                      "type": "integration",
+                      "description": "Applies an organisation certificate held by a trust service provider."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dccv",
+                  "moduleId": "module-conversion-job-queue",
+                  "sourceModuleId": "module-pdf-operations-api",
+                  "type": "uses",
+                  "description": "Runs conversion and OCR."
+                },
+                {
+                  "targetBrickId": "dcac",
+                  "moduleId": "module-auto-tag-worker",
+                  "sourceModuleId": "module-pdf-operations-api",
+                  "type": "uses",
+                  "description": "Runs tagging and checks."
+                },
+                {
+                  "targetBrickId": "dced",
+                  "moduleId": "module-pdf-edit-engine",
+                  "sourceModuleId": "module-pdf-operations-api",
+                  "type": "uses",
+                  "description": "Runs page operations."
+                },
+                {
+                  "targetBrickId": "dcrd",
+                  "moduleId": "module-file-encryption-service",
+                  "sourceModuleId": "module-pdf-operations-api",
+                  "type": "uses",
+                  "description": "Sets or removes passwords."
+                },
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-usage-metering-service",
+                  "sourceModuleId": "module-pdf-operations-api",
+                  "type": "uses",
+                  "description": "Counts document transactions."
+                },
+                {
+                  "targetBrickId": "dcds",
+                  "moduleId": "module-csc-provider-adapter",
+                  "sourceModuleId": "module-electronic-seal-adapter",
+                  "type": "uses",
+                  "description": "Uses the same provider standard for seals."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-pdf-operations-api",
+                    "module-document-generation-service",
+                    "module-content-extract-service"
+                  ],
+                  "role": "read-write",
+                  "description": "Processes files supplied by the client."
+                },
+                {
+                  "assetId": "dc-usage-ledger",
+                  "moduleIds": [
+                    "module-pdf-operations-api"
+                  ],
+                  "role": "write",
+                  "description": "Records document transactions."
+                },
+                {
+                  "assetId": "dc-signature-certificate-evidence",
+                  "moduleIds": [
+                    "module-electronic-seal-adapter"
+                  ],
+                  "role": "write",
+                  "description": "Adds organisation seal evidence."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Developer applications and Power Automate flows",
+                  "type": "api-consumer",
+                  "interface": "REST, SDKs and connector",
+                  "description": "Automate document processing.",
+                  "moduleId": "module-pdf-operations-api"
+                },
+                {
+                  "system": "Customer websites",
+                  "type": "channel-consumer",
+                  "interface": "JavaScript embed",
+                  "description": "Show PDFs inside a page.",
+                  "moduleId": "module-pdf-embed-viewer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Platform and Governance",
+          "description": "Entitlements, storage and policy.",
+          "bricks": [
+            {
+              "id": "dcad",
+              "name": "Administration, Entitlements and Usage",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Assigns editions and features to users and groups, checks entitlements at sign-in, and reports seats, transactions and credits.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-usage-dashboard",
+                      "name": "Usage Dashboard",
+                      "type": "web-component",
+                      "description": "Active seats, agreement volume, API transactions and credits.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-usage-metering-service",
+                            "type": "uses",
+                            "description": "Reads consumption."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-document-admin-workbench",
+                      "name": "Document Admin Workbench",
+                      "type": "backoffice-interface",
+                      "description": "Product profiles, groups, sending rights and content transfer.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-group-policy-service",
+                            "type": "uses",
+                            "description": "Changes assignments."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-entitlement-check-api",
+                      "name": "Entitlement Check API",
+                      "type": "api",
+                      "description": "Tells each service which features a user may use.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-group-policy-service",
+                            "type": "uses",
+                            "description": "Resolves features."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-group-policy-service",
+                      "name": "Group Policy Service",
+                      "type": "stateful-service",
+                      "description": "Stores groups, roles and feature assignments."
+                    },
+                    {
+                      "id": "module-usage-metering-service",
+                      "name": "Usage Metering Service",
+                      "type": "stateful-service",
+                      "description": "Counts consumption against the contract."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-desktop-packaging-adapter",
+                      "name": "Desktop Packaging Adapter",
+                      "type": "integration",
+                      "description": "Supplies managed installer and update settings."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-user-entitlement",
+                  "moduleIds": [
+                    "module-group-policy-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns profile and group assignments."
+                },
+                {
+                  "assetId": "dc-usage-ledger",
+                  "moduleIds": [
+                    "module-usage-metering-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns consumption records."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Adobe Identity Management Services",
+                  "type": "identity",
+                  "interface": "Authentication token",
+                  "description": "Authenticates users for all Acrobat services; shared Adobe platform, outside this domain.",
+                  "sourceModuleId": "module-entitlement-check-api"
+                },
+                {
+                  "system": "Enterprise directory and single sign-on",
+                  "type": "identity",
+                  "interface": "Directory sync and federation",
+                  "description": "Supplies users and group membership.",
+                  "sourceModuleId": "module-group-policy-service"
+                },
+                {
+                  "system": "Adobe Admin Console",
+                  "type": "business-application",
+                  "interface": "Product profiles",
+                  "description": "Shared Adobe console that hosts licence assignment.",
+                  "sourceModuleId": "module-document-admin-workbench"
+                },
+                {
+                  "system": "Endpoint management tools",
+                  "type": "business-application",
+                  "interface": "Managed packages",
+                  "description": "Install and update the desktop app.",
+                  "sourceModuleId": "module-desktop-packaging-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dcst",
+              "name": "Document Storage and Sharing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Holds cloud files, spaces and links for Acrobat, controls who can open them and shows how recipients engage.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "Screens used by employees, senders or recipients.",
+                  "modules": [
+                    {
+                      "id": "module-acrobat-home",
+                      "name": "Acrobat Home",
+                      "type": "web-component",
+                      "description": "Recent files, shared items, spaces and agreements in one list.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cloud-file-service",
+                            "type": "uses",
+                            "description": "Lists files."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-share-dialog",
+                      "name": "Share Dialog",
+                      "type": "web-component",
+                      "description": "Chooses people, role, expiry and link scope.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-share-link-service",
+                            "type": "uses",
+                            "description": "Creates and revokes links."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-cloud-file-service",
+                      "name": "Cloud File Service",
+                      "type": "stateful-service",
+                      "description": "Stores files in the provisioned region, encrypted at rest."
+                    },
+                    {
+                      "id": "module-share-link-service",
+                      "name": "Share Link Service",
+                      "type": "stateful-service",
+                      "description": "Grants, checks and revokes access."
+                    },
+                    {
+                      "id": "module-engagement-insight-service",
+                      "name": "Engagement Insight Service",
+                      "type": "service",
+                      "description": "Summarises opens and interaction for the sender of a shared space."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Adapters to systems outside this brick.",
+                  "modules": [
+                    {
+                      "id": "module-third-party-storage-adapter",
+                      "name": "Third-party Storage Adapter",
+                      "type": "integration",
+                      "description": "Opens and saves files in OneDrive, Google Drive, Box and Dropbox."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-group-policy-service",
+                  "sourceModuleId": "module-share-dialog",
+                  "type": "uses",
+                  "description": "Offers only the sharing scopes the group permits."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-pdf-document",
+                  "moduleIds": [
+                    "module-cloud-file-service"
+                  ],
+                  "role": "own",
+                  "description": "System of record for cloud-stored files."
+                },
+                {
+                  "assetId": "dc-pdf-space",
+                  "moduleIds": [
+                    "module-share-link-service"
+                  ],
+                  "role": "read",
+                  "description": "Grants access to a whole space."
+                },
+                {
+                  "assetId": "dc-space-engagement",
+                  "moduleIds": [
+                    "module-engagement-insight-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns engagement summaries."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "OneDrive, Google Drive, Box and Dropbox",
+                  "type": "data",
+                  "interface": "Storage connector",
+                  "description": "Customer-chosen storage for source and signed files.",
+                  "sourceModuleId": "module-third-party-storage-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "dccp",
+              "name": "Policy, Retention and Compliance Controls",
+              "type": "service",
+              "status": "invest",
+              "description": "Settings that limit AI features, signature methods, retention and regions, plus the record of which service meets which certification.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs and consoles other parts call.",
+                  "modules": [
+                    {
+                      "id": "module-compliance-settings-console",
+                      "name": "Compliance Settings Console",
+                      "type": "backoffice-interface",
+                      "description": "Edits AI, signature and retention policy with change history.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ai-feature-policy-service",
+                            "type": "uses",
+                            "description": "Changes AI settings."
+                          },
+                          {
+                            "moduleId": "module-retention-rule-service",
+                            "type": "uses",
+                            "description": "Changes retention."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Domain logic and durable records.",
+                  "modules": [
+                    {
+                      "id": "module-ai-feature-policy-service",
+                      "name": "AI Feature Policy Service",
+                      "type": "stateful-service",
+                      "description": "Stores toggles for AI Assistant, cloud chat history, Knowledge Base and its link to PDF Spaces."
+                    },
+                    {
+                      "id": "module-signature-policy-service",
+                      "name": "Signature Policy Service",
+                      "type": "stateful-service",
+                      "description": "Stores permitted identity methods, signature levels and providers."
+                    },
+                    {
+                      "id": "module-retention-rule-service",
+                      "name": "Retention Rule Service",
+                      "type": "stateful-service",
+                      "description": "Deletes agreements and, on a separate period, their audit trail."
+                    },
+                    {
+                      "id": "module-service-assurance-register",
+                      "name": "Service Assurance Register",
+                      "type": "service",
+                      "description": "Maps each service to data location, sub-processors and certification scope."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "dcad",
+                  "moduleId": "module-group-policy-service",
+                  "sourceModuleId": "module-compliance-settings-console",
+                  "type": "uses",
+                  "description": "Applies a setting to a group."
+                },
+                {
+                  "targetBrickId": "dcag",
+                  "moduleId": "module-agreement-lifecycle-service",
+                  "sourceModuleId": "module-retention-rule-service",
+                  "type": "uses",
+                  "description": "Finds completed agreements whose period ended."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "dc-governance-policy",
+                  "moduleIds": [
+                    "module-ai-feature-policy-service",
+                    "module-signature-policy-service",
+                    "module-retention-rule-service"
+                  ],
+                  "role": "own",
+                  "description": "Owns policy settings and history."
+                },
+                {
+                  "assetId": "dc-agreement",
+                  "moduleIds": [
+                    "module-retention-rule-service"
+                  ],
+                  "role": "govern",
+                  "description": "Deletes by rule."
+                },
+                {
+                  "assetId": "dc-audit-trail-and-report",
+                  "moduleIds": [
+                    "module-retention-rule-service"
+                  ],
+                  "role": "govern",
+                  "description": "Applies the separate audit period."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Adobe Trust Center",
+                  "type": "reference-data",
+                  "interface": "Published certifications",
+                  "description": "Source of certification scope per service.",
+                  "sourceModuleId": "module-service-assurance-register"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

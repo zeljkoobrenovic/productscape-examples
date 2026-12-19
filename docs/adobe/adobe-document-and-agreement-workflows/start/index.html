@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Adobe Document and Agreement Workflows</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>Adobe Document and Agreement Workflows</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>Adobe Document and Agreement Workflows</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">Acrobat Studio and Acrobat Sign: create, protect and understand documents with cited AI answers, share knowledge, and take agreements from template to verified signature and audit evidence.</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Overview of Adobe Document and Agreement Workflows. customers: Business Users, Enterprise Control and Integration, Recipients. products: Adobe Acrobat Studio, Adobe Acrobat Pro, Acrobat AI Assistant, PDF Spaces, Adobe Express Premium in Acrobat Studio. building blocks: Agreements, Document Intelligence and Creation, Integration and Enterprise Control, PDF Work. external systems: Business Application, AI models, Identity providers, Sales channels, Trust Service."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Business Users", "items": [{"name": "Document-heavy Knowledge Worker", "link": "../customers/landing_pages/know.html", "icon": "../customers/icons/customer-know-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Analyst, project manager, finance or marketing specialist who reads, edits, combines and sends PDFs most days and is licensed for Acrobat by the employer. Did n"}, {"name": "Legal and Contract Manager", "link": "../customers/landing_pages/lega.html", "icon": "../customers/icons/customer-lega-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "In-house counsel, contract manager or procurement lead who owns the wording, the approval path and the evidential strength of agreements. Often sets which signa"}, {"name": "Sales or HR Agreement Sender", "link": "../customers/landing_pages/send.html", "icon": "../customers/icons/customer-send-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Account executive, recruiter or HR administrator who sends offers, orders and policy acknowledgements, usually from Salesforce, Workday or Microsoft 365. Measur"}]}, {"name": "Recipients", "items": [{"name": "Agreement Signer or Document Recipient", "link": "../customers/landing_pages/cons.html", "icon": "../customers/icons/customer-cons-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Customer, candidate, supplier contact or citizen who receives an agreement, web form or shared PDF Space. Has not bought the product, may use it once, and can a"}]}, {"name": "Enterprise Control and Integration", "items": [{"name": "IT, Identity and Licensing Administrator", "link": "../customers/landing_pages/itad.html", "icon": "../customers/icons/customer-itad-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Runs the Adobe Admin Console, packages the desktop application, connects single sign-on and decides which groups get AI, cloud storage and sending rights. Share"}, {"name": "Security, Privacy and Compliance Lead", "link": "../customers/landing_pages/scgv.html", "icon": "../customers/icons/customer-scgv-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Approves where documents, personal data and signer identity evidence may be processed. Reviews each component separately, because certifications and data locati"}, {"name": "Developer or Integration Engineer", "link": "../customers/landing_pages/devl.html", "icon": "../customers/icons/customer-devl-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Builds portals, back-office processes and connectors that create, extract, seal or send documents through Acrobat Services and the Acrobat Sign API. Works for t"}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "global leader", "items": [{"name": "Docusign", "link": "../competition/landing_pages/docusign.html", "icon": "../competition/logos/docusign.png", "fallback": "../competition/icons/logo.png", "description": "Largest direct rival to Acrobat Sign. Its Intelligent Agreement Management platform extends from signing to agreement data and workflow, which overlaps with Ana"}]}, {"name": "challenger", "items": [{"name": "Foxit", "link": "../competition/landing_pages/foxit.html", "icon": "../competition/logos/foxit.png", "fallback": "../competition/icons/logo.png", "description": "PDF editor with e-signature, AI assistant, redaction and developer APIs. The closest like-for-like replacement for Acrobat Pro plus basic signing."}, {"name": "Nitro", "link": "../competition/landing_pages/nitro.html", "icon": "../competition/logos/nitro.png", "fallback": "../competition/icons/logo.png", "description": "PDF, signing, redaction and document automation sold as a simpler alternative to larger suites."}, {"name": "Dropbox Sign", "link": "../competition/landing_pages/dropbox-sign.html", "icon": "../competition/logos/dropbox-sign.png", "fallback": "../competition/icons/logo.png", "description": "E-signature and signing API for smaller teams and developers, linked with Dropbox storage. Competes for simple agreements and embedded signing."}]}, {"name": "specialist", "items": [{"name": "OneSpan", "link": "../competition/landing_pages/onespan.html", "icon": "../competition/logos/onespan.png", "fallback": "../competition/icons/logo.png", "description": "Security vendor whose OneSpan Sign serves banks and other organisations that need strong identity, white-label signing and deployment choices."}]}, {"name": "platform substitute", "items": [{"name": "Microsoft", "link": "../competition/landing_pages/microsoft.html", "icon": "../competition/logos/microsoft.png", "fallback": "../competition/icons/logo.png", "description": "Microsoft 365 provides Word-to-PDF work, document questions through Copilot and an eSignature service limited to simple electronic signatures. It is also a part"}, {"name": "Google", "link": "../competition/landing_pages/google.html", "icon": "../competition/logos/google.png", "fallback": "../competition/icons/logo.png", "description": "Gemini Notebook for business, the renamed NotebookLM Enterprise, answers from user-supplied sources and competes with PDF Spaces and Knowledge Base. Google is a"}]}, {"name": "regional", "items": [{"name": "Namirial", "link": "../competition/landing_pages/namirial.html", "icon": "../competition/logos/namirial.png", "fallback": "../competition/icons/logo.png", "description": "European qualified trust service provider with signing, onboarding, archiving and wallet products. Can replace Acrobat Sign where a company wants signature and "}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 0, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 14, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "PDF Work", "items": [{"name": "PDF Editing and Page Organisation", "link": "../product-bricks/landing_pages/dced.html", "icon": "../product-bricks/icons/dced.png", "fallback": "../product-bricks/icons/brick.png", "description": "Direct editing of text, images and links in a PDF plus page-level work: combine, insert, replace, rotate, reorder, split and delete."}, {"name": "Conversion, Scan and OCR", "link": "../product-bricks/landing_pages/dccv.html", "icon": "../product-bricks/icons/dccv.png", "fallback": "../product-bricks/icons/brick.png", "description": "Creates PDFs from Office, image and web sources, exports PDFs to editable formats and turns scans into searchable text."}, {"name": "Viewing, Review and Compare", "link": "../product-bricks/landing_pages/dcrv.html", "icon": "../product-bricks/icons/dcrv.png", "fallback": "../product-bricks/icons/brick.png", "description": "Opens PDFs on desktop, web, mobile and in the browser, gathers comments from reviewers and shows differences between two versions."}, {"name": "Redaction and File Protection", "link": "../product-bricks/landing_pages/dcrd.html", "icon": "../product-bricks/icons/dcrd.png", "fallback": "../product-bricks/icons/brick.png", "description": "Permanently removes sensitive text and images, strips hidden data, and applies passwords and usage restrictions to a file before release."}, {"name": "Accessibility Tagging and Checking", "link": "../product-bricks/landing_pages/dcac.html", "icon": "../product-bricks/icons/dcac.png", "fallback": "../product-bricks/icons/brick.png", "description": "Adds structure tags and reading order to PDFs, checks them and reports what still needs a person. Adobe states that automatic tagging does not guarantee WCAG or"}]}, {"name": "Document Intelligence and Creation", "items": [{"name": "AI Assistant and Cited Answers", "link": "../product-bricks/landing_pages/dcai.html", "icon": "../product-bricks/icons/dcai.png", "fallback": "../product-bricks/icons/brick.png", "description": "Conversation beside a document: suggested questions, summaries, follow-up answers and citations that open the source passage."}, {"name": "PDF Spaces and Custom Assistants", "link": "../product-bricks/landing_pages/dcsp.html", "icon": "../product-bricks/icons/dcsp.png", "fallback": "../product-bricks/icons/brick.png", "description": "Workspace that holds files, links and notes with an overview, private chats and an assistant whose role the owner can define. Roles distinguish owner, editor, r"}, {"name": "Knowledge Base Collections", "link": "../product-bricks/landing_pages/dckb.html", "icon": "../product-bricks/icons/dckb.png", "fallback": "../product-bricks/icons/brick.png", "description": "Curated, synchronised collections that many people can question, with answers grounded in the source and citations. Runs as a separate service from PDF Spaces, "}, {"name": "Analyzer Attribute Extraction", "link": "../product-bricks/landing_pages/dcan.html", "icon": "../product-bricks/icons/dcan.png", "fallback": "../product-bricks/icons/brick.png", "description": "Extracts the same set of values, such as notice period or liability cap, from many documents into a filterable table with source citations."}, {"name": "Productivity Agent and PDF Actions", "link": "../product-bricks/landing_pages/dcpa.html", "icon": "../product-bricks/icons/dcpa.png", "fallback": "../product-bricks/icons/brick.png", "description": "Turns a plain-language request such as \"rotate page 5\" into tool calls or step-by-step help. Adobe announced the productivity agent on 6 May 2026."}, {"name": "Express Premium Creation in Acrobat", "link": "../product-bricks/landing_pages/dcex.html", "icon": "../product-bricks/icons/dcex.png", "fallback": "../product-bricks/icons/brick.png", "description": "Creates presentations, podcasts, restyled and translated files from documents. Uses Adobe Express Premium, which belongs to adobe-creative-and-content-productio"}, {"name": "Acrobat Generative AI Service", "link": "../product-bricks/landing_pages/dcgn.html", "icon": "../product-bricks/icons/dcgn.png", "fallback": "../product-bricks/icons/brick.png", "description": "Shared service behind AI Assistant and PDF Spaces: extracts document content, caches it, prepares prompts for the language model and attaches source attribution"}]}, {"name": "Agreements", "items": [{"name": "Agreement Composition and Sending", "link": "../product-bricks/landing_pages/dcag.html", "icon": "../product-bricks/icons/dcag.png", "fallback": "../product-bricks/icons/brick.png", "description": "Turns a document into an agreement: recipients, roles, order, authentication, deadline and message, then sends the request."}, {"name": "Field Authoring and Library Templates", "link": "../product-bricks/landing_pages/dcfa.html", "icon": "../product-bricks/icons/dcfa.png", "fallback": "../product-bricks/icons/brick.png", "description": "Places signature, text, date, payment and conditional fields and saves approved documents or field layers as reusable templates."}, {"name": "Custom Workflow Designer", "link": "../product-bricks/landing_pages/dcwf.html", "icon": "../product-bricks/icons/dcwf.png", "fallback": "../product-bricks/icons/brick.png", "description": "Lets an administrator predefine documents, participants, order, instructions and deadlines, so senders fill in a short form instead of composing an agreement."}, {"name": "Bulk Send and Web Forms", "link": "../product-bricks/landing_pages/dcbk.html", "icon": "../product-bricks/icons/dcbk.png", "fallback": "../product-bricks/icons/brick.png", "description": "Creates one individual agreement per row of a recipient file, or per visitor who completes a published form."}, {"name": "Signer Experience", "link": "../product-bricks/landing_pages/dcsg.html", "icon": "../product-bricks/icons/dcsg.png", "fallback": "../product-bricks/icons/brick.png", "description": "Browser and mobile page on which a recipient reads, completes, signs, declines or delegates without installing software."}, {"name": "Signer Identity Verification", "link": "../product-bricks/landing_pages/dcid.html", "icon": "../product-bricks/icons/dcid.png", "fallback": "../product-bricks/icons/brick.png", "description": "Applies the identity check the sender chose: email access, password, SMS code, knowledge-based questions, government ID with selfie, or an external identity pro"}, {"name": "Digital Signatures, Seals and Timestamps", "link": "../product-bricks/landing_pages/dcds.html", "icon": "../product-bricks/icons/dcds.png", "fallback": "../product-bricks/icons/brick.png", "description": "Applies certificate-based signatures through a trust service provider chosen by the customer, for advanced and qualified levels, and adds timestamps for long-te"}, {"name": "Agreement Tracking and Reporting", "link": "../product-bricks/landing_pages/dctr.html", "icon": "../product-bricks/icons/dctr.png", "fallback": "../product-bricks/icons/brick.png", "description": "Shows who has an agreement, sends notifications and reminders, and reports volume, duration and collected form data."}, {"name": "Audit Trail and Certified Evidence", "link": "../product-bricks/landing_pages/dcau.html", "icon": "../product-bricks/icons/dcau.png", "fallback": "../product-bricks/icons/brick.png", "description": "Records each event in order, builds the audit report and certifies the final PDF and report so later changes are visible."}]}, {"name": "Integration and Enterprise Control", "items": [{"name": "Business Application Connectors", "link": "../product-bricks/landing_pages/dcin.html", "icon": "../product-bricks/icons/dcin.png", "fallback": "../product-bricks/icons/brick.png", "description": "Packaged connections that start document and signing work inside Microsoft 365, Salesforce, Workday and other applications and bring status and files back."}, {"name": "Acrobat Sign API and Webhooks", "link": "../product-bricks/landing_pages/dcsa.html", "icon": "../product-bricks/icons/dcsa.png", "fallback": "../product-bricks/icons/brick.png", "description": "REST resources to create, send, embed and retrieve agreements, and HTTPS events that tell applications what changed."}, {"name": "Acrobat Services APIs", "link": "../product-bricks/landing_pages/dcps.html", "icon": "../product-bricks/icons/dcps.png", "fallback": "../product-bricks/icons/brick.png", "description": "Developer APIs for PDF creation, conversion, OCR, extraction to JSON or Markdown, document generation, auto-tagging, electronic seals and an embeddable viewer."}, {"name": "Administration, Entitlements and Usage", "link": "../product-bricks/landing_pages/dcad.html", "icon": "../product-bricks/icons/dcad.png", "fallback": "../product-bricks/icons/brick.png", "description": "Assigns editions and features to users and groups, checks entitlements at sign-in, and reports seats, transactions and credits."}, {"name": "Document Storage and Sharing", "link": "../product-bricks/landing_pages/dcst.html", "icon": "../product-bricks/icons/dcst.png", "fallback": "../product-bricks/icons/brick.png", "description": "Holds cloud files, spaces and links for Acrobat, controls who can open them and shows how recipients engage."}, {"name": "Policy, Retention and Compliance Controls", "link": "../product-bricks/landing_pages/dccp.html", "icon": "../product-bricks/icons/dccp.png", "fallback": "../product-bricks/icons/brick.png", "description": "Settings that limit AI features, signature methods, retention and regions, plus the record of which service meets which certification."}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Document Work", "items": [{"name": "Create and Refine a Reliable PDF", "link": "../product-bricks/stream_pages/dc-create-and-refine-pdf.html", "icon": "../product-bricks/icons/dc-create-and-refine-pdf.png", "fallback": "../product-bricks/icons/stream.png", "description": "Bring mixed sources into one correct, searchable PDF and agree its content."}, {"name": "Protect and Remediate Documents Before Release", "link": "../product-bricks/stream_pages/dc-protect-and-remediate-documents.html", "icon": "../product-bricks/icons/dc-protect-and-remediate-documents.png", "fallback": "../product-bricks/icons/stream.png", "description": "Remove what readers must not see and add the structure they need."}, {"name": "Get Verifiable Answers From Documents", "link": "../product-bricks/stream_pages/dc-answer-from-documents.html", "icon": "../product-bricks/icons/dc-answer-from-documents.png", "fallback": "../product-bricks/icons/stream.png", "description": "Ask questions of one file or a space and verify the answer in the source."}, {"name": "Scale Knowledge Across Document Collections", "link": "../product-bricks/stream_pages/dc-scale-document-knowledge.html", "icon": "../product-bricks/icons/dc-scale-document-knowledge.png", "fallback": "../product-bricks/icons/stream.png", "description": "Answer recurring questions and extract values across large collections."}, {"name": "Turn Document Knowledge Into Shared Content", "link": "../product-bricks/stream_pages/dc-share-and-create-from-knowledge.html", "icon": "../product-bricks/icons/dc-share-and-create-from-knowledge.png", "fallback": "../product-bricks/icons/stream.png", "description": "Turn sources into a deck, podcast or guided space for an audience."}]}, {"name": "Agreement Work", "items": [{"name": "Prepare and Send an Agreement", "link": "../product-bricks/stream_pages/dc-prepare-and-send-agreements.html", "icon": "../product-bricks/icons/dc-prepare-and-send-agreements.png", "fallback": "../product-bricks/icons/stream.png", "description": "Turn a document into an agreement with the right people, fields and checks."}, {"name": "Verify Identity and Sign", "link": "../product-bricks/stream_pages/dc-verify-and-sign.html", "icon": "../product-bricks/icons/dc-verify-and-sign.png", "fallback": "../product-bricks/icons/stream.png", "description": "Let the recipient verify, read and sign at the required level."}, {"name": "Track, Prove and Archive Signed Agreements", "link": "../product-bricks/stream_pages/dc-track-prove-and-archive.html", "icon": "../product-bricks/icons/dc-track-prove-and-archive.png", "fallback": "../product-bricks/icons/stream.png", "description": "Know where each agreement is and keep evidence after completion."}, {"name": "Automate Agreements at Volume", "link": "../product-bricks/stream_pages/dc-automate-agreements-at-volume.html", "icon": "../product-bricks/icons/dc-automate-agreements-at-volume.png", "fallback": "../product-bricks/icons/stream.png", "description": "Repeat the same agreement many times without composing it each time."}]}, {"name": "Enterprise Operations", "items": [{"name": "Connect Documents to Business Systems", "link": "../product-bricks/stream_pages/dc-connect-documents-to-business-systems.html", "icon": "../product-bricks/icons/dc-connect-documents-to-business-systems.png", "fallback": "../product-bricks/icons/stream.png", "description": "Start, process and return documents inside business applications."}, {"name": "Govern the Document Platform", "link": "../product-bricks/stream_pages/dc-govern-document-platform.html", "icon": "../product-bricks/icons/dc-govern-document-platform.png", "fallback": "../product-bricks/icons/stream.png", "description": "Grant, limit and account for document, AI and signature capabilities."}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Documents and Knowledge", "items": [{"name": "PDF Document and Source File", "link": "../product-bricks/data_pages/dc-pdf-document.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "A PDF or convertible source file with its versions."}, {"name": "Review Comment Set", "link": "../product-bricks/data_pages/dc-review-comment-set.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Comments, markup, mentions and their resolution."}, {"name": "Redaction Mark Set", "link": "../product-bricks/data_pages/dc-redaction-mark-set.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Proposed and approved passages for removal."}, {"name": "Accessibility Findings Report", "link": "../product-bricks/data_pages/dc-accessibility-report.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Tagging result and checker findings for one version."}, {"name": "Extracted Document Content", "link": "../product-bricks/data_pages/dc-extracted-content.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Text, structure and indexes prepared for AI use."}, {"name": "AI Chat History", "link": "../product-bricks/data_pages/dc-ai-chat-history.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Questions, answers, citations and executed actions."}, {"name": "PDF Space", "link": "../product-bricks/data_pages/dc-pdf-space.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Set of sources, notes and overview blocks with member roles."}, {"name": "Custom Assistant Definition", "link": "../product-bricks/data_pages/dc-custom-assistant-definition.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Role, tone, goal and instructions of an assistant in a space."}, {"name": "Knowledge Base Collection", "link": "../product-bricks/data_pages/dc-knowledge-collection.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Curated copies of files, chunks, embeddings and sharing settings."}, {"name": "Attribute Extraction Set", "link": "../product-bricks/data_pages/dc-attribute-extraction-set.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Attribute definitions, extracted values and supporting passages."}, {"name": "Generated Creation", "link": "../product-bricks/data_pages/dc-generated-creation.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Podcast audio and script, presentation, styled or translated file."}, {"name": "Shared Space Engagement", "link": "../product-bricks/data_pages/dc-space-engagement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Opens and interactions with a shared space."}]}, {"name": "Agreements and Evidence", "items": [{"name": "Agreement", "link": "../product-bricks/data_pages/dc-agreement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Files, recipients, roles, order, options and state of one transaction."}, {"name": "Library Template", "link": "../product-bricks/data_pages/dc-library-template.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Approved document or field layer for reuse."}, {"name": "Workflow Definition", "link": "../product-bricks/data_pages/dc-workflow-definition.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Steps, roles, documents, instructions and rights."}, {"name": "Bulk Batch and Web Form", "link": "../product-bricks/data_pages/dc-bulk-batch-and-web-form.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Recipient file, batch state or published form with child agreements."}, {"name": "Agreement Field Data", "link": "../product-bricks/data_pages/dc-agreement-field-data.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Values entered or prefilled in fields."}, {"name": "Signer Identity Evidence", "link": "../product-bricks/data_pages/dc-signer-identity-evidence.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Method, result, time and provider reference of an identity check."}, {"name": "Signature Certificate and Timestamp Evidence", "link": "../product-bricks/data_pages/dc-signature-certificate-evidence.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Certificate-based signature, chain and timestamp embedded in the PDF."}, {"name": "Audit Trail and Audit Report", "link": "../product-bricks/data_pages/dc-audit-trail-and-report.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Time-stamped events with people, methods and reasons, and the certified PDF report."}]}, {"name": "Administration", "items": [{"name": "User Entitlement and Group", "link": "../product-bricks/data_pages/dc-user-entitlement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Edition, features, groups and roles per user."}, {"name": "Governance Policy Settings", "link": "../product-bricks/data_pages/dc-governance-policy.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "AI toggles, allowed signature methods and retention rules with history."}, {"name": "Connector and API Registration", "link": "../product-bricks/data_pages/dc-connector-credential.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Application ID, scopes, service account and webhook target."}, {"name": "Usage Ledger", "link": "../product-bricks/data_pages/dc-usage-ledger.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Agreements, document transactions, credits and active seats."}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "B2B SaaS and desktop suite", "items": [{"name": "Adobe Acrobat Studio", "link": "../product-deployments/landing_pages/acrobat-studio.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Bundle of Acrobat Pro tools, AI Assistant, PDF Spaces and Adobe Express Premium. Launched 19 August 2025. Knowledge Base and Analyzer are part of the enterprise"}]}, {"name": "B2B desktop, web and mobile application", "items": [{"name": "Adobe Acrobat Pro", "link": "../product-deployments/landing_pages/acrobat-pro.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "PDF creation, editing, conversion, OCR, redaction, protection, comparison, accessibility and requests for signature. Included in Acrobat Studio."}]}, {"name": "AI feature in Acrobat", "items": [{"name": "Acrobat AI Assistant", "link": "../product-deployments/landing_pages/acrobat-ai-assistant.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Questions, summaries and PDF actions in natural language with citations. Uses the productivity agent announced on 6 May 2026."}]}, {"name": "AI workspace in Acrobat Studio", "items": [{"name": "PDF Spaces", "link": "../product-deployments/landing_pages/pdf-spaces.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Shared collections of files, links and notes with a ready-made or custom assistant. Sharing and publishing features were announced on 6 May 2026."}]}, {"name": "Bundled creative capability", "items": [{"name": "Adobe Express Premium in Acrobat Studio", "link": "../product-deployments/landing_pages/express-premium-in-acrobat.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Templates, brand kits, generated presentations, styling and translation within Acrobat Studio. The full Express product belongs to adobe-creative-and-content-pr"}]}, {"name": "Enterprise AI service", "items": [{"name": "Knowledge Base in Acrobat", "link": "../product-deployments/landing_pages/knowledge-base-in-acrobat.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Curated collections with cited answers, SharePoint and Google Drive synchronisation and Slack or Teams access. Presented on 9 September 2026 as a new capability"}, {"name": "Analyzer in Acrobat", "link": "../product-deployments/landing_pages/analyzer-in-acrobat.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Extraction of standard and custom attributes from large document sets. Presented on 9 September 2026 as a new capability of Acrobat Studio for enterprise."}]}, {"name": "B2B SaaS", "items": [{"name": "Adobe Acrobat Sign", "link": "../product-deployments/landing_pages/acrobat-sign.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "E-signatures, certificate-based signatures, identity checks, workflows, bulk sending and audit reports. Sold as Acrobat Sign Solutions for business and enterpri"}]}, {"name": "Developer platform", "items": [{"name": "Adobe Acrobat Services APIs", "link": "../product-deployments/landing_pages/acrobat-services-apis.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "PDF Services, Extract, Document Generation, Accessibility Auto-Tag, Electronic Seal and PDF Embed APIs."}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Adobe Cloud Services", "items": [{"name": "Acrobat Web and Document Cloud", "link": "../product-deployments/deployment/dc-document-cloud-web.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Browser access and cloud file services."}, {"name": "Acrobat Generative AI Service", "link": "../product-deployments/deployment/dc-acrobat-genai-service.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Adobe states this service is hosted on AWS in North America, EMEA and Asia-Pacific and uses Azure OpenAI."}, {"name": "Knowledge Base and Analyzer Services", "link": "../product-deployments/deployment/dc-enterprise-document-intelligence.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Adobe states both are hosted on AWS in Virginia and Frankfurt and are built on Acrobat Sign infrastructure with separate data."}, {"name": "Acrobat Sign Cloud", "link": "../product-deployments/deployment/dc-acrobat-sign-cloud.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Regional Acrobat Sign service; Adobe describes both AWS and Microsoft Azure environments."}]}, {"name": "Client Applications", "items": [{"name": "Acrobat Desktop for Windows and macOS", "link": "../product-deployments/deployment/dc-desktop-app.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Installed by the user or as a managed package."}, {"name": "Acrobat and Acrobat Sign Mobile Apps", "link": "../product-deployments/deployment/dc-mobile-apps.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "iOS and Android distribution."}]}, {"name": "Embedded and Developer Channels", "items": [{"name": "Business Application Marketplaces", "link": "../product-deployments/deployment/dc-application-marketplaces.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Connectors for Microsoft 365, Salesforce, Workday and others."}, {"name": "Developer APIs", "link": "../product-deployments/deployment/dc-developer-apis.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "REST APIs, SDKs and webhooks. PDF Services processes in the United States by default, with a European endpoint in Ireland."}]}, {"name": "Enterprise Administration", "items": [{"name": "Admin Console and Account Settings", "link": "../product-deployments/deployment/dc-admin-console.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Licence, group, policy and usage settings."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

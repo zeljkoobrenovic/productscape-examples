@@ -1,0 +1,3392 @@
+{
+  "metadata": {
+    "domainId": "adobe-creative-and-content-production",
+    "title": "Product Bricks",
+    "description": "Capability map of Adobe's creative and content production family: creative apps, Firefly, Frame.io, Express, GenStudio and Workfront, and shared administration. Adobe does not publish its internal architecture. Product features come from public pages listed in _domain/sources.json; the split into bricks, modules and dependencies is inference.",
+    "rendering": {
+      "rows": [
+        {
+          "row": 1,
+          "rootGroupNames": [
+            "Professional Creation",
+            "Generative AI and Automated Production"
+          ]
+        },
+        {
+          "row": 2,
+          "rootGroupNames": [
+            "Review and Media Collaboration",
+            "On-brand Self-service"
+          ]
+        },
+        {
+          "row": 3,
+          "rootGroupNames": [
+            "Campaign Content Supply Chain"
+          ]
+        },
+        {
+          "row": 4,
+          "rootGroupNames": [
+            "Enterprise Administration and Control"
+          ]
+        }
+      ]
+    }
+  },
+  "rootGroups": [
+    {
+      "name": "Professional Creation",
+      "description": "The creative apps, the shared design elements and the licensed content that designers, editors and photographers work with.",
+      "subGroups": [
+        {
+          "name": "Creative Apps",
+          "description": "Where original files are made and edited.",
+          "bricks": [
+            {
+              "id": "crap",
+              "name": "Creative Cloud Apps",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "The 20+ desktop, web and mobile apps named in the Creative Cloud for Enterprise offer, such as Photoshop, Illustrator, InDesign, Premiere and After Effects. They edit native layered files, sequences and compositions that stay editable after hand-off.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-desktop-editors",
+                      "name": "Desktop Editors",
+                      "type": "web-component",
+                      "description": "Native editors for image, vector, layout, video and motion files. Modeled as a UI module because the schema has no desktop type."
+                    },
+                    {
+                      "id": "module-web-mobile-editors",
+                      "name": "Web and Mobile Editors",
+                      "type": "mobile-component",
+                      "description": "Lighter editing and capture on phone, tablet and browser.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cloud-document-sync",
+                            "type": "uses",
+                            "description": "Reads the current cloud version before editing."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-cloud-document-sync",
+                      "name": "Cloud Document Sync",
+                      "type": "daemon",
+                      "description": "Uploads changed files and versions so collaborators open the current state."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-coediting-session",
+                      "name": "Co-editing Session Service",
+                      "type": "stateful-service",
+                      "description": "Holds live editing sessions. InDesign co-editing was announced as beta in November 2026.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-cloud-document-sync",
+                            "type": "uses",
+                            "description": "Persists the merged result of a session."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-dam-handoff-connector",
+                      "name": "Asset Management Hand-off",
+                      "type": "integration",
+                      "description": "Opens from and saves to AEM Assets, which is modeled in the sibling domain adobe-experience-data-and-commerce."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crst",
+                  "moduleId": "module-project-storage-service",
+                  "sourceModuleId": "module-cloud-document-sync",
+                  "type": "stores-in",
+                  "description": "Cloud files and versions live in Adobe cloud storage."
+                },
+                {
+                  "targetBrickId": "crlb",
+                  "moduleId": "module-library-panel",
+                  "sourceModuleId": "module-desktop-editors",
+                  "type": "embeds",
+                  "description": "Designers drag brand colours, logos and graphics from libraries into a file."
+                },
+                {
+                  "targetBrickId": "crff",
+                  "moduleId": "module-generation-api",
+                  "sourceModuleId": "module-desktop-editors",
+                  "type": "uses",
+                  "description": "Generative edits inside an app are sent to Firefly or an allowed partner model."
+                },
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-desktop-editors",
+                  "type": "requires",
+                  "description": "Sign-in checks that the named user holds a licence."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-creative-file",
+                  "moduleIds": [
+                    "module-cloud-document-sync",
+                    "module-coediting-session"
+                  ],
+                  "role": "own",
+                  "description": "Creates and versions native project files."
+                },
+                {
+                  "assetId": "cr-licensed-content-record",
+                  "moduleIds": [
+                    "module-desktop-editors"
+                  ],
+                  "role": "read",
+                  "description": "Shows whether a placed stock asset is still an unlicensed preview."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "AEM Assets (sibling domain adobe-experience-data-and-commerce)",
+                  "type": "platform",
+                  "interface": "Asset connector",
+                  "description": "Approved finals are filed in the enterprise asset library.",
+                  "sourceModuleId": "module-dam-handoff-connector"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crag",
+              "name": "Creative Agent and App Extensibility",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Assistants that carry out multi-step tasks inside the apps, plus the plug-in and MCP surfaces that let other software drive them. Assistants in Illustrator, Premiere, InDesign, After Effects and Frame.io were beta, and local MCP integrations preview, at 10 November 2026.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-assistant-panel",
+                      "name": "AI Assistant Panel",
+                      "type": "web-component",
+                      "description": "Takes an instruction in plain words and shows the plan and the edits.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-task-planner",
+                            "type": "uses",
+                            "description": "Sends the instruction and receives a plan."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-plugin-runtime",
+                      "name": "Plug-in Runtime",
+                      "type": "api",
+                      "description": "Runs UXP plug-ins. Adobe told developers in 2026 that older CEP plug-ins keep working through 2029."
+                    },
+                    {
+                      "id": "module-local-mcp-bridge",
+                      "name": "Local MCP Bridge",
+                      "type": "api",
+                      "description": "Lets an outside agent change a local project file while layers and sequences stay editable (preview).",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-plugin-runtime",
+                            "type": "uses",
+                            "description": "Calls the same scripting surface that plug-ins use."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-task-planner",
+                      "name": "Creative Task Planner",
+                      "type": "stateless-service",
+                      "description": "Breaks an instruction into app actions and asks for approval where the user wants it."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crap",
+                  "moduleId": "module-desktop-editors",
+                  "sourceModuleId": "module-plugin-runtime",
+                  "type": "controls",
+                  "description": "Edits are executed in the open document."
+                },
+                {
+                  "targetBrickId": "crff",
+                  "moduleId": "module-model-router",
+                  "sourceModuleId": "module-task-planner",
+                  "type": "uses",
+                  "description": "Generation steps go to the selected model."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-ai-feature-policy",
+                  "sourceModuleId": "module-local-mcp-bridge",
+                  "type": "governed-by",
+                  "description": "An organization may want to block outside agents; whether such a switch exists for MCP is an assumption."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-creative-file",
+                  "moduleIds": [
+                    "module-plugin-runtime"
+                  ],
+                  "role": "read-write",
+                  "description": "Changes layers, sequences and compositions."
+                },
+                {
+                  "assetId": "cr-generation-job",
+                  "moduleIds": [
+                    "module-task-planner"
+                  ],
+                  "role": "write",
+                  "description": "Records generation steps started by an assistant."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Third-party AI agents",
+                  "type": "api-consumer",
+                  "interface": "Local MCP integration",
+                  "description": "Agents from other vendors direct edits in Photoshop, Illustrator, Premiere and After Effects (preview).",
+                  "moduleId": "module-local-mcp-bridge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Shared Design Ingredients",
+          "description": "Reusable elements and content with usage rights.",
+          "bricks": [
+            {
+              "id": "crlb",
+              "name": "Creative Cloud Libraries",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Shared sets of logos, colours, graphics and text styles that are reachable from Adobe tools and through the Libraries API.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-library-panel",
+                      "name": "Library Panel",
+                      "type": "web-component",
+                      "description": "Browse, search and drop elements inside an app.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-library-service",
+                            "type": "uses",
+                            "description": "Lists elements and refreshes linked copies."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-libraries-api",
+                      "name": "Libraries API",
+                      "type": "api",
+                      "description": "Lets outside products read and write library elements after the user signs in.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-library-access-rules",
+                            "type": "uses",
+                            "description": "Checks rights on each call."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-library-service",
+                      "name": "Library Service",
+                      "type": "stateful-service",
+                      "description": "Stores elements, versions and follower lists."
+                    },
+                    {
+                      "id": "module-library-access-rules",
+                      "name": "Library Access Rules",
+                      "type": "service",
+                      "description": "Decides who may view or edit a team library."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crst",
+                  "moduleId": "module-project-storage-service",
+                  "sourceModuleId": "module-library-service",
+                  "type": "stores-in",
+                  "description": "Element files use the organization's storage."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-sharing-policy-service",
+                  "sourceModuleId": "module-library-access-rules",
+                  "type": "governed-by",
+                  "description": "Asset-sharing limits set by administrators apply to libraries."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-library-element",
+                  "moduleIds": [
+                    "module-library-service"
+                  ],
+                  "role": "own",
+                  "description": "Keeps the master version of each shared element."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Corporate portals and design tools",
+                  "type": "business-application",
+                  "interface": "Libraries API",
+                  "description": "Customer-built tools reuse the same elements.",
+                  "sourceModuleId": "module-libraries-api"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crsk",
+              "name": "Adobe Fonts and Stock Licensing",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Font activation for licensed users and, where bought, Adobe Stock search, licensing and licence history. Stock API access is limited to Stock for Enterprise customers and approved partners.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-stock-search-api",
+                      "name": "Stock Search API",
+                      "type": "api",
+                      "description": "Returns photos, vectors, video and templates with their licence options.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-stock-licensing",
+                            "type": "uses",
+                            "description": "Passes the selected asset for licensing."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-licence-history",
+                      "name": "Licence History Reporter",
+                      "type": "backoffice-interface",
+                      "description": "Shows who licensed what and when."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-font-activation",
+                      "name": "Font Activation Service",
+                      "type": "service",
+                      "description": "Makes a chosen font available in the user's apps and web projects."
+                    },
+                    {
+                      "id": "module-stock-licensing",
+                      "name": "Stock Licensing Service",
+                      "type": "stateful-service",
+                      "description": "Turns a preview into a licensed file and draws on the organization's entitlement.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-licence-history",
+                            "type": "uses",
+                            "description": "Adds each purchase to the history."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-entitlement-check-api",
+                  "sourceModuleId": "module-stock-licensing",
+                  "type": "requires",
+                  "description": "Checks that the plan includes stock before licensing."
+                },
+                {
+                  "targetBrickId": "crlb",
+                  "moduleId": "module-library-service",
+                  "sourceModuleId": "module-stock-licensing",
+                  "type": "writes-to",
+                  "description": "Saves previews and licensed versions to a library."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-licensed-content-record",
+                  "moduleIds": [
+                    "module-stock-licensing",
+                    "module-licence-history"
+                  ],
+                  "role": "own",
+                  "description": "Records the licence, user and asset."
+                },
+                {
+                  "assetId": "cr-license-entitlement",
+                  "moduleIds": [
+                    "module-stock-licensing",
+                    "module-font-activation"
+                  ],
+                  "role": "read",
+                  "description": "Reads the plan's font and stock rights."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Stock contributors and type foundries",
+                  "type": "content-supplier",
+                  "interface": "Content feeds",
+                  "description": "Outside creators supply the licensed catalogue.",
+                  "sourceModuleId": "module-stock-search-api"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Generative AI and Automated Production",
+      "description": "Firefly: generating content, tuning models to a brand, running production at volume and recording how content was made.",
+      "subGroups": [
+        {
+          "name": "Models and Generation",
+          "description": "Choosing a model, generating and tuning.",
+          "bricks": [
+            {
+              "id": "crff",
+              "name": "Firefly Generation Studio",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "The Firefly app and the generation service behind it: image, video, audio and design generation with Adobe models and models from partners such as Google, OpenAI, Kling and ElevenLabs. Firefly Design was beta and Builder private beta in November 2026.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-firefly-app",
+                      "name": "Firefly Web App",
+                      "type": "web-component",
+                      "description": "Prompting, editing and Quick Actions in one workspace.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-generation-api",
+                            "type": "uses",
+                            "description": "Submits prompts and reference images."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-firefly-boards",
+                      "name": "Firefly Boards",
+                      "type": "web-component",
+                      "description": "Shared canvas for mood boards and storyboards."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-generation-api",
+                      "name": "Generation API",
+                      "type": "api",
+                      "description": "Accepts asynchronous image and video requests.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-model-router",
+                            "type": "uses",
+                            "description": "Picks the model."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-generation-worker",
+                      "name": "Generation Worker",
+                      "type": "message-consumer",
+                      "description": "Runs the job and posts the output."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-model-router",
+                      "name": "Model Router",
+                      "type": "stateless-service",
+                      "description": "Sends a request to the chosen Adobe or partner model and applies the organization's allowed-model list.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-partner-model-connector",
+                            "type": "uses",
+                            "description": "Forwards requests for partner models."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-partner-model-connector",
+                      "name": "Partner Model Connector",
+                      "type": "integration",
+                      "description": "Calls non-Adobe models."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crcr",
+                  "moduleId": "module-credit-meter",
+                  "sourceModuleId": "module-generation-api",
+                  "type": "charges",
+                  "description": "Premium generations draw on credits."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-ai-feature-policy",
+                  "sourceModuleId": "module-model-router",
+                  "type": "governed-by",
+                  "description": "Enterprises can choose whether non-Adobe models are enabled."
+                },
+                {
+                  "targetBrickId": "crcc",
+                  "moduleId": "module-credential-signer",
+                  "sourceModuleId": "module-generation-worker",
+                  "type": "uses",
+                  "description": "Output gets provenance information attached."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-generation-job",
+                  "moduleIds": [
+                    "module-generation-api",
+                    "module-generation-worker"
+                  ],
+                  "role": "own",
+                  "description": "Stores prompt, references, model and result."
+                },
+                {
+                  "assetId": "cr-custom-model",
+                  "moduleIds": [
+                    "module-model-router"
+                  ],
+                  "role": "read",
+                  "description": "Uses a tuned model when its asset ID is supplied."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Partner model providers",
+                  "type": "ai",
+                  "interface": "Model APIs",
+                  "description": "Google, OpenAI, ByteDance, Kling, ElevenLabs, Topaz Labs and others supply models.",
+                  "sourceModuleId": "module-partner-model-connector"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crcm",
+              "name": "Firefly Custom Models and Foundry",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Self-service training of subject and style models on a customer's images, and Firefly Foundry, where Adobe staff build deeper models on a customer's catalogue across image, video, audio, vector and 3D.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-training-workspace",
+                      "name": "Training Workspace",
+                      "type": "web-component",
+                      "description": "Upload, crop and caption training images, then test the result.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-training-job-runner",
+                            "type": "uses",
+                            "description": "Starts a run from an approved image set."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-custom-models-api",
+                      "name": "Custom Models API",
+                      "type": "api",
+                      "description": "Trains, lists and calls models by asset ID.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-model-registry",
+                            "type": "uses",
+                            "description": "Resolves an asset ID."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-foundry-engagement",
+                      "name": "Foundry Engagement Desk",
+                      "type": "backoffice-interface",
+                      "description": "Where Adobe experts and the customer manage a bespoke model. The internal form is assumed."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-training-job-runner",
+                      "name": "Training Job Runner",
+                      "type": "daemon",
+                      "description": "Runs tuning jobs and reports failures.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-model-registry",
+                            "type": "uses",
+                            "description": "Registers the finished version."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-model-registry",
+                      "name": "Custom Model Registry",
+                      "type": "stateful-service",
+                      "description": "Keeps versions, owners and the applications granted access."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crst",
+                  "moduleId": "module-project-storage-service",
+                  "sourceModuleId": "module-training-workspace",
+                  "type": "reads-from",
+                  "description": "Training images come from customer storage."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-ai-feature-policy",
+                  "sourceModuleId": "module-model-registry",
+                  "type": "governed-by",
+                  "description": "Only allowed groups may train or publish models."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-training-set",
+                  "moduleIds": [
+                    "module-training-workspace",
+                    "module-training-job-runner"
+                  ],
+                  "role": "own",
+                  "description": "Holds approved images and captions."
+                },
+                {
+                  "assetId": "cr-custom-model",
+                  "moduleIds": [
+                    "module-model-registry"
+                  ],
+                  "role": "own",
+                  "description": "System of record for tuned models."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "NVIDIA accelerated computing",
+                  "type": "infrastructure",
+                  "interface": "Model training",
+                  "description": "Adobe announced in March 2026 that Foundry will use NVIDIA technology.",
+                  "sourceModuleId": "module-training-job-runner"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crcr",
+              "name": "Generative Credit Metering",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Counts credit use across apps, Firefly and APIs, checks the allowance and reports consumption to administrators. Allowances per edition are not stated here because Adobe's help pages could not be opened.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-credit-allocation-console",
+                      "name": "Credit Allocation Console",
+                      "type": "backoffice-interface",
+                      "description": "Assigns a shared pool and limits to groups.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-credit-meter",
+                            "type": "uses",
+                            "description": "Sets the balance that the meter checks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-usage-export",
+                      "name": "Usage Export",
+                      "type": "daemon",
+                      "description": "Produces periodic consumption files."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-credit-forecast",
+                      "name": "Credit Forecast",
+                      "type": "stateless-service",
+                      "description": "Projects the date a pool runs out. Modeled capability, not a confirmed feature.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-credit-meter",
+                            "type": "uses",
+                            "description": "Reads burn rate."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-credit-meter",
+                      "name": "Credit Meter",
+                      "type": "stateful-service",
+                      "description": "Deducts credits for each billable generation."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-entitlement-service",
+                  "sourceModuleId": "module-credit-meter",
+                  "type": "reads",
+                  "description": "Takes the purchased quantity from the licence record."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-generative-credit-ledger",
+                  "moduleIds": [
+                    "module-credit-meter",
+                    "module-usage-export"
+                  ],
+                  "role": "own",
+                  "description": "Balance and usage per user, group and application."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Production at Volume",
+          "description": "Turning one approved master into many versions.",
+          "bricks": [
+            {
+              "id": "crsv",
+              "name": "Firefly Services APIs",
+              "type": "service",
+              "status": "invest",
+              "description": "Generative and creative APIs for teams that build their own pipelines: text to image, expand, upscale, composite, Photoshop actions, video reframe, translate and lip sync, and 3D.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-api-gateway",
+                      "name": "Creative API Gateway",
+                      "type": "api",
+                      "description": "Authenticates server-to-server calls and enforces limits. The documented default for the Firefly API is 4 requests a minute and 9,000 a day per organization.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-async-job-queue",
+                            "type": "uses",
+                            "description": "Returns a job reference at once."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-async-job-queue",
+                      "name": "Asynchronous Job Queue",
+                      "type": "message-queue",
+                      "description": "Holds accepted jobs until capacity is free."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-image-operations",
+                      "name": "Image Operations",
+                      "type": "service",
+                      "description": "Background removal, resizing, layered-file edits and compositing.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-storage-url-adapter",
+                            "type": "uses",
+                            "description": "Fetches the input and stores the output."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-video-operations",
+                      "name": "Video Operations",
+                      "type": "service",
+                      "description": "Reframing, dubbing and lip sync."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-storage-url-adapter",
+                      "name": "Storage URL Adapter",
+                      "type": "integration",
+                      "description": "Reads and writes through pre-signed URLs on allowed storage domains."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crff",
+                  "moduleId": "module-generation-api",
+                  "sourceModuleId": "module-api-gateway",
+                  "type": "uses",
+                  "description": "Generative calls reach the same generation service."
+                },
+                {
+                  "targetBrickId": "crcm",
+                  "moduleId": "module-custom-models-api",
+                  "sourceModuleId": "module-api-gateway",
+                  "type": "uses",
+                  "description": "Calls can name a custom model."
+                },
+                {
+                  "targetBrickId": "crcr",
+                  "moduleId": "module-credit-meter",
+                  "sourceModuleId": "module-api-gateway",
+                  "type": "charges",
+                  "description": "API use is consumption-based."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-generation-job",
+                  "moduleIds": [
+                    "module-async-job-queue"
+                  ],
+                  "role": "write",
+                  "description": "Registers each API job."
+                },
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-image-operations",
+                    "module-video-operations"
+                  ],
+                  "role": "read-write",
+                  "description": "Reads masters and writes versions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Customer cloud storage (AWS, Azure, Google Cloud, Dropbox)",
+                  "type": "infrastructure",
+                  "interface": "Pre-signed URL",
+                  "description": "Documented storage domains for API input and output.",
+                  "sourceModuleId": "module-storage-url-adapter"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Customer production pipelines",
+                  "type": "api-consumer",
+                  "interface": "REST API",
+                  "description": "Commerce, publishing and localization systems call the APIs.",
+                  "moduleId": "module-api-gateway"
+                }
+              ]
+            },
+            {
+              "id": "crbk",
+              "name": "Firefly Creative Production and Graph",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "No-code batch production for resizing, reframing and compositing thousands of assets, and Firefly Graph, a node canvas for repeatable workflows. Graph for enterprise ships in Creative Cloud for Enterprise Edition 5; Capsules and Node Publishing were beta in November 2026.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-batch-production-app",
+                      "name": "Batch Production App",
+                      "type": "web-component",
+                      "description": "Choose masters, formats and actions, then review results in bulk."
+                    },
+                    {
+                      "id": "module-graph-canvas",
+                      "name": "Graph Canvas",
+                      "type": "web-component",
+                      "description": "Connect models, tools and outputs as visible steps.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-workflow-registry",
+                            "type": "uses",
+                            "description": "Saves a version that others can run."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-batch-runner",
+                      "name": "Batch Runner",
+                      "type": "message-consumer",
+                      "description": "Executes a workflow for every row or asset and isolates failures.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-brand-check-step",
+                            "type": "uses",
+                            "description": "Flags output that breaks a rule."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-brand-check-step",
+                      "name": "Brand Check Step",
+                      "type": "stateless-service",
+                      "description": "Tests output against brand rules before export."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-workflow-registry",
+                      "name": "Workflow Registry",
+                      "type": "stateful-service",
+                      "description": "Stores reusable workflows, versions and owners."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crsv",
+                  "moduleId": "module-api-gateway",
+                  "sourceModuleId": "module-batch-runner",
+                  "type": "uses",
+                  "description": "Actions are executed by the APIs."
+                },
+                {
+                  "targetBrickId": "crrv",
+                  "moduleId": "module-review-api",
+                  "sourceModuleId": "module-batch-runner",
+                  "type": "sends-to",
+                  "description": "Results go to Frame.io for review."
+                },
+                {
+                  "targetBrickId": "crgb",
+                  "moduleId": "module-guideline-service",
+                  "sourceModuleId": "module-brand-check-step",
+                  "type": "reads",
+                  "description": "Rules come from the published guidelines."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-production-workflow",
+                  "moduleIds": [
+                    "module-workflow-registry"
+                  ],
+                  "role": "own",
+                  "description": "Holds reusable batch and graph definitions."
+                },
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-batch-runner"
+                  ],
+                  "role": "read-write",
+                  "description": "Creates one version per format or market."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Adobe Brand Intelligence (sibling domain adobe-agentic-and-brand-intelligence)",
+                  "type": "platform",
+                  "interface": "Brand check",
+                  "description": "Announced as a further brand check inside Creative Production.",
+                  "sourceModuleId": "module-brand-check-step"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Provenance",
+          "description": "Evidence of how content was made.",
+          "bricks": [
+            {
+              "id": "crcc",
+              "name": "Content Credentials",
+              "type": "service",
+              "status": "invest",
+              "description": "Signs and reads C2PA information about who made an asset, which tools and AI were used and what changed. Frame.io shows credentials, GenStudio for Performance Marketing support was beta in January 2026, and the Content Authenticity API was beta in October 2025.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-credential-api",
+                      "name": "Content Authenticity API",
+                      "type": "api",
+                      "description": "Applies credentials in bulk (beta at October 2025).",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-credential-signer",
+                            "type": "uses",
+                            "description": "Signs a batch."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-credential-reader",
+                      "name": "Credential Reader",
+                      "type": "stateless-service",
+                      "description": "Validates a file and explains its history."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-credential-signer",
+                      "name": "Credential Signer",
+                      "type": "service",
+                      "description": "Hashes and signs the asset with its edit history.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-org-identity-binding",
+                            "type": "uses",
+                            "description": "Adds the verified issuer."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-org-identity-binding",
+                      "name": "Organization Identity Binding",
+                      "type": "service",
+                      "description": "Ties a credential to the company that issued it."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-ai-feature-policy",
+                  "sourceModuleId": "module-org-identity-binding",
+                  "type": "governed-by",
+                  "description": "The organization decides what is disclosed."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-content-credential",
+                  "moduleIds": [
+                    "module-credential-signer",
+                    "module-credential-reader"
+                  ],
+                  "role": "own",
+                  "description": "Signed record attached to the asset."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "C2PA trust and verification ecosystem",
+                  "type": "standard",
+                  "interface": "C2PA manifest",
+                  "description": "Cameras, newsrooms and platforms read the same open format.",
+                  "sourceModuleId": "module-credential-reader"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Review and Media Collaboration",
+      "description": "Frame.io: getting footage in, finding it, sharing it safely and reaching a decision.",
+      "subGroups": [
+        {
+          "name": "Capture and Media Workspace",
+          "description": "Media from set to searchable project.",
+          "bricks": [
+            {
+              "id": "crcg",
+              "name": "Camera to Cloud Ingest",
+              "type": "integration",
+              "status": "sustaining",
+              "description": "Paired cameras, recorders and apps upload originals or proxies to a Frame.io project during or just after capture. It is included with all Frame.io plans.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-device-pairing",
+                      "name": "Device Pairing Screen",
+                      "type": "mobile-component",
+                      "description": "Authorizes a device with a six-digit code.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-device-connection-registry",
+                            "type": "uses",
+                            "description": "Saves the pairing."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-capture-upload-api",
+                      "name": "Capture Upload API",
+                      "type": "api",
+                      "description": "Receives clips and resumes after lost connectivity.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-folder-sorter",
+                            "type": "uses",
+                            "description": "Hands over the completed upload."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-folder-sorter",
+                      "name": "Capture Folder Sorter",
+                      "type": "message-consumer",
+                      "description": "Files clips under Cloud_Devices by date, type and device."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-device-connection-registry",
+                      "name": "Device Connection Registry",
+                      "type": "stateful-service",
+                      "description": "Keeps each device's project and permission."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-camera-partner-connector",
+                      "name": "Camera Partner Connector",
+                      "type": "integration",
+                      "description": "Connects Atomos, Canon, Fujifilm, Leica, Nikon, Panasonic LUMIX, RED, Teradek and others."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crms",
+                  "moduleId": "module-media-project-service",
+                  "sourceModuleId": "module-folder-sorter",
+                  "type": "writes-to",
+                  "description": "Creates files in the paired project."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-capture-upload-api",
+                    "module-folder-sorter"
+                  ],
+                  "role": "write",
+                  "description": "Adds originals, proxies, audio and camera reports."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Camera and recorder makers",
+                  "type": "hardware",
+                  "interface": "Camera to Cloud API",
+                  "description": "Devices must be supported and online.",
+                  "sourceModuleId": "module-camera-partner-connector"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crms",
+              "name": "Media Workspace and Search",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Accounts, workspaces, projects, folders, version stacks, custom metadata and natural-language search. Visual search was beta for Team and Enterprise in December 2025.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-media-workspace-ui",
+                      "name": "Media Workspace",
+                      "type": "web-component",
+                      "description": "Collections, fields and version stacks around the media.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-media-search",
+                            "type": "uses",
+                            "description": "Runs a search."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-premiere-panel",
+                      "name": "Premiere Panel",
+                      "type": "web-component",
+                      "description": "Imports media and turns comments into timeline markers.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-frameio-api",
+                            "type": "uses",
+                            "description": "Moves clips and comments."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-frameio-api",
+                      "name": "Frame.io V4 API",
+                      "type": "api",
+                      "description": "Exposes files, comments, shares, custom fields and webhooks."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-transcode-worker",
+                      "name": "Transcode Worker",
+                      "type": "message-consumer",
+                      "description": "Creates playable proxies and transcripts.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-media-search",
+                            "type": "uses",
+                            "description": "Adds transcript and visual descriptions to the index."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-media-project-service",
+                      "name": "Media Project Service",
+                      "type": "stateful-service",
+                      "description": "Stores the project structure and permissions."
+                    },
+                    {
+                      "id": "module-media-search",
+                      "name": "Media Search",
+                      "type": "service",
+                      "description": "Finds clips by words, metadata or visual content."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crst",
+                  "moduleId": "module-project-storage-service",
+                  "sourceModuleId": "module-media-project-service",
+                  "type": "stores-in",
+                  "description": "Workfront-linked projects use Adobe cloud storage."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-media-project-service",
+                    "module-transcode-worker"
+                  ],
+                  "role": "own",
+                  "description": "Files, versions and custom fields."
+                },
+                {
+                  "assetId": "cr-media-search-index",
+                  "moduleIds": [
+                    "module-media-search"
+                  ],
+                  "role": "own",
+                  "description": "Derived text and visual descriptions."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Customer-owned storage and MASV",
+                  "type": "infrastructure",
+                  "interface": "Storage import",
+                  "description": "Brings in files from configured storage and large-file portals.",
+                  "sourceModuleId": "module-frameio-api"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Review and Protection",
+          "description": "Feedback, decisions and controlled viewing.",
+          "bricks": [
+            {
+              "id": "crrv",
+              "name": "Frame.io Review and Mark-up",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Frame-accurate comments and mark-up on video, image, PDF, web and office files. With Workfront it replaces the older Proof viewer on new projects and supports files up to 500 GB.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-review-player",
+                      "name": "Review Player",
+                      "type": "web-component",
+                      "description": "Plays, compares versions and draws annotations.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-comment-service",
+                            "type": "uses",
+                            "description": "Writes a comment at a point in time."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-mobile-review",
+                      "name": "Mobile Review App",
+                      "type": "mobile-component",
+                      "description": "Comments and approvals on iPhone and iPad."
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-review-api",
+                      "name": "Review API",
+                      "type": "api",
+                      "description": "Sends assets to review and returns status."
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-review-notifier",
+                      "name": "Review Notifier",
+                      "type": "message-consumer",
+                      "description": "Tells people about new versions and replies."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-comment-service",
+                      "name": "Comment Service",
+                      "type": "stateful-service",
+                      "description": "Keeps comments tied to timecode, page or region.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-review-notifier",
+                            "type": "uses",
+                            "description": "Announces replies."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crms",
+                  "moduleId": "module-media-project-service",
+                  "sourceModuleId": "module-review-player",
+                  "type": "reads",
+                  "description": "Loads the current version and its access rules."
+                },
+                {
+                  "targetBrickId": "crcc",
+                  "moduleId": "module-credential-reader",
+                  "sourceModuleId": "module-review-player",
+                  "type": "uses",
+                  "description": "Shows the credential icon and history."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-review-comment",
+                  "moduleIds": [
+                    "module-comment-service"
+                  ],
+                  "role": "own",
+                  "description": "Comments, annotations and completion marks."
+                },
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-review-player"
+                  ],
+                  "role": "read",
+                  "description": "Plays the version under review."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Slack, Trello and other work tools",
+                  "type": "business-application",
+                  "interface": "Webhooks and connectors",
+                  "description": "Posts review events elsewhere.",
+                  "sourceModuleId": "module-review-notifier"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crsh",
+              "name": "Secure Sharing and Media Protection",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Branded shares, passphrases, visible and forensic watermarks and digital rights management. Forensic watermarking and DRM are limited to Enterprise Prime and some older Enterprise plans.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-share-builder",
+                      "name": "Share Builder",
+                      "type": "web-component",
+                      "description": "Chooses assets, appearance, expiry and viewer rights.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-share-access-service",
+                            "type": "uses",
+                            "description": "Publishes the link with its rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-share-activity-log",
+                      "name": "Share Activity Log",
+                      "type": "backoffice-interface",
+                      "description": "Lists who opened or downloaded what."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-watermark-renderer",
+                      "name": "Watermark Renderer",
+                      "type": "stateless-service",
+                      "description": "Burns or embeds a viewer-specific mark."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-share-access-service",
+                      "name": "Share Access Service",
+                      "type": "stateful-service",
+                      "description": "Checks invitations, passphrases and expiry.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-watermark-renderer",
+                            "type": "uses",
+                            "description": "Requests a marked stream for the viewer."
+                          },
+                          {
+                            "moduleId": "module-share-activity-log",
+                            "type": "uses",
+                            "description": "Writes each view."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-drm-licence-service",
+                      "name": "DRM Licence Service",
+                      "type": "service",
+                      "description": "Allows playback only to authorized viewers in supported players."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crms",
+                  "moduleId": "module-media-project-service",
+                  "sourceModuleId": "module-share-access-service",
+                  "type": "reads",
+                  "description": "A share cannot grant more than the project allows."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-sharing-policy-service",
+                  "sourceModuleId": "module-share-builder",
+                  "type": "governed-by",
+                  "description": "Organization limits on public links apply."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-share-link",
+                  "moduleIds": [
+                    "module-share-access-service"
+                  ],
+                  "role": "own",
+                  "description": "Link, audience, expiry and protection level."
+                },
+                {
+                  "assetId": "cr-admin-audit-event",
+                  "moduleIds": [
+                    "module-share-activity-log"
+                  ],
+                  "role": "write",
+                  "description": "Adds external viewing events."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "On-brand Self-service",
+      "description": "Adobe Express for staff who are not designers, within limits set by the brand team.",
+      "subGroups": [
+        {
+          "name": "Express Workplace",
+          "description": "Brand control, editing and extension.",
+          "bricks": [
+            {
+              "id": "crxt",
+              "name": "Express Brand Kits and Locked Templates",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Logos, fonts and colours grouped in brand kits, and templates where designers decide what stays fixed and which brand or library a user may draw from.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-brand-kit-manager",
+                      "name": "Brand Kit Manager",
+                      "type": "web-component",
+                      "description": "Creates and shares kits with teams."
+                    },
+                    {
+                      "id": "module-template-lock-editor",
+                      "name": "Template Lock Editor",
+                      "type": "web-component",
+                      "description": "Sets layer locks, style limits and unlock rights.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-brand-control-service",
+                            "type": "uses",
+                            "description": "Saves lock and style rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-brand-control-service",
+                      "name": "Brand Control Service",
+                      "type": "stateful-service",
+                      "description": "Evaluates the limits when a template is remixed."
+                    },
+                    {
+                      "id": "module-template-catalogue",
+                      "name": "Template Catalogue",
+                      "type": "service",
+                      "description": "Publishes templates to groups and retires old ones.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-brand-kit-manager",
+                            "type": "uses",
+                            "description": "Links a template to its kit."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crlb",
+                  "moduleId": "module-library-service",
+                  "sourceModuleId": "module-brand-kit-manager",
+                  "type": "reads",
+                  "description": "Brand elements can come from a shared library."
+                },
+                {
+                  "targetBrickId": "crap",
+                  "moduleId": "module-desktop-editors",
+                  "sourceModuleId": "module-template-lock-editor",
+                  "type": "imports-from",
+                  "description": "Photoshop, Illustrator and InDesign files become editable templates."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-brand-kit",
+                  "moduleIds": [
+                    "module-brand-kit-manager"
+                  ],
+                  "role": "own",
+                  "description": "Approved colours, fonts and logos."
+                },
+                {
+                  "assetId": "cr-locked-template",
+                  "moduleIds": [
+                    "module-brand-control-service",
+                    "module-template-catalogue"
+                  ],
+                  "role": "own",
+                  "description": "Layout, locks and audience."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crxe",
+              "name": "Express Editor",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Browser and mobile editor for social posts, flyers, presentations and short video with resize, bulk create, translation and an AI assistant that entered beta in October 2025.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-express-editor",
+                      "name": "Express Canvas",
+                      "type": "web-component",
+                      "description": "Edits text, images, animation and multi-page layouts.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-bulk-create",
+                            "type": "uses",
+                            "description": "Passes the template and data rows."
+                          },
+                          {
+                            "moduleId": "module-translation-resize",
+                            "type": "uses",
+                            "description": "Requests a language or format version."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-express-mobile",
+                      "name": "Express Mobile App",
+                      "type": "mobile-component",
+                      "description": "Creates and adapts on a phone."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-bulk-create",
+                      "name": "Bulk Create",
+                      "type": "stateless-service",
+                      "description": "Fills one template from many rows of text and images."
+                    },
+                    {
+                      "id": "module-translation-resize",
+                      "name": "Translate and Resize",
+                      "type": "stateless-service",
+                      "description": "Produces languages and formats from one design."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-content-calendar",
+                      "name": "Content Calendar",
+                      "type": "service",
+                      "description": "Plans social posts and lets others check them before publishing.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-social-publisher",
+                            "type": "uses",
+                            "description": "Publishes at the planned time."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-social-publisher",
+                      "name": "Social Publisher",
+                      "type": "integration",
+                      "description": "Sends a post to a connected social account."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crxt",
+                  "moduleId": "module-brand-control-service",
+                  "sourceModuleId": "module-express-editor",
+                  "type": "governed-by",
+                  "description": "Locked layers and limited palettes hold during editing."
+                },
+                {
+                  "targetBrickId": "crff",
+                  "moduleId": "module-generation-api",
+                  "sourceModuleId": "module-express-editor",
+                  "type": "uses",
+                  "description": "Generates images and text effects."
+                },
+                {
+                  "targetBrickId": "crwa",
+                  "moduleId": "module-approval-workflow-service",
+                  "sourceModuleId": "module-express-editor",
+                  "type": "requests",
+                  "description": "A finished piece can enter a Workfront approval."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-creative-file",
+                  "moduleIds": [
+                    "module-express-editor"
+                  ],
+                  "role": "read-write",
+                  "description": "Saves Express designs."
+                },
+                {
+                  "assetId": "cr-locked-template",
+                  "moduleIds": [
+                    "module-express-editor",
+                    "module-bulk-create"
+                  ],
+                  "role": "read",
+                  "description": "Starts from an approved template."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Social networks",
+                  "type": "channel",
+                  "interface": "Publishing connections",
+                  "description": "Receive scheduled posts.",
+                  "sourceModuleId": "module-social-publisher"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crxa",
+              "name": "Express Add-ons and Embed SDK",
+              "type": "integration",
+              "status": "invest",
+              "description": "Add-ons run inside Express, while the Embed SDK places the editor or a single tool in another product. New Embed SDK use needs business approval and existing integrations must be approved by December 2027.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-addon-runtime",
+                      "name": "Add-on Runtime",
+                      "type": "api",
+                      "description": "Gives approved add-ons access to the open document.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-addon-approval-console",
+                            "type": "uses",
+                            "description": "Checks that the add-on is approved."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-embed-sdk",
+                      "name": "Embed SDK",
+                      "type": "api",
+                      "description": "Opens the full editor, a module or a quick action in a host site."
+                    },
+                    {
+                      "id": "module-addon-approval-console",
+                      "name": "Add-on Approval Console",
+                      "type": "backoffice-interface",
+                      "description": "Lets enterprise administrators approve individual add-ons."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-translate-connector",
+                      "name": "Translate Connector",
+                      "type": "integration",
+                      "description": "Connects an organization's approved translation service."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crxe",
+                  "moduleId": "module-express-editor",
+                  "sourceModuleId": "module-embed-sdk",
+                  "type": "embeds",
+                  "description": "The host shows the Express canvas."
+                },
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-identity-service",
+                  "sourceModuleId": "module-addon-runtime",
+                  "type": "reads",
+                  "description": "Add-ons map old user IDs to the unified profile."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-creative-file",
+                  "moduleIds": [
+                    "module-addon-runtime",
+                    "module-embed-sdk"
+                  ],
+                  "role": "read-write",
+                  "description": "Reads or changes the design the user has opened."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": [
+                {
+                  "system": "Partner and customer web products",
+                  "type": "channel-consumer",
+                  "interface": "Embed SDK",
+                  "description": "Host applications offer Express inside their own pages.",
+                  "moduleId": "module-embed-sdk"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Campaign Content Supply Chain",
+      "description": "GenStudio and Workfront: planning the work, approving it, producing channel content and learning from results.",
+      "subGroups": [
+        {
+          "name": "Plan and Approve",
+          "description": "Work management as the backbone of GenStudio.",
+          "bricks": [
+            {
+              "id": "crwf",
+              "name": "Workfront Planning and Work Management",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Campaign records, requests, projects, tasks and capacity, plus Workfront Fusion scenarios that connect other systems. Workfront is the workflow layer of GenStudio. Ideation Space was announced in November 2026.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-request-intake",
+                      "name": "Request Intake Form",
+                      "type": "web-component",
+                      "description": "Collects a brief with the fields each team needs.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-management-service",
+                            "type": "uses",
+                            "description": "Turns an accepted request into a project."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-project-workspace",
+                      "name": "Project Workspace",
+                      "type": "web-component",
+                      "description": "Shows tasks, dates, owners and documents.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-management-service",
+                            "type": "uses",
+                            "description": "Updates tasks."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-workload-planner",
+                      "name": "Workload Planner",
+                      "type": "stateless-service",
+                      "description": "Compares assigned hours with capacity.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-work-management-service",
+                            "type": "uses",
+                            "description": "Reads open assignments."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-campaign-records",
+                      "name": "Campaign Records",
+                      "type": "stateful-service",
+                      "description": "Connects campaigns, products, audiences and markets in Workfront Planning."
+                    },
+                    {
+                      "id": "module-work-management-service",
+                      "name": "Work Management Service",
+                      "type": "stateful-service",
+                      "description": "Runs projects, assignments and status."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-fusion-scenarios",
+                      "name": "Fusion Scenarios",
+                      "type": "integration",
+                      "description": "Moves data between Workfront and other systems."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crst",
+                  "moduleId": "module-project-storage-service",
+                  "sourceModuleId": "module-project-workspace",
+                  "type": "stores-in",
+                  "description": "Documents on new projects use Adobe cloud storage."
+                },
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-identity-service",
+                  "sourceModuleId": "module-work-management-service",
+                  "type": "reads",
+                  "description": "Assignees come from the organization's directory."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-work-project",
+                  "moduleIds": [
+                    "module-work-management-service",
+                    "module-campaign-records"
+                  ],
+                  "role": "own",
+                  "description": "Brief, campaign, task and status."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "CX Enterprise Coworker (sibling domain adobe-agentic-and-brand-intelligence)",
+                  "type": "platform",
+                  "interface": "Agent and MCP integration",
+                  "description": "Agents create briefs and update tasks; announced for GenStudio in November 2026.",
+                  "sourceModuleId": "module-work-management-service"
+                },
+                {
+                  "system": "Finance, CRM and DAM systems",
+                  "type": "business-application",
+                  "interface": "Fusion connectors",
+                  "description": "Budgets, accounts and files move by scenario.",
+                  "sourceModuleId": "module-fusion-scenarios"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crwa",
+              "name": "Unified Approval Workflow",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Reviewers advise and approvers decide, in one or several stages, with templates and reminders. Available from April 2026 to new Workfront customers and to existing customers after a contract update.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-approval-request-panel",
+                      "name": "Approval Request Panel",
+                      "type": "web-component",
+                      "description": "Adds people, stages and a deadline.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-approval-workflow-service",
+                            "type": "uses",
+                            "description": "Starts a route."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-approval-template-admin",
+                      "name": "Approval Template Admin",
+                      "type": "backoffice-interface",
+                      "description": "Maintains reusable routes.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-approval-workflow-service",
+                            "type": "uses",
+                            "description": "Supplies stages and timeframes."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-approval-reminder",
+                      "name": "Approval Reminder",
+                      "type": "daemon",
+                      "description": "Sends reminders 72 and 24 hours before the deadline and on the day."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-approval-workflow-service",
+                      "name": "Approval Workflow Service",
+                      "type": "stateful-service",
+                      "description": "Tracks stages, parallel paths and decisions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-approval-reminder",
+                            "type": "uses",
+                            "description": "Schedules messages."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-approved-asset-publisher",
+                      "name": "Approved Asset Publisher",
+                      "type": "integration",
+                      "description": "Sends approved files to AEM Assets."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crrv",
+                  "moduleId": "module-review-api",
+                  "sourceModuleId": "module-approval-workflow-service",
+                  "type": "uses",
+                  "description": "Opens the asset in the Frame.io viewer and receives comments."
+                },
+                {
+                  "targetBrickId": "crwf",
+                  "moduleId": "module-work-management-service",
+                  "sourceModuleId": "module-approval-workflow-service",
+                  "type": "updates",
+                  "description": "Moves the task when a decision is made."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-approval-decision",
+                  "moduleIds": [
+                    "module-approval-workflow-service"
+                  ],
+                  "role": "own",
+                  "description": "Who approved which version, when and at which stage."
+                },
+                {
+                  "assetId": "cr-review-comment",
+                  "moduleIds": [
+                    "module-approval-workflow-service"
+                  ],
+                  "role": "read",
+                  "description": "Shows open feedback beside the decision."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "AEM Assets (sibling domain adobe-experience-data-and-commerce)",
+                  "type": "platform",
+                  "interface": "Native integration",
+                  "description": "Receives approved files and their metadata.",
+                  "sourceModuleId": "module-approved-asset-publisher"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        },
+        {
+          "name": "Produce and Learn",
+          "description": "GenStudio for Performance Marketing from guideline to result.",
+          "bricks": [
+            {
+              "id": "crgb",
+              "name": "GenStudio Brand, Product and Persona Guidelines",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Published brand, product and persona records that steer generation and checks. A brand can be drawn from a document or a public web address; only published brands can be used.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-guideline-editor",
+                      "name": "Guideline Editor",
+                      "type": "web-component",
+                      "description": "Edits voice, editorial rules, image rules and restrictions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-guideline-service",
+                            "type": "uses",
+                            "description": "Publishes a version."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-guideline-extractor",
+                      "name": "Guideline Extractor",
+                      "type": "stateless-service",
+                      "description": "Proposes records from a file or URL.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-guideline-editor",
+                            "type": "uses",
+                            "description": "Presents a draft for checking."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-guideline-service",
+                      "name": "Guideline Service",
+                      "type": "stateful-service",
+                      "description": "Publishes, references across projects and archives for 30 days after deletion.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-project-access",
+                            "type": "uses",
+                            "description": "Filters what a project can use."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-project-access",
+                      "name": "Project Access Control",
+                      "type": "service",
+                      "description": "Limits brands and channel accounts to the projects that need them."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-product-profile-admin",
+                  "sourceModuleId": "module-project-access",
+                  "type": "reads",
+                  "description": "Roles are assigned in the Admin Console."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-brand-guideline",
+                  "moduleIds": [
+                    "module-guideline-service"
+                  ],
+                  "role": "own",
+                  "description": "Approved brand, product and persona rules."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Adobe Brand Intelligence (sibling domain adobe-agentic-and-brand-intelligence)",
+                  "type": "platform",
+                  "interface": "Brand context",
+                  "description": "A separate learning system; its exact data exchange with guidelines is not documented publicly.",
+                  "sourceModuleId": "module-guideline-service"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crgc",
+              "name": "GenStudio Create and Content Checks",
+              "type": "full-stack",
+              "status": "invest",
+              "description": "Marketers generate email, social, display, connected TV, TikTok and ChatGPT ad variants from approved templates and see brand, channel and accessibility checks.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-create-canvas",
+                      "name": "Create Canvas",
+                      "type": "web-component",
+                      "description": "Prompts, swaps media and edits several sizes at once.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-variant-generator",
+                            "type": "uses",
+                            "description": "Requests or refines variants."
+                          },
+                          {
+                            "moduleId": "module-content-repository",
+                            "type": "uses",
+                            "description": "Publishes approved drafts."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-variant-generator",
+                      "name": "Variant Generator",
+                      "type": "stateless-service",
+                      "description": "Combines template, guidelines, persona and instruction.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-content-check-engine",
+                            "type": "uses",
+                            "description": "Checks each draft."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-content-check-engine",
+                      "name": "Content Check Engine",
+                      "type": "stateless-service",
+                      "description": "Scores variants against brand, platform and accessibility rules."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-content-repository",
+                      "name": "Content Repository",
+                      "type": "stateful-service",
+                      "description": "Keeps published experiences, templates and their metadata."
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-dam-extension",
+                      "name": "Asset Library Extension",
+                      "type": "integration",
+                      "description": "Reads AEM content or another asset library through an SDK."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crgb",
+                  "moduleId": "module-guideline-service",
+                  "sourceModuleId": "module-variant-generator",
+                  "type": "reads",
+                  "description": "Uses published brand, product and persona rules."
+                },
+                {
+                  "targetBrickId": "crff",
+                  "moduleId": "module-generation-api",
+                  "sourceModuleId": "module-variant-generator",
+                  "type": "uses",
+                  "description": "Generates or expands images, including with custom models."
+                },
+                {
+                  "targetBrickId": "crxt",
+                  "moduleId": "module-template-catalogue",
+                  "sourceModuleId": "module-create-canvas",
+                  "type": "reads",
+                  "description": "Express templates and locks are honoured."
+                },
+                {
+                  "targetBrickId": "crwa",
+                  "moduleId": "module-approval-workflow-service",
+                  "sourceModuleId": "module-create-canvas",
+                  "type": "requests",
+                  "description": "Sends a draft for approval; the GenStudio guide documents a Workfront Proof integration."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-content-variant",
+                  "moduleIds": [
+                    "module-content-repository",
+                    "module-create-canvas"
+                  ],
+                  "role": "own",
+                  "description": "Draft and published variants with fields and sizes."
+                },
+                {
+                  "assetId": "cr-brand-guideline",
+                  "moduleIds": [
+                    "module-variant-generator",
+                    "module-content-check-engine"
+                  ],
+                  "role": "read",
+                  "description": "Applies published rules."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Real-Time CDP (sibling domain adobe-experience-data-and-commerce)",
+                  "type": "platform",
+                  "interface": "Audience definitions",
+                  "description": "Audience context can inform copy and images.",
+                  "sourceModuleId": "module-variant-generator"
+                },
+                {
+                  "system": "AEM Assets and other asset libraries",
+                  "type": "platform",
+                  "interface": "Asset library SDK",
+                  "description": "Supplies approved images and fragments.",
+                  "sourceModuleId": "module-dam-extension"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crga",
+              "name": "GenStudio Activation",
+              "type": "service",
+              "status": "invest",
+              "description": "Publishes approved experiences to paid channels. Bulk activation, added in September 2026, covers Meta, LinkedIn, Campaign Manager 360, Amazon Ads, Innovid, TikTok, YouTube, ChatGPT and The Trade Desk.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-activation-table",
+                      "name": "Activation Table",
+                      "type": "web-component",
+                      "description": "Edits shared fields and shows status for each ad.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-activation-service",
+                            "type": "uses",
+                            "description": "Submits a batch."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-publish-retry-worker",
+                      "name": "Publish and Retry Worker",
+                      "type": "message-consumer",
+                      "description": "Sends ads and retries failures.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-ad-channel-connectors",
+                            "type": "uses",
+                            "description": "Calls the channel."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-activation-service",
+                      "name": "Activation Service",
+                      "type": "stateful-service",
+                      "description": "Validates channel fields and keeps the publishing state.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-publish-retry-worker",
+                            "type": "uses",
+                            "description": "Queues every ad."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "integration",
+                  "description": "Connections to other Adobe families and outside systems.",
+                  "modules": [
+                    {
+                      "id": "module-ad-channel-connectors",
+                      "name": "Ad Channel Connectors",
+                      "type": "integration",
+                      "description": "Translates an experience to each platform's format."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crgc",
+                  "moduleId": "module-content-repository",
+                  "sourceModuleId": "module-activation-service",
+                  "type": "reads",
+                  "description": "Only published experiences can be selected."
+                },
+                {
+                  "targetBrickId": "crwa",
+                  "moduleId": "module-approval-workflow-service",
+                  "sourceModuleId": "module-activation-service",
+                  "type": "requires",
+                  "description": "An approval must exist first."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-activation-record",
+                  "moduleIds": [
+                    "module-activation-service"
+                  ],
+                  "role": "own",
+                  "description": "Ad, channel account, tracking ID and status."
+                },
+                {
+                  "assetId": "cr-content-variant",
+                  "moduleIds": [
+                    "module-activation-service"
+                  ],
+                  "role": "read",
+                  "description": "Reads the approved fields and files."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Meta, LinkedIn, Google, Amazon, TikTok, OpenAI and The Trade Desk",
+                  "type": "channel",
+                  "interface": "Advertising APIs",
+                  "description": "Each platform sets its own fields, reviews and limits.",
+                  "sourceModuleId": "module-ad-channel-connectors"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crgi",
+              "name": "GenStudio Content Insights",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Performance by campaign, ad, media and content attribute. Documented coverage differs by channel: Insights 2.0 includes only Meta and LinkedIn, while DV360 and Innovid lack media-level data.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-insights-dashboard",
+                      "name": "Insights Dashboard",
+                      "type": "web-component",
+                      "description": "Compares ads, media and attributes.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-performance-store",
+                            "type": "uses",
+                            "description": "Reads metrics."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-channel-data-importer",
+                      "name": "Channel Data Importer",
+                      "type": "daemon",
+                      "description": "Loads the last six months first and then keeps data current.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-performance-store",
+                            "type": "uses",
+                            "description": "Loads channel results."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-attribute-extractor",
+                      "name": "Content Attribute Extractor",
+                      "type": "stateless-service",
+                      "description": "Labels images, text and video with features such as offer, logo or setting.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-performance-store",
+                            "type": "uses",
+                            "description": "Adds content features."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-performance-store",
+                      "name": "Performance Store",
+                      "type": "stateful-service",
+                      "description": "Joins spend and results to content."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crga",
+                  "moduleId": "module-activation-service",
+                  "sourceModuleId": "module-performance-store",
+                  "type": "reads",
+                  "description": "Tracking IDs join an ad to its source experience."
+                },
+                {
+                  "targetBrickId": "crgc",
+                  "moduleId": "module-content-repository",
+                  "sourceModuleId": "module-attribute-extractor",
+                  "type": "reads",
+                  "description": "Reads the creative to label it."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-content-performance",
+                  "moduleIds": [
+                    "module-performance-store"
+                  ],
+                  "role": "own",
+                  "description": "Results by ad, media and attribute."
+                },
+                {
+                  "assetId": "cr-activation-record",
+                  "moduleIds": [
+                    "module-performance-store"
+                  ],
+                  "role": "read",
+                  "description": "Matches results to activations."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Advertising platforms",
+                  "type": "data",
+                  "interface": "Reporting APIs",
+                  "description": "Supply spend, impressions and conversions.",
+                  "sourceModuleId": "module-channel-data-importer"
+                },
+                {
+                  "system": "MNTN connected TV",
+                  "type": "data",
+                  "interface": "Reporting integration",
+                  "description": "Announced in June 2026 for the cross-channel dashboard.",
+                  "sourceModuleId": "module-channel-data-importer"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enterprise Administration and Control",
+      "description": "The Admin Console and the shared storage, licence and policy services under every creative product.",
+      "subGroups": [
+        {
+          "name": "Access, Storage and Policy",
+          "description": "Who may use what, where files live and which rules apply.",
+          "bricks": [
+            {
+              "id": "crad",
+              "name": "Identity, Licensing and App Packages",
+              "type": "full-stack",
+              "status": "sustaining",
+              "description": "Directories and single sign-on, user groups, product profiles, licence assignment and desktop packages in the Adobe Admin Console. A Global Admin Console groups child organizations.",
+              "layers": [
+                {
+                  "layer": "ui",
+                  "description": "What people see and operate.",
+                  "modules": [
+                    {
+                      "id": "module-admin-console",
+                      "name": "Admin Console",
+                      "type": "web-component",
+                      "description": "Central screen for products, users, packages and settings.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-product-profile-admin",
+                            "type": "uses",
+                            "description": "Edits profiles."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-product-profile-admin",
+                      "name": "Product Profile Admin",
+                      "type": "backoffice-interface",
+                      "description": "Turns apps and services on for a group of users.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-entitlement-service",
+                            "type": "uses",
+                            "description": "Assigns licences."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-user-management-api",
+                      "name": "User Management API",
+                      "type": "api",
+                      "description": "Creates users and assigns access from a central directory; the open-source User Sync Tool uses it.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-identity-service",
+                            "type": "uses",
+                            "description": "Creates or removes users."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-entitlement-check-api",
+                      "name": "Entitlement Check API",
+                      "type": "api",
+                      "description": "Answers whether a user may start an app.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-entitlement-service",
+                            "type": "uses",
+                            "description": "Reads assignments."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-identity-service",
+                      "name": "Identity Service",
+                      "type": "stateful-service",
+                      "description": "Holds enterprise, federated and personal identity types and verified domains."
+                    },
+                    {
+                      "id": "module-entitlement-service",
+                      "name": "Entitlement Service",
+                      "type": "stateful-service",
+                      "description": "Tracks purchased and assigned licences."
+                    },
+                    {
+                      "id": "module-package-builder",
+                      "name": "Package Builder",
+                      "type": "service",
+                      "description": "Builds installers with chosen apps and settings."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-admin-audit-log",
+                  "sourceModuleId": "module-product-profile-admin",
+                  "type": "writes-to",
+                  "description": "Each change is recorded."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-org-identity",
+                  "moduleIds": [
+                    "module-identity-service"
+                  ],
+                  "role": "own",
+                  "description": "Users, groups, directories and domains."
+                },
+                {
+                  "assetId": "cr-license-entitlement",
+                  "moduleIds": [
+                    "module-entitlement-service"
+                  ],
+                  "role": "own",
+                  "description": "Contracts, quantities and assignments."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Customer identity provider",
+                  "type": "identity",
+                  "interface": "Single sign-on or directory sync",
+                  "description": "The employer remains the source of who works there.",
+                  "sourceModuleId": "module-identity-service"
+                },
+                {
+                  "system": "Device management tools",
+                  "type": "business-application",
+                  "interface": "Desktop packages",
+                  "description": "Deploy installers to managed computers.",
+                  "sourceModuleId": "module-package-builder"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crst",
+              "name": "Adobe Cloud Storage",
+              "type": "service",
+              "status": "invest",
+              "description": "Shared storage used by Creative Cloud, Frame.io and new Workfront projects, with pooled quotas. On Workfront projects, access follows the project and cannot be set on a single document.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-storage-admin",
+                      "name": "Storage Admin Page",
+                      "type": "backoffice-interface",
+                      "description": "Shows use by person and shared folder and transfers content.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-quota-monitor",
+                            "type": "uses",
+                            "description": "Shows the current total."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-quota-monitor",
+                      "name": "Quota Monitor",
+                      "type": "daemon",
+                      "description": "Compares use with the purchased pool and warns."
+                    }
+                  ]
+                },
+                {
+                  "layer": "stateless-service",
+                  "description": "Orchestration and calculation without durable state.",
+                  "modules": [
+                    {
+                      "id": "module-permission-mapper",
+                      "name": "Permission Mapper",
+                      "type": "stateless-service",
+                      "description": "Maps Workfront Manage and Contribute to Edit & Share in Frame.io, and View to Comment Only."
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-project-storage-service",
+                      "name": "Project Storage Service",
+                      "type": "stateful-service",
+                      "description": "Stores project folders, files and versions.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-permission-mapper",
+                            "type": "uses",
+                            "description": "Resolves what a user may do."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [
+                {
+                  "targetBrickId": "crad",
+                  "moduleId": "module-entitlement-service",
+                  "sourceModuleId": "module-quota-monitor",
+                  "type": "reads",
+                  "description": "The pool size follows the contract."
+                },
+                {
+                  "targetBrickId": "crpo",
+                  "moduleId": "module-sharing-policy-service",
+                  "sourceModuleId": "module-permission-mapper",
+                  "type": "governed-by",
+                  "description": "Organization limits override a generous project share."
+                }
+              ],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-creative-file",
+                  "moduleIds": [
+                    "module-project-storage-service"
+                  ],
+                  "role": "store",
+                  "description": "Keeps files and versions."
+                },
+                {
+                  "assetId": "cr-media-asset",
+                  "moduleIds": [
+                    "module-project-storage-service"
+                  ],
+                  "role": "store",
+                  "description": "Keeps media for Workfront-linked projects."
+                },
+                {
+                  "assetId": "cr-work-project",
+                  "moduleIds": [
+                    "module-permission-mapper"
+                  ],
+                  "role": "read",
+                  "description": "Reads project sharing to derive access."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [],
+              "externalSystemsDependingOnThisBrick": []
+            },
+            {
+              "id": "crpo",
+              "name": "Content Policy and Audit",
+              "type": "service",
+              "status": "sustaining",
+              "description": "Organization settings for sharing, domain enforcement and generative AI, together with the audit log of admin changes and content logs of how staff handle files, folders and libraries.",
+              "layers": [
+                {
+                  "layer": "interfaces",
+                  "description": "APIs, backends for front ends and admin consoles.",
+                  "modules": [
+                    {
+                      "id": "module-asset-settings-console",
+                      "name": "Asset Settings Console",
+                      "type": "backoffice-interface",
+                      "description": "Limits public links and sharing outside the organization.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-sharing-policy-service",
+                            "type": "uses",
+                            "description": "Updates sharing rules."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "worker",
+                  "description": "Background and event-driven work.",
+                  "modules": [
+                    {
+                      "id": "module-content-log-export",
+                      "name": "Content Log Export",
+                      "type": "daemon",
+                      "description": "Produces reports on files, folders and libraries.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-admin-audit-log",
+                            "type": "uses",
+                            "description": "Adds export history."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "layer": "service",
+                  "description": "Services that hold state.",
+                  "modules": [
+                    {
+                      "id": "module-sharing-policy-service",
+                      "name": "Sharing Policy Service",
+                      "type": "service",
+                      "description": "Answers whether a share is allowed.",
+                      "dependencies": {
+                        "modules": [
+                          {
+                            "moduleId": "module-admin-audit-log",
+                            "type": "uses",
+                            "description": "Logs a rule change."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "module-ai-feature-policy",
+                      "name": "AI Feature Policy Service",
+                      "type": "service",
+                      "description": "Holds which generative features and non-Adobe models are allowed."
+                    },
+                    {
+                      "id": "module-admin-audit-log",
+                      "name": "Admin Audit Log",
+                      "type": "stateful-service",
+                      "description": "Records who changed which setting or assignment."
+                    }
+                  ]
+                }
+              ],
+              "brickDependencies": [],
+              "dataDependencies": [
+                {
+                  "assetId": "cr-content-policy",
+                  "moduleIds": [
+                    "module-sharing-policy-service",
+                    "module-ai-feature-policy"
+                  ],
+                  "role": "own",
+                  "description": "Current rules for sharing and AI use."
+                },
+                {
+                  "assetId": "cr-admin-audit-event",
+                  "moduleIds": [
+                    "module-admin-audit-log",
+                    "module-content-log-export"
+                  ],
+                  "role": "own",
+                  "description": "Evidence of admin and content activity."
+                }
+              ],
+              "externalSystemsThisBrickDependsOn": [
+                {
+                  "system": "Customer security monitoring",
+                  "type": "business-application",
+                  "interface": "Report download",
+                  "description": "Security teams load logs into their own tools.",
+                  "sourceModuleId": "module-content-log-export"
+                }
+              ],
+              "externalSystemsDependingOnThisBrick": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

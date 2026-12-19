@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><rect x='18' y='22' width='30' height='24' rx='4' fill='white'/><rect x='52' y='22' width='30' height='24' rx='4' fill='%2393c5fd'/><rect x='18' y='54' width='64' height='24' rx='4' fill='%23dbeafe'/></svg>">
+    <title>Adobe Enterprise</title>
+    <style>
+    /* Shared design tokens for all generated pages.
+       Canonical palette promoted from the evidence-explorer page, plus the
+       de-facto grays/blues already used across templates. New CSS should use
+       these instead of hex literals; existing literals migrate opportunistically. */
+    :root {
+        /* surfaces */
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --surface-muted: #eef2f7;
+        --surface-fallback: #f8fafc;
+
+        /* text */
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --muted: #6b7280;
+        --muted-strong: #8a94a6;
+
+        /* lines and borders */
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --group-border: #d8e0ea;
+
+        /* accent */
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --accent-line: #c9dbff;
+        --highlight-color: #dbeafe;
+
+        /* shape and depth */
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.06);
+        --shadow-hover: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 30px rgba(16, 24, 40, 0.12);
+        --card-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
+    }
+</style>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Ubuntu">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Ubuntu, Optima, Segoe, Segoe UI, Candara, Calibri, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .shell {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- sidebar ---------- */
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            transition: margin-left 0.18s ease;
+        }
+
+        .shell.sidebar-hidden .sidebar {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 14px 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 3px;
+            background: white;
+            flex: none;
+        }
+
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.25;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .sidebar-brand:hover span {
+            color: var(--accent-ink);
+        }
+
+        .sidebar-search {
+            padding: 2px 12px 8px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 34px;
+            padding: 0 54px 0 32px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: var(--surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+        }
+
+        .search-hint {
+            position: absolute;
+            right: 8px;
+            top: 7px;
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+            background: white;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 5px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .sidebar-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .link-button:hover, .link-button:focus-visible {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .sidebar-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 8px 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nav-section {
+            margin-top: 6px;
+        }
+
+        .nav-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 7px;
+        }
+
+        .nav-toggle:hover {
+            background: var(--surface-muted);
+        }
+
+        .nav-toggle:focus-visible, .nav-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .chevron {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            color: var(--muted-strong);
+            transition: transform 0.12s ease;
+        }
+
+        [aria-expanded="true"] > .chevron {
+            transform: rotate(90deg);
+        }
+
+        .nav-category {
+            margin: 16px 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-strong);
+        }
+
+        .nav-category:first-child {
+            margin-top: 10px;
+        }
+
+        .nav-item.nav-single {
+            margin-top: 6px;
+            padding: 7px 6px 7px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .nav-item.nav-single img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-section-header {
+            padding: 7px 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .nav-section-header img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex: none;
+        }
+
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .count {
+            flex: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface-muted);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+
+        .nav-body[hidden] {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 34px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.3;
+        }
+
+
+        .nav-item img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex: none;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .nav-item.active {
+            background: var(--highlight-color);
+            color: var(--accent-ink);
+            font-weight: 500;
+        }
+
+        .nav-item.overview {
+            color: var(--muted);
+        }
+
+        /* A thin rule separates a section's overview pages from its item pages. */
+        .nav-item.overview + .nav-item:not(.overview) {
+            margin-top: 4px;
+            box-shadow: inset 0 1px 0 var(--line);
+        }
+
+        .nav-item mark {
+            background: #fde68a;
+            color: inherit;
+            border-radius: 2px;
+        }
+
+        .nav-empty {
+            padding: 18px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 46px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--ink-soft);
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .icon-button:hover, .icon-button:focus-visible {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .topbar-title strong {
+            color: var(--ink);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .view {
+            flex: 1;
+            min-height: 0;
+            padding-top: 12px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        #frameView iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: white;
+        }
+
+        #homeView {
+            overflow-y: auto;
+            padding: 32px 36px 60px;
+        }
+
+        .home {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* Optional domain overview illustration (start/media/domain-overview.*). */
+        .overview-figure {
+            margin: -20px 0 44px;
+        }
+
+        .overview-figure a {
+            display: block;
+        }
+
+        .overview-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: white;
+        }
+
+        .hero-logo {
+            width: 202px;
+            height: 202px;
+            object-fit: contain;
+            flex: none;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 52px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .domain-description {
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .domain-description.clamped #domain-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .domain-description a {
+            color: var(--accent-ink);
+            text-decoration: underline;
+        }
+
+        .app-tab-title {
+            margin: 0 0 12px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .app-group {
+            margin-bottom: 26px;
+        }
+
+        .app-group-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-transform: capitalize;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .app:hover, .app:focus-visible {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .app img {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+            transition: filter 0.15s ease;
+        }
+
+        .app:hover img, .app:focus-visible img {
+            filter: none;
+        }
+
+        .app .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #5009DC;
+        }
+
+        .app .source {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .app .description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .app-counts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .app-count {
+            font-size: 12px;
+            color: var(--accent-ink);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-line);
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .app-count strong {
+            font-weight: 700;
+        }
+
+        .backdrop {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                max-width: 88vw;
+                box-shadow: var(--shadow-hover);
+                margin-left: 0;
+            }
+
+            .shell:not(.sidebar-open) .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width) - 20px);
+            }
+
+            .shell.sidebar-open .backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                background: rgba(15, 23, 42, 0.3);
+            }
+
+            #homeView {
+                padding: 20px 16px 40px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .hero-logo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .topbar .label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Productscape navigation">
+        <button class="sidebar-brand" type="button" id="brand" title="Overview">
+            <img src="icons/logo.png" alt="">
+            <span>Adobe Enterprise</span>
+        </button>
+        <div class="sidebar-search" id="search_container">
+            <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="7" cy="7" r="5"/>
+                    <path d="M11 11l4 4"/>
+                </svg>
+                <input id="filter_all" type="search" placeholder="Search pages..." autocomplete="off"
+                       aria-label="Search pages" aria-controls="sidebarTree">
+                <span class="search-hint" id="searchHint" aria-hidden="true">/</span>
+                <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-tools">
+                <span id="summary_all" aria-live="polite"></span>
+                <span>
+                    <button class="link-button" type="button" id="expandAll">expand all</button>
+                    &middot;
+                    <button class="link-button" type="button" id="collapseAll">collapse all</button>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-button" type="button" id="sidebarToggle" aria-controls="sidebar"
+                    aria-label="Toggle navigation" title="Toggle navigation">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 4h12M2 8h12M2 12h12"/>
+                </svg>
+            </button>
+            <div class="topbar-title" id="topbarTitle"></div>
+            <button class="icon-button" type="button" id="homeButton" hidden title="Back to overview">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8l6-5 6 5M4 7v6h8V7"/>
+                </svg>
+                <span class="label">Overview</span>
+            </button>
+            <a class="icon-button" id="openExternal" href="#" target="_blank" hidden title="Open page in a new tab">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4"/>
+                </svg>
+                <span class="label">New tab</span>
+            </a>
+        </header>
+
+        <section class="view" id="homeView">
+            <div class="home">
+                <div class="hero">
+                    <img class="hero-logo" src="icons/logo.png" alt="">
+                    <div>
+                        <h1>Adobe Enterprise</h1>
+                        <div class="domain-description clamped" id="descriptionContainer">
+                            <span id="domain-description">Overall productscape of Adobe's enterprise products: the customers shared across creative and content production, documents and agreements, customer experience, data and commerce, and agentic and brand intelligence, with one brick per product area and the streams, data and controls that connect them.</span>
+                            <button id="domain-description-toggle" class="link-button" type="button"
+                                    aria-expanded="false" aria-controls="domain-description" hidden>more</button>
+                        </div>
+                    </div>
+                </div>
+                <figure class="overview-figure"><a href="media/domain-overview.jpg" target="_blank" rel="noopener" title="Open the full-size overview"><img src="media/domain-overview.jpg" alt="Overview of Adobe Enterprise. customers: Marketing and Creative Teams, IT and Control, Sponsors and Portfolio Owners, People Outside the Company. products: Adobe Creative Cloud for Enterprise, Adobe GenStudio and Workfront, Adobe Acrobat Studio, Adobe Experience Platform and Sensei, Adobe CX Enterprise Coworker and Agent Orchestrator. building blocks: Understand and Engage Customers, Create and Scale Content, Coordinate Agents and Guide the Brand, Work with Documents and Agreements. external systems: Sales channels, Business Application, Hardware devices, Identity providers, Partner model providers."></a></figure>
+                <div id="appGroups"></div>
+            </div>
+        </section>
+
+        <section class="view" id="frameView" hidden>
+            <iframe id="pageFrame" title="Selected page"></iframe>
+        </section>
+    </div>
+</div>
+
+<script>
+    const apps = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.apps;
+    const config = {"config": {"openInNewTab": false, "enableSearch": true, "showGlobalNav": true}, "apps": [{"tab": "Product", "apps": [{"group": "start here", "apps": [{"name": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "description": "plain-language introduction to the domain: start here", "source": ""}]}, {"group": "business", "apps": [{"name": "Customers-Centric<br>Product Vision", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "description": "customer groups, personas, and JTBDs", "source": ""}, {"name": "Competition", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "description": "key players, stats, and geography", "source": ""}, {"name": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "description": "value metrics, selling, growth and market opportunity", "source": ""}, {"name": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "description": "customer groups, personas, and JTBDs", "source": ""}]}, {"group": "product architecture", "apps": [{"name": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "description": "basic building blocks", "source": ""}, {"name": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "description": "grouping of product bricks by user journey", "source": ""}, {"name": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "description": "data assets and data flows", "source": ""}, {"name": "Product<br>Deployments", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "description": "product deployments and environments", "source": ""}]}, {"group": "more", "apps": [{"name": "Residuality<br>(Stress Test)", "link": "../residuality/index.html", "icon": "icons/residuality.png", "description": "unexpected business changes, and response they require", "source": ""}, {"name": "Evidence Explorer", "link": "../../../evidence-explorer/index.html", "icon": "../../../evidence-explorer/icons/logo.png", "description": "searchable evidence: repos, cloud resources, contacts", "source": ""}]}]}]}.config || {};
+    const sidebarSections = [{"id": "tutorial", "title": "Domain Tutorial", "link": "../tutorial/index.html", "icon": "icons/initiative.png", "groups": [], "category": "Start Here"}, {"id": "customers", "title": "Customers", "link": "../customers/index.html", "icon": "../customers/icons/logo.png", "groups": [{"name": "Sponsors and Portfolio Owners", "items": [{"name": "Enterprise Adobe Platform Owner", "link": "../customers/landing_pages/cito.html", "icon": "../customers/icons/customer-cito-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "CIO, marketing technology director or shared-services owner who holds the relationship with Adobe across departments. Decides which products become company stan"}, {"name": "Chief Marketing Officer", "link": "../customers/landing_pages/cmoe.html", "icon": "../customers/icons/customer-cmoe-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Owns demand, brand and the marketing budget. Sponsors content, data, media and agent products together, but sees their results through people and summaries."}]}, {"name": "Marketing and Creative Teams", "items": [{"name": "Campaign and Lifecycle Marketer", "link": "../customers/landing_pages/mktr.html", "icon": "../customers/icons/customer-mktr-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Runs launches and repeated customer programmes. Uses a brief, approved content, an audience and channel tools in the same week, often with different permissions"}, {"name": "Brand Manager", "link": "../customers/landing_pages/brnd.html", "icon": "../customers/icons/customer-brnd-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Looks after how the company looks, sounds and makes claims. Serves local teams and agencies and is responsible for mistakes in both human and generated work."}, {"name": "Creative and Content Operations Lead", "link": "../customers/landing_pages/crop.html", "icon": "../customers/icons/customer-crop-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Matches creative requests with people, agencies, licensed assets and deadlines. Moves approved work from specialists to sites, campaigns and documents."}]}, {"name": "IT and Control", "items": [{"name": "Adobe IT and Licensing Administrator", "link": "../customers/landing_pages/itad.html", "icon": "../customers/icons/customer-itad-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Runs Adobe accounts, desktop packages, product profiles and support across departments. Receives requests from people who call every problem an Adobe login prob"}, {"name": "Security, Privacy and Compliance Lead", "link": "../customers/landing_pages/scgv.html", "icon": "../customers/icons/customer-scgv-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Reviews Adobe services for customer data, unreleased work, contracts and software agents. Must decide by service and use, because the Adobe name does not repres"}, {"name": "Integration and Automation Developer", "link": "../customers/landing_pages/devl.html", "icon": "../customers/icons/customer-devl-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "Connects Adobe to ERP, CRM, HR, product data and company portals. May work for the customer or a partner and has to understand several different Adobe APIs."}]}, {"name": "People Outside the Company", "items": [{"name": "Customer, Viewer or Agreement Signer", "link": "../customers/landing_pages/cons.html", "icon": "../customers/icons/customer-cons-portrait.jpg", "fallback": "../customers/icons/customer.png", "description": "A person who sees an ad, reads a page, asks an AI assistant, buys a product or signs an agreement. Did not buy Adobe software and may never learn which company "}]}], "views": [{"name": "Jobs & Journeys", "link": "../customers/index.html#visual-overview", "icon": "../customers/icons/customer.png", "fallback": "../customers/icons/customer.png"}, {"name": "Customer Network", "link": "../customers/index.html#relations", "icon": "../customers/icons/care.png", "fallback": "../customers/icons/care.png"}, {"name": "KPI Tree", "link": "../customers/index.html#kpi-tree", "icon": "../customers/icons/kpi.png", "fallback": "../customers/icons/kpi.png"}], "category": "Business"}, {"id": "competition", "title": "Competition", "countLabel": "Competitors", "link": "../competition/index.html", "icon": "../competition/icons/logo.png", "groups": [{"name": "global leader", "items": [{"name": "Salesforce", "link": "../competition/landing_pages/salesforce.html", "icon": "../competition/logos/salesforce.png", "fallback": "../competition/icons/logo.png", "description": "Competes across customer data, marketing, commerce and agents. Also hosts Acrobat Sign inside sales work. It does not match the professional creative range. Ove"}]}, {"name": "platform substitute", "items": [{"name": "Microsoft", "link": "../competition/landing_pages/microsoft.html", "icon": "../competition/logos/microsoft.png", "fallback": "../competition/icons/logo.png", "description": "Microsoft 365 covers document work, brand kits, basic electronic signing and company-wide agent controls. It is also a channel for Acrobat and Coworker. Overlap"}, {"name": "Google", "link": "../competition/landing_pages/google.html", "icon": "../competition/logos/google.png", "fallback": "../competition/icons/logo.png", "description": "Competes in marketing measurement and media, business content, document questions and AI visibility. Google is also an advertising network, search source and mo"}]}, {"name": "challenger", "items": [{"name": "Canva", "link": "../competition/landing_pages/canva.html", "icon": "../competition/logos/canva.png", "fallback": "../competition/icons/logo.png", "description": "Strongest comparison for shared design by non-designers. Affinity also covers professional image, vector and page work. Overlaps: Express and parts of Creative "}, {"name": "Figma", "link": "../competition/landing_pages/figma.html", "icon": "../competition/logos/figma.png", "fallback": "../competition/icons/logo.png", "description": "Competes where product and marketing designers work together in the browser, including template-based campaign assets. Overlaps: creative family."}, {"name": "Optimizely", "link": "../competition/landing_pages/optimizely.html", "icon": "../competition/logos/optimizely.png", "fallback": "../competition/icons/logo.png", "description": "Combines content management, experimentation, commerce and marketing agents. Overlaps: experience and agentic families."}, {"name": "HubSpot", "link": "../competition/landing_pages/hubspot.html", "icon": "../competition/logos/hubspot.png", "fallback": "../competition/icons/logo.png", "description": "Serves small and growing companies with customer records, campaigns and an answer-engine optimisation product launched on 14 April 2026. It overlaps with Cowork"}]}, {"name": "specialist", "items": [{"name": "Docusign", "link": "../competition/landing_pages/docusign.html", "icon": "../competition/logos/docusign.png", "fallback": "../competition/icons/logo.png", "description": "Direct alternative for e-signature, identity and agreement workflows, with more focus on agreement knowledge. Overlaps: Acrobat Sign."}, {"name": "Shopify", "link": "../competition/landing_pages/shopify.html", "icon": "../competition/logos/shopify.png", "fallback": "../competition/icons/logo.png", "description": "Hosted commerce platform that has moved into enterprise and B2B. Competes with Adobe Commerce through a more standardized store and its own checkout, with less "}]}, {"name": "global suite", "items": [{"name": "Oracle CX and Unity", "link": "../competition/landing_pages/oracle.html", "icon": "../competition/logos/oracle.png", "fallback": "../competition/icons/logo.png", "description": "Oracle Unity offers unified customer profiles and audiences beside Oracle sales, service and marketing applications. The overlap is strongest in accounts that a"}, {"name": "SAP Customer Experience", "link": "../competition/landing_pages/sap.html", "icon": "../competition/logos/sap.png", "fallback": "../competition/icons/logo.png", "description": "Connects marketing, commerce, sales and service to SAP finance and supply data. It competes with Adobe Commerce and engagement products in companies that start "}]}], "category": "Business"}, {"id": "value-growth", "title": "Value & Growth", "link": "../value-growth/index.html", "icon": "../value-growth/icons/logo.svg", "groups": [], "single": true, "count": 0, "category": "Business"}, {"id": "insights", "title": "Insights", "link": "../customers/index.html#insights", "icon": "../customers/icons/insights.png", "groups": [], "single": true, "count": 11, "category": "Business"}, {"id": "bricks", "title": "Product Bricks", "link": "../product-bricks/index.html", "icon": "../product-bricks/icons/logo.png", "groups": [{"name": "Create and Scale Content", "items": [{"name": "Creative Cloud for Enterprise", "link": "../product-bricks/landing_pages/hecc.html", "icon": "../product-bricks/icons/hecc.png", "fallback": "../product-bricks/icons/brick.png", "description": "More than 20 desktop, web and mobile applications with shared Libraries, Fonts and optional Stock, licensed to named people. Summary of 4 bricks in the Creative"}, {"name": "Adobe Firefly", "link": "../product-bricks/landing_pages/heff.html", "icon": "../product-bricks/icons/heff.png", "fallback": "../product-bricks/icons/brick.png", "description": "Generative image, video, audio and vector work, custom models and APIs, with credits and Content Credentials. Summary of 6 bricks in the Creative and Content Pr"}, {"name": "Frame.io", "link": "../product-bricks/landing_pages/hefi.html", "icon": "../product-bricks/icons/hefi.png", "fallback": "../product-bricks/icons/brick.png", "description": "Upload, camera-to-cloud, time-coded comments, approval and protected sharing for video and other media. Summary of 4 bricks in the Creative and Content Producti"}, {"name": "Adobe Express for Enterprise", "link": "../product-bricks/landing_pages/heex.html", "icon": "../product-bricks/icons/heex.png", "fallback": "../product-bricks/icons/brick.png", "description": "Template-based design for people who are not designers, with brand kits, locked elements, resizing and translation. Summary of 3 bricks in the Creative and Cont"}, {"name": "GenStudio and Workfront", "link": "../product-bricks/landing_pages/hegs.html", "icon": "../product-bricks/icons/hegs.png", "fallback": "../product-bricks/icons/brick.png", "description": "Campaign planning, work management, review, variant creation, activation and creative performance across the content supply chain. Summary of 6 bricks in the Cr"}]}, {"name": "Work with Documents and Agreements", "items": [{"name": "Acrobat Studio", "link": "../product-bricks/landing_pages/heac.html", "icon": "../product-bricks/icons/heac.png", "fallback": "../product-bricks/icons/brick.png", "description": "PDF creation, editing and protection with AI assistants, PDF Spaces knowledge hubs and Express Premium. Summary of 15 bricks in the Document and Agreement Workf"}, {"name": "Acrobat Sign", "link": "../product-bricks/landing_pages/hesg.html", "icon": "../product-bricks/icons/hesg.png", "fallback": "../product-bricks/icons/brick.png", "description": "Agreement sending, signer identity checks, legally recognised e-signatures, approval workflows and audit evidence. Summary of 11 bricks in the Document and Agre"}]}, {"name": "Understand and Engage Customers", "items": [{"name": "Experience Platform and Sensei", "link": "../product-bricks/landing_pages/heep.html", "icon": "../product-bricks/icons/heep.png", "fallback": "../product-bricks/icons/brick.png", "description": "Customer data collection, identity, real-time profiles, audiences, governance and predictive models shared by CX applications. Summary of 10 bricks in the Exper"}, {"name": "Analytics and Insights", "link": "../product-bricks/landing_pages/hean.html", "icon": "../product-bricks/icons/hean.png", "fallback": "../product-bricks/icons/brick.png", "description": "Adobe Analytics, Customer Journey Analytics, Real-Time CDP reporting, Marketing Campaign Analytics and Content Analytics. Summary of 5 bricks in the Experience,"}, {"name": "Experience Manager", "link": "../product-bricks/landing_pages/heem.html", "icon": "../product-bricks/icons/heem.png", "fallback": "../product-bricks/icons/brick.png", "description": "Enterprise sites, content fragments, digital asset management and fast page delivery. Summary of 3 bricks in the Experience, Data and Commerce family."}, {"name": "Journey Optimizer, Campaign and Target", "link": "../product-bricks/landing_pages/heje.html", "icon": "../product-bricks/icons/heje.png", "fallback": "../product-bricks/icons/brick.png", "description": "Triggered journeys, batch campaigns, offer decisions and experiments across email, mobile, web and other channels. Summary of 5 bricks in the Experience, Data a"}, {"name": "Adobe Advertising", "link": "../product-bricks/landing_pages/head.html", "icon": "../product-bricks/icons/head.png", "fallback": "../product-bricks/icons/brick.png", "description": "Search, social, commerce and programmatic advertising planning, buying and optimisation. Summary of 2 bricks in the Experience, Data and Commerce family."}, {"name": "Commerce and Commerce Optimizer", "link": "../product-bricks/landing_pages/hecm.html", "icon": "../product-bricks/icons/hecm.png", "fallback": "../product-bricks/icons/brick.png", "description": "Full B2C and B2B storefronts, or a composable catalog and merchandising layer over an existing commerce engine. Summary of 5 bricks in the Experience, Data and "}]}, {"name": "Coordinate Agents and Guide the Brand", "items": [{"name": "CX Enterprise Coworker and Agent Orchestrator", "link": "../product-bricks/landing_pages/hecw.html", "icon": "../product-bricks/icons/hecw.png", "fallback": "../product-bricks/icons/brick.png", "description": "Turns a business goal into a plan, coordinates specialist agents and applications, and asks people to approve consequential actions. Summary of 14 bricks in the"}, {"name": "Brand Intelligence", "link": "../product-bricks/landing_pages/hebi.html", "icon": "../product-bricks/icons/hebi.png", "fallback": "../product-bricks/icons/brick.png", "description": "Learns from guidelines, approvals, rejections and annotations, then checks or guides content. Deployed with Adobe engineering services. Summary of 4 bricks in t"}, {"name": "Brand Visibility", "link": "../product-bricks/landing_pages/hebv.html", "icon": "../product-bricks/icons/hebv.png", "fallback": "../product-bricks/icons/brick.png", "description": "Tracks how AI answers mention and cite a brand, finds gaps and supports content fixes. At hub level it also covers Semrush data and Brand Concierge, the Adobe a"}]}, {"name": "Run the Adobe Estate", "items": [{"name": "Admin Console, Identity and Licensing", "link": "../product-bricks/landing_pages/heid.html", "icon": "../product-bricks/icons/heid.png", "fallback": "../product-bricks/icons/brick.png", "description": "One place where an organisation manages Adobe users, product profiles, entitlements, packages, storage and contracts. Modeled as a shared brick at hub level. Re"}, {"name": "Adobe Developer Platform and Connections", "link": "../product-bricks/landing_pages/hedv.html", "icon": "../product-bricks/icons/hedv.png", "fallback": "../product-bricks/icons/brick.png", "description": "Credentials, APIs, events and extensions used to join Adobe products with each other and with enterprise systems. The grouping as one brick is inferred. Modeled"}]}], "views": [{"name": "Dependencies", "link": "../product-bricks/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}], "category": "Product Architecture"}, {"id": "streams", "title": "Streams", "link": "../product-bricks/index.html#streams", "icon": "../product-bricks/icons/stream.png", "groups": [{"name": "Campaign and Customer Growth", "items": [{"name": "Launch a Campaign from Brief to Result", "link": "../product-bricks/stream_pages/he-launch-campaign-from-brief-to-result.html", "icon": "../product-bricks/icons/he-launch-campaign-from-brief-to-result.png", "fallback": "../product-bricks/icons/stream.png", "description": "One campaign crosses planning, creative work, approval, channels and measurement without losing the original decision."}, {"name": "Turn Customer Data into a Relevant Sale", "link": "../product-bricks/stream_pages/he-turn-customer-data-into-a-sale.html", "icon": "../product-bricks/icons/he-turn-customer-data-into-a-sale.png", "fallback": "../product-bricks/icons/stream.png", "description": "Permitted customer data helps a person find, buy and receive the right thing."}, {"name": "Be Found and Understood in AI Answers", "link": "../product-bricks/stream_pages/he-be-found-in-ai-answers.html", "icon": "../product-bricks/icons/he-be-found-in-ai-answers.png", "fallback": "../product-bricks/icons/stream.png", "description": "A brand notices weak or wrong AI answers, corrects its public information and measures the change."}]}, {"name": "Content and Agreements", "items": [{"name": "Keep One Brand across Central and Local Teams", "link": "../product-bricks/stream_pages/he-keep-one-brand-across-teams.html", "icon": "../product-bricks/icons/he-keep-one-brand-across-teams.png", "fallback": "../product-bricks/icons/stream.png", "description": "Brand teams set useful rules, local colleagues make material, and real review decisions improve later guidance."}, {"name": "Move from Proposal to Signed Agreement", "link": "../product-bricks/stream_pages/he-move-from-proposal-to-signed-agreement.html", "icon": "../product-bricks/icons/he-move-from-proposal-to-signed-agreement.png", "fallback": "../product-bricks/icons/stream.png", "description": "A commercial or HR team creates a clear document, agrees the terms and returns signed evidence to the business system."}]}, {"name": "Run Adobe as One Enterprise Estate", "items": [{"name": "Give People the Right Adobe Access", "link": "../product-bricks/stream_pages/he-give-people-the-right-access.html", "icon": "../product-bricks/icons/he-give-people-the-right-access.png", "fallback": "../product-bricks/icons/stream.png", "description": "IT matches people, projects and contracts with product access and removes it when the need ends."}, {"name": "Control Data, Content and Agent Risk", "link": "../product-bricks/stream_pages/he-control-data-content-and-agent-risk.html", "icon": "../product-bricks/icons/he-control-data-content-and-agent-risk.png", "fallback": "../product-bricks/icons/stream.png", "description": "Risk owners set limits by product and data type, then keep enough evidence to investigate an event."}, {"name": "Connect Adobe to Business Systems", "link": "../product-bricks/stream_pages/he-connect-adobe-to-business-systems.html", "icon": "../product-bricks/icons/he-connect-adobe-to-business-systems.png", "fallback": "../product-bricks/icons/stream.png", "description": "Developers join content, customer, order and agreement records without hiding ownership."}]}], "category": "Product Architecture"}, {"id": "data", "title": "Data Assets", "link": "../product-bricks/index.html#data", "icon": "../product-bricks/icons/data-asset.png", "groups": [{"name": "Shared Enterprise Records", "items": [{"name": "Organisation User and Group", "link": "../product-bricks/data_pages/he-organisation-user.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "An employee, agency user or technical account known to the company's Adobe organisation. Detailed in: Organization Identity (Creative and Content Production, cr"}, {"name": "Product Entitlement and Usage Allowance", "link": "../product-bricks/data_pages/he-product-entitlement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Licences, product profiles, storage, credits and transaction allowances bought across product families. Detailed in: Licence Entitlement (Creative and Content P"}, {"name": "Integration Connection and Credential", "link": "../product-bricks/data_pages/he-integration-credential.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Owner, scope and secret reference for a connection to Adobe products. Detailed in: Connector and API Registration (Document and Agreement Workflows, dc-connecto"}, {"name": "Campaign Plan and Work Item", "link": "../product-bricks/data_pages/he-campaign-plan.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Brief, budget context, tasks, owners and dates for a launch. Detailed in: Campaign and Work Project (Creative and Content Production, cr-work-project); Launch P"}, {"name": "Approved Creative Asset", "link": "../product-bricks/data_pages/he-creative-asset.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Finished image, video, design or document component with version and usage information. Detailed in: Creative Project File (Creative and Content Production, cr-"}, {"name": "Brand Rule and Learned Guidance", "link": "../product-bricks/data_pages/he-brand-rule.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Written guidelines, kits and learned findings used to judge content. Detailed in: Brand, Product and Persona Guideline (Creative and Content Production, cr-bran"}, {"name": "Content Approval Decision", "link": "../product-bricks/data_pages/he-approval-decision.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Who reviewed which version, what was decided and why. Detailed in: Approval Decision (Creative and Content Production, cr-approval-decision); Review Comment (Cr"}, {"name": "Content Provenance Record", "link": "../product-bricks/data_pages/he-content-provenance.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Available information about origin, edits and generative tools used for a file. Detailed in: Content Credential (Creative and Content Production, cr-content-cre"}, {"name": "Customer Profile and Identity", "link": "../product-bricks/data_pages/he-customer-profile.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Attributes, events and linked identifiers for a known or recognised customer. Detailed in: Real-Time Customer Profile (Experience, Data and Commerce, ex-custome"}, {"name": "Consent and Permitted Purpose", "link": "../product-bricks/data_pages/he-consent-purpose.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "A person's choice and the rules for using data. Detailed in: Consent and Channel Preferences (Experience, Data and Commerce, ex-consent-preference); Usage Label"}, {"name": "Audience", "link": "../product-bricks/data_pages/he-audience.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "A named group with membership rules, freshness and permitted uses. Detailed in: Audience Definitions and Membership (Experience, Data and Commerce, ex-audience)"}, {"name": "Experience and Marketing Result", "link": "../product-bricks/data_pages/he-experience-result.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Exposures, visits, costs and outcomes used to compare campaigns, content and journeys. Detailed in: Analysis Projects and Calculated Metrics (Experience, Data a"}, {"name": "Product, Offer and Order", "link": "../product-bricks/data_pages/he-product-and-order.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Catalog, price and transaction data used by commerce experiences. Detailed in: Product, Price and Inventory Records (Experience, Data and Commerce, ex-product-c"}, {"name": "Business Document and Knowledge Space", "link": "../product-bricks/data_pages/he-business-document.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "PDFs, source documents, questions and cited answers shared inside or outside the company. Detailed in: PDF Document and Source File (Document and Agreement Work"}, {"name": "Signed Agreement and Evidence", "link": "../product-bricks/data_pages/he-signed-agreement.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "The agreed document, signer evidence, timestamps and audit trail. Detailed in: Agreement (Document and Agreement Workflows, dc-agreement); Audit Trail and Audit"}, {"name": "Agent Plan and Action Evidence", "link": "../product-bricks/data_pages/he-agent-plan-audit.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Goal, proposed steps, tool use, confirmation or refusal and outcome. Detailed in: Work Plan and Run State (Agentic and Brand Intelligence, ag-work-plan); Approv"}, {"name": "AI Answer and Visibility Result", "link": "../product-bricks/data_pages/he-ai-visibility.html", "icon": "../product-bricks/icons/data-asset.png", "fallback": "../product-bricks/icons/data.png", "description": "Prompt, AI answer, cited page, mention and traffic evidence. Detailed in: AI Answer and Claim Record (Agentic and Brand Intelligence, ag-ai-answer-record); Visi"}]}], "category": "Product Architecture"}, {"id": "products", "title": "Products", "link": "../product-deployments/index.html", "icon": "../product-deployments/icons/logo.png", "groups": [{"name": "Creative and content software", "items": [{"name": "Adobe Creative Cloud for Enterprise", "link": "../product-deployments/landing_pages/he-creative-cloud.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "More than 20 desktop, web and mobile applications with shared Libraries, Fonts and optional Stock, licensed to named people. Details: Creative and Content Produ"}, {"name": "Adobe GenStudio and Workfront", "link": "../product-deployments/landing_pages/he-genstudio.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Campaign planning, work management, review, variant creation, activation and creative performance across the content supply chain. Details: Creative and Content"}, {"name": "Adobe Firefly", "link": "../product-deployments/landing_pages/he-firefly.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Generative image, video, audio and vector work, custom models and APIs, with credits and Content Credentials. Details: Creative and Content Production family."}, {"name": "Adobe Frame.io", "link": "../product-deployments/landing_pages/he-frameio.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Upload, camera-to-cloud, time-coded comments, approval and protected sharing for video and other media. Details: Creative and Content Production family."}, {"name": "Adobe Express for Enterprise", "link": "../product-deployments/landing_pages/he-express.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Template-based design for people who are not designers, with brand kits, locked elements, resizing and translation. Details: Creative and Content Production fam"}]}, {"name": "Document and agreement software", "items": [{"name": "Adobe Acrobat Studio", "link": "../product-deployments/landing_pages/he-acrobat-studio.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "PDF creation, editing and protection with AI assistants, PDF Spaces knowledge hubs and Express Premium. Details: Document and Agreement Workflows family."}, {"name": "Adobe Acrobat Sign", "link": "../product-deployments/landing_pages/he-acrobat-sign.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Agreement sending, signer identity checks, legally recognised e-signatures, approval workflows and audit evidence. Details: Document and Agreement Workflows fam"}]}, {"name": "Customer experience software", "items": [{"name": "Adobe Experience Platform and Sensei", "link": "../product-deployments/landing_pages/he-experience-platform.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Customer data collection, identity, real-time profiles, audiences, governance and predictive models shared by CX applications. Details: Experience, Data and Com"}, {"name": "Adobe Analytics and Insights", "link": "../product-deployments/landing_pages/he-analytics.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Adobe Analytics, Customer Journey Analytics, Real-Time CDP reporting, Marketing Campaign Analytics and Content Analytics. Details: Experience, Data and Commerce"}, {"name": "Adobe Experience Manager", "link": "../product-deployments/landing_pages/he-experience-manager.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Enterprise sites, content fragments, digital asset management and fast page delivery. Details: Experience, Data and Commerce family."}, {"name": "Adobe Journey Optimizer, Campaign and Target", "link": "../product-deployments/landing_pages/he-journeys-campaign.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Triggered journeys, batch campaigns, offer decisions and experiments across email, mobile, web and other channels. Details: Experience, Data and Commerce family"}, {"name": "Adobe Advertising", "link": "../product-deployments/landing_pages/he-advertising.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Search, social, commerce and programmatic advertising planning, buying and optimisation. Details: Experience, Data and Commerce family."}, {"name": "Adobe Commerce and Commerce Optimizer", "link": "../product-deployments/landing_pages/he-commerce.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Full B2C and B2B storefronts, or a composable catalog and merchandising layer over an existing commerce engine. Details: Experience, Data and Commerce family."}]}, {"name": "Agentic and brand software", "items": [{"name": "Adobe CX Enterprise Coworker and Agent Orchestrator", "link": "../product-deployments/landing_pages/he-coworker.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Turns a business goal into a plan, coordinates specialist agents and applications, and asks people to approve consequential actions. Details: Agentic and Brand "}, {"name": "Adobe Brand Intelligence", "link": "../product-deployments/landing_pages/he-brand-intelligence.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Learns from guidelines, approvals, rejections and annotations, then checks or guides content. Deployed with Adobe engineering services. Details: Agentic and Bra"}, {"name": "Adobe Brand Visibility", "link": "../product-deployments/landing_pages/he-brand-visibility.html", "icon": "../product-deployments/icons/product.png", "fallback": "../product-deployments/icons/product.png", "description": "Tracks how AI answers mention and cite a brand, finds gaps and supports content fixes. At hub level it also covers Semrush data and Brand Concierge, the Adobe a"}]}], "views": [{"name": "Dependencies", "link": "../product-deployments/index.html#dependencies", "icon": "../product-bricks/icons/integration.png", "fallback": "../product-bricks/icons/integration.png"}, {"name": "Matrix", "link": "../product-deployments/index.html#matrix", "icon": "../product-deployments/icons/dashboard.png", "fallback": "../product-deployments/icons/dashboard.png"}], "category": "Product Architecture"}, {"id": "deployments", "title": "Deployments", "link": "../product-deployments/index.html#deployment", "card": "../product-deployments/index.html", "icon": "../product-deployments/icons/deployment/deployment.png", "groups": [{"name": "Adobe-managed Cloud Services", "items": [{"name": "Creative and Content Production", "link": "../product-deployments/deployment/cloud-creative.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Online services in this family."}, {"name": "Document and Agreement Workflows", "link": "../product-deployments/deployment/cloud-document.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Online services in this family."}, {"name": "Experience, Data and Commerce", "link": "../product-deployments/deployment/cloud-experience.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Online services in this family."}, {"name": "Agentic and Brand Intelligence", "link": "../product-deployments/deployment/cloud-agentic.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Online services in this family."}, {"name": "Organisation Administration", "link": "../product-deployments/deployment/cloud-foundation.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Central administration for Adobe entitlements."}]}, {"name": "Desktop and Mobile", "items": [{"name": "Managed Desktop Applications", "link": "../product-deployments/deployment/managed-desktop.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Applications packaged and deployed by company IT."}, {"name": "Mobile Applications", "link": "../product-deployments/deployment/mobile-apps.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Selected viewing, creation and signing tasks on a phone or tablet."}]}, {"name": "Customer-owned Experiences", "items": [{"name": "Websites, Stores and Apps", "link": "../product-deployments/deployment/customer-web.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Where visitors meet content, offers and products."}]}, {"name": "Other Business and AI Tools", "items": [{"name": "CRM, HR and Office Applications", "link": "../product-deployments/deployment/business-applications.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Agreement tasks in Salesforce, Workday and Microsoft 365."}, {"name": "Third-party AI Platforms", "link": "../product-deployments/deployment/ai-platforms.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Coworker access in supported outside AI tools."}, {"name": "Developer APIs and Extensions", "link": "../product-deployments/deployment/developer-access.html", "icon": "../product-deployments/icons/deployment/deployment.png", "fallback": "../product-deployments/icons/logo.png", "description": "Programs and extensions made by customers or partners."}]}], "category": "Product Architecture"}, {"id": "residuality", "title": "Stress Test", "link": "../residuality/index.html", "icon": "icons/residuality.png", "groups": [], "category": "More"}, {"id": "external-links", "title": "External Links", "link": "../customers/index.html#links", "icon": "../customers/icons/link.png", "groups": [], "category": "More"}];
+    const DOMAIN_NAME = document.title;
+    const SIDEBAR_HIDDEN_KEY = 'productscape:start-sidebar-hidden';
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // App names in apps.json may carry <br> for the card layout; the sidebar needs plain text.
+    function plainText(value) {
+        return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function storageGet(key, fallback) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Storage can be unavailable (private windows, file:// in some browsers).
+        }
+    }
+
+    function isExternal(link) {
+        return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith('//');
+    }
+
+    // Package launchers link to other domains' start pages, which carry their own
+    // sidebar; open those (and external sites) as full pages instead of inline.
+    function opensInline(link) {
+        return !isExternal(link) && !/(^|\/)start\/index\.html(#.*)?$/.test(link);
+    }
+
+    // ---------- build the navigation model ----------
+
+    // Two levels only: section -> pages. Source groups stay searchable and show
+    // in tooltips; each section's overview page presents the full grouping.
+    // Package launchers have no domain sections, so their app groups become sections.
+    const launcherSections = apps.flatMap(tab => (tab.apps || []).map((group, groupIndex) => ({
+        id: 'apps/' + tab.tab + '/' + groupIndex,
+        title: (apps.length > 1 ? tab.tab + ' · ' : '') + group.group,
+        groups: [{
+            name: group.group,
+            items: (group.apps || []).map(app => ({
+                name: plainText(app.name),
+                link: app.link,
+                icon: app.icon,
+                fallback: 'icons/logo.png',
+                description: plainText(app.description) + (app.source ? ' ' + app.source : ''),
+                newTab: config.openInNewTab !== false && app.openInNewTab !== false
+            }))
+        }]
+    })));
+
+    const sections = (sidebarSections.length ? sidebarSections : launcherSections).map(section => ({
+        ...section,
+        items: section.groups.flatMap(group => group.items.map(item => ({...item, groupName: group.name})))
+    })).filter(section => section.items.length || (section.link && !section.groups.length));
+    const allItems = [];
+    sections.forEach(section => {
+        section.items.forEach(item => {
+            item.section = section;
+            item.search = (item.name + ' ' + (item.description || '') + ' ' + item.groupName + ' ' + section.title).toLowerCase();
+            allItems.push(item);
+        });
+    });
+
+    // ---------- sidebar rendering ----------
+
+    const tree = document.getElementById('sidebarTree');
+    const filterInput = document.getElementById('filter_all');
+    // Sections start collapsed on every visit; only the open page's section is revealed.
+    const expanded = new Set();
+    const CHEVRON = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+    function highlight(text, query) {
+        if (!query) return escapeHtml(text);
+        const index = text.toLowerCase().indexOf(query);
+        if (index < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, index)) + '<mark>' + escapeHtml(text.slice(index, index + query.length)) +
+            '</mark>' + escapeHtml(text.slice(index + query.length));
+    }
+
+    function itemHtml(item, query, extraClass) {
+        const attrs = opensInline(item.link) ? '' : (item.newTab === false ? '' : ' target="_blank" rel="noopener"');
+        return '<a class="nav-item' + (extraClass || '') + '" href="' + escapeHtml(item.link) + '"' + attrs +
+            ' title="' + escapeHtml([item.groupName, item.description].filter(Boolean).join(' — ')) + '"' + '>' +
+            '<img src="' + escapeHtml(item.icon || item.fallback) + '" data-fallback="' + escapeHtml(item.fallback || '') + '" alt="" loading="lazy">' +
+            '<span class="nav-label">' + highlight(item.name, query) + '</span></a>';
+    }
+
+    function toggleHtml(className, id, label, count, isOpen, icon) {
+        return '<button class="nav-toggle ' + className + '" type="button" data-toggle="' + escapeHtml(id) +
+            '" aria-expanded="' + isOpen + '">' + CHEVRON +
+            (icon ? '<img src="' + escapeHtml(icon) + '" data-fallback="icons/logo.png" alt="">' : '') +
+            '<span class="nav-label">' + escapeHtml(label) + '</span><span class="count">' + count + '</span></button>';
+    }
+
+    // Category headings (Business, Product Architecture, More) above the first
+    // visible section of each category.
+    let lastCategory = '';
+
+    function categoryHtml(section) {
+        if (!section.category || section.category === lastCategory) return '';
+        lastCategory = section.category;
+        return '<div class="nav-category">' + escapeHtml(section.category) + '</div>';
+    }
+
+    function renderSidebar() {
+        lastCategory = '';
+        const query = filterInput.value.trim().toLowerCase();
+        let html = '';
+        let matches = 0;
+        sections.forEach(section => {
+            // A section without pages is a single link, e.g. Stress Test under More.
+            if (!section.items.length) {
+                if (query && !section.title.toLowerCase().includes(query)) return;
+                if (query) matches++;
+                html += categoryHtml(section) + itemHtml({name: section.title, link: section.link, icon: section.icon,
+                    fallback: 'icons/logo.png'}, query, ' nav-single');
+                return;
+            }
+            const items = section.items.filter(item => !query || item.search.includes(query));
+            if (!items.length) return;
+            matches += items.length;
+            html += categoryHtml(section);
+            // While searching every section with a match is open; the remembered
+            // state returns when the search is cleared.
+            const sectionOpen = !!query || expanded.has(section.id);
+            html += '<div class="nav-section">' +
+                toggleHtml('nav-section-header', section.id, section.title, items.length, sectionOpen, section.icon) +
+                '<div class="nav-body"' + (sectionOpen ? '' : ' hidden') + '>';
+            if (section.link && !query) {
+                html += itemHtml({name: 'Overview', link: section.link, icon: section.icon, fallback: 'icons/logo.png'}, '', ' overview');
+                (section.views || []).forEach(view => html += itemHtml(view, '', ' overview'));
+            }
+            items.forEach(item => html += itemHtml(item, query));
+            html += '</div></div>';
+        });
+        tree.innerHTML = html || '<div class="nav-empty">No pages match "' + escapeHtml(query) + '"</div>';
+        document.getElementById('summary_all').textContent = query
+            ? matches + ' match' + (matches === 1 ? '' : 'es')
+            : allItems.length + ' pages';
+        document.getElementById('searchClear').hidden = !query;
+        document.getElementById('searchHint').hidden = !!query;
+        markActive();
+    }
+
+    // The overview entries are built on the fly, so give them an index too.
+    // Views are the other tabs of a section's overview page.
+    const overviewItems = sections.filter(section => section.link).flatMap(section => [
+        {name: section.title, link: section.link, section: section},
+        ...(section.views || []).map(view => ({name: view.name, link: view.link, section: section}))
+    ]);
+
+    tree.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle]');
+        if (toggle) {
+            const id = toggle.dataset.toggle;
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.nextElementSibling.hidden = !open;
+            if (!filterInput.value.trim()) {
+                open ? expanded.add(id) : expanded.delete(id);
+            }
+            // Opening a section also shows its overview page.
+            const section = sections.find(candidate => candidate.id === id);
+            if (open && section && section.link) followLink(event, section.link, true);
+            return;
+        }
+        const link = event.target.closest('a.nav-item');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // Arrow keys move through visible entries; Escape returns to the search box.
+    tree.addEventListener('keydown', event => {
+        const focusable = [...tree.querySelectorAll('.nav-toggle, .nav-item')].filter(el => el.offsetParent !== null);
+        const index = focusable.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = focusable[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus(); else if (event.key === 'ArrowUp') filterInput.focus();
+        } else if (event.key === 'Escape') {
+            filterInput.focus();
+        } else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && document.activeElement.dataset.toggle) {
+            const isOpen = document.activeElement.getAttribute('aria-expanded') === 'true';
+            if (isOpen !== (event.key === 'ArrowRight')) document.activeElement.click();
+        }
+    });
+
+    function setAllExpanded(open) {
+        expanded.clear();
+        if (open) sections.forEach(section => expanded.add(section.id));
+        renderSidebar();
+    }
+
+    document.getElementById('expandAll').addEventListener('click', () => setAllExpanded(true));
+    document.getElementById('collapseAll').addEventListener('click', () => setAllExpanded(false));
+
+    filterInput.addEventListener('input', renderSidebar);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            filterInput.value = '';
+            renderSidebar();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const first = tree.querySelector('.nav-item');
+            if (first) first.focus();
+        } else if (event.key === 'Enter') {
+            const first = tree.querySelector('.nav-item:not(.overview)');
+            if (first) first.click();
+        }
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
+        filterInput.value = '';
+        renderSidebar();
+        filterInput.focus();
+    });
+    document.addEventListener('keydown', event => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            showSidebar(true);
+            filterInput.focus();
+            filterInput.select();
+        }
+    });
+
+    if (config.enableSearch === false) {
+        document.getElementById('search_container').hidden = true;
+    }
+
+    // Broken or missing icons fall back to the section's generic icon.
+    document.addEventListener('error', event => {
+        const img = event.target;
+        if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+        const fallback = img.dataset.fallback;
+        img.removeAttribute('data-fallback');
+        img.src = fallback;
+    }, true);
+
+    // ---------- sidebar visibility ----------
+
+    const shell = document.getElementById('shell');
+    const isNarrow = () => window.matchMedia('(max-width: 900px)').matches;
+
+    function showSidebar(show) {
+        if (isNarrow()) {
+            shell.classList.toggle('sidebar-open', show);
+        } else {
+            shell.classList.toggle('sidebar-hidden', !show);
+            storageSet(SIDEBAR_HIDDEN_KEY, !show);
+        }
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        showSidebar(isNarrow() ? !shell.classList.contains('sidebar-open') : shell.classList.contains('sidebar-hidden'));
+    });
+    document.getElementById('backdrop').addEventListener('click', () => showSidebar(false));
+    if (storageGet(SIDEBAR_HIDDEN_KEY, false)) shell.classList.add('sidebar-hidden');
+
+    // ---------- routing: #page=<relative link> shows that page inline ----------
+
+    const homeView = document.getElementById('homeView');
+    const frameView = document.getElementById('frameView');
+    const frame = document.getElementById('pageFrame');
+    const openExternal = document.getElementById('openExternal');
+    const topbarTitle = document.getElementById('topbarTitle');
+    let currentPage = '';
+    // The page the frame shows; it differs from its src after navigation inside the frame.
+    let framePage = '';
+
+    function followLink(event, link, keepSidebar) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!opensInline(link)) return;
+        event.preventDefault();
+        location.hash = 'page=' + encodeURIComponent(link);
+        if (isNarrow() && !keepSidebar) showSidebar(false);
+    }
+
+    function pageFromHash() {
+        const match = location.hash.match(/^#page=(.+)$/);
+        if (!match) return '';
+        const link = decodeURIComponent(match[1]);
+        return opensInline(link) ? link : '';
+    }
+
+    function findItem(link) {
+        const base = link.split('#')[0];
+        return allItems.find(item => item.link === link) ||
+            overviewItems.find(item => item.link === link) ||
+            allItems.find(item => item.link.split('#')[0] === base) ||
+            overviewItems.find(item => item.link.split('#')[0] === base);
+    }
+
+    function setTitle(item, fallbackTitle) {
+        let html = '<button class="link-button" type="button" id="crumbHome">' + escapeHtml(DOMAIN_NAME) + '</button>';
+        if (item && item.section && item.section.title !== item.name) html += '<span>/</span><span>' + escapeHtml(item.section.title) + '</span>';
+        if (item || fallbackTitle) html += '<span>/</span><strong>' + escapeHtml(item ? item.name : fallbackTitle) + '</strong>';
+        topbarTitle.innerHTML = item || fallbackTitle ? html : '<strong>Overview</strong>';
+        const crumb = document.getElementById('crumbHome');
+        if (crumb) crumb.addEventListener('click', goHome);
+    }
+
+    function markActive() {
+        tree.querySelectorAll('.nav-item.active').forEach(el => el.classList.remove('active'));
+        if (!currentPage) return;
+        const active = [...tree.querySelectorAll('.nav-item')].find(el => el.getAttribute('href') === currentPage);
+        if (active) active.classList.add('active');
+    }
+
+    function revealActive(item) {
+        if (!item || filterInput.value.trim()) return;
+        if (!expanded.has(item.section.id)) {
+            expanded.add(item.section.id);
+            renderSidebar();
+        }
+        const active = tree.querySelector('.nav-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function route() {
+        currentPage = pageFromHash();
+        const item = currentPage ? findItem(currentPage) : null;
+        homeView.hidden = !!currentPage;
+        frameView.hidden = !currentPage;
+        document.getElementById('homeButton').hidden = !currentPage;
+        openExternal.hidden = !currentPage;
+        if (currentPage) {
+            // A change of #tab only scrolls the frame to that tab, without reloading it.
+            if (framePage !== currentPage) frame.setAttribute('src', currentPage);
+            framePage = currentPage;
+            openExternal.href = currentPage;
+            document.title = (item ? item.name : 'Page') + ' · ' + DOMAIN_NAME;
+        } else {
+            frame.removeAttribute('src');
+            framePage = '';
+            document.title = DOMAIN_NAME;
+        }
+        setTitle(item);
+        markActive();
+        revealActive(item);
+    }
+
+    function goHome() {
+        if (location.hash) history.pushState(null, '', location.pathname + location.search);
+        route();
+    }
+
+    // Relative link from this page's folder to an absolute URL, or '' when it
+    // leaves the site (different origin).
+    function relativeLink(href) {
+        const from = new URL('.', location.href);
+        const to = new URL(href);
+        if (from.origin !== to.origin || from.protocol !== to.protocol) return '';
+        const fromParts = from.pathname.split('/').filter(Boolean);
+        const toParts = to.pathname.split('/');
+        const fileName = toParts.pop();
+        const toDirs = toParts.filter(Boolean);
+        let common = 0;
+        while (common < fromParts.length && common < toDirs.length && fromParts[common] === toDirs[common]) common++;
+        return '../'.repeat(fromParts.length - common) + toDirs.slice(common).concat(fileName).join('/') + to.hash;
+    }
+
+    // Keep the address bar, title and sidebar in step with navigation inside the
+    // frame. Browsers block this for file:// pages; the frame still works there.
+    frame.addEventListener('load', () => {
+        let location_;
+        try {
+            location_ = frame.contentWindow.location.href;
+        } catch (e) {
+            return;
+        }
+        if (!location_ || location_ === 'about:blank') return;
+        // Pages without the breadcrumbs import (the script-free tutorial) can't mark
+        // themselves as embedded; do it for them.
+        frame.contentDocument.documentElement.classList.add('embedded');
+        if (!frame.contentDocument.querySelector('style[data-embedded]')) {
+            const style = frame.contentDocument.createElement('style');
+            style.dataset.embedded = '';
+            style.textContent = 'html.embedded .site-nav, html.embedded #breadcrumbs { display: none !important; }';
+            frame.contentDocument.head.appendChild(style);
+        }
+        const link = relativeLink(location_);
+        if (!link) return;
+        if (link.split('#')[0] === 'index.html' || link.split('#')[0] === '../start/index.html') {
+            // A "Home" link inside the frame: show the overview instead of nesting the start page.
+            goHome();
+            return;
+        }
+        framePage = link;
+        if (link !== currentPage) {
+            currentPage = link;
+            history.replaceState(null, '', '#page=' + encodeURIComponent(link));
+            openExternal.href = link;
+            const item = findItem(link);
+            let frameTitle = '';
+            try {
+                frameTitle = frame.contentDocument.title;
+            } catch (e) {
+                // ignore
+            }
+            setTitle(item, frameTitle);
+            document.title = (item ? item.name : frameTitle || 'Page') + ' · ' + DOMAIN_NAME;
+            markActive();
+            revealActive(item);
+        }
+    });
+
+    document.getElementById('brand').addEventListener('click', goHome);
+    document.getElementById('homeButton').addEventListener('click', goHome);
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    // ---------- overview (home) content ----------
+
+    // Cards show the page counts of the sidebar sections they lead to.
+    function appCountsHtml(app) {
+        const counts = sidebarSections
+            .filter(section => (section.card || section.link) === app.link && section.groups.length)
+            .map(section => '<span class="app-count"><strong>' +
+                section.groups.reduce((sum, group) => sum + group.items.length, 0) + '</strong> ' +
+                escapeHtml(section.countLabel || section.title) + '</span>')
+            .concat(sidebarSections
+                .filter(section => !section.groups.length && section.link === app.link && section.count > 0)
+                .map(section => '<span class="app-count"><strong>' + section.count + '</strong> ' +
+                    escapeHtml(section.title) + '</span>'))
+            .concat(sidebarSections.flatMap(section => section.views || [])
+                .filter(view => view.link === app.link && view.count > 0)
+                .map(view => '<span class="app-count"><strong>' + view.count + '</strong> ' +
+                    escapeHtml(view.name) + '</span>'));
+        return counts.length ? '<div class="app-counts">' + counts.join('') + '</div>' : '';
+    }
+
+    function renderAppCard(app) {
+        const newTab = config.openInNewTab !== false && app.openInNewTab !== false;
+        const attrs = opensInline(app.link) || !newTab ? '' : ' target="_blank" rel="noopener"';
+        // App names are authored markup (they may contain <br>), as on the previous start page.
+        return '<a class="app" href="' + escapeHtml(app.link) + '"' + attrs + '>' +
+            '<img src="' + escapeHtml(app.icon) + '" data-fallback="icons/logo.png" alt="">' +
+            '<div class="name">' + app.name + '</div>' +
+            (app.source ? '<div class="source">source: ' + escapeHtml(app.source) + '</div>' : '') +
+            '<div class="description">' + escapeHtml(app.description) + '</div>' + appCountsHtml(app) + '</a>';
+    }
+
+    function renderApps() {
+        let html = '';
+        apps.forEach(tab => {
+            if (apps.length > 1) html += '<h2 class="app-tab-title">' + escapeHtml(tab.tab) + '</h2>';
+            (tab.apps || []).forEach(group => {
+                html += '<div class="app-group"><h3 class="app-group-title">' + escapeHtml(group.group) + '</h3>' +
+                    '<div class="app-grid">' + (group.apps || []).map(renderAppCard).join('') + '</div></div>';
+            });
+        });
+        document.getElementById('appGroups').innerHTML = html;
+    }
+
+    homeView.addEventListener('click', event => {
+        const link = event.target.closest('a.app');
+        if (link) followLink(event, link.getAttribute('href'));
+    });
+
+    // ---------- domain description: three lines with a "more" toggle ----------
+
+    const descriptionContainer = document.getElementById('descriptionContainer');
+    const descriptionText = document.getElementById('domain-description');
+    const descriptionToggle = document.getElementById('domain-description-toggle');
+
+    function updateDescriptionToggle() {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionContainer.classList.add('clamped');
+        const overflows = descriptionText.scrollHeight > descriptionText.clientHeight + 1;
+        descriptionContainer.classList.toggle('clamped', overflows && !isExpanded);
+        descriptionToggle.hidden = !overflows;
+        descriptionToggle.textContent = isExpanded ? 'less' : 'more';
+    }
+
+    descriptionToggle.addEventListener('click', () => {
+        const isExpanded = descriptionToggle.getAttribute('aria-expanded') === 'true';
+        descriptionToggle.setAttribute('aria-expanded', String(!isExpanded));
+        updateDescriptionToggle();
+    });
+    window.addEventListener('resize', updateDescriptionToggle);
+
+    renderSidebar();
+    renderApps();
+    route();
+    updateDescriptionToggle();
+    if (document.fonts) document.fonts.ready.then(updateDescriptionToggle);
+</script>
+</body>
+</html>

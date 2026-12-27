@@ -22,11 +22,13 @@ Excluded: direct crypto, which BUX stopped in March 2024; ABN AMRO banking outsi
 | --- | --- | --- |
 | Plus cash rate | Homepage 1.5%; fees page 1.75% | Fees page used; conflict recorded |
 | Basic service fee | 0.20% is listed, but the bands extracted from the page were unclear | No exact band asserted in the model |
-| Savings launch | Support article: late 2026; About page: early 2027 | Planned, with no launch date assumed |
+| Savings launch | Support article: late 2026; About page: early 2027 | Planned; `availableFrom` is 2027-Q2, a cautious reading of "early 2027" from the About page |
 | Minimum amount | EUR 5 per plan asset; EUR 10 start or fractional order elsewhere | Treated as different contexts |
 | Lending revenue share | Fees and product pages use different bases | No single percentage used as a fact in the model |
 | Transfer out | A November 2024 article says it is unavailable | Treated as a risk to confirm |
 | Client count | 500,000, NL Times, July 2024 | Historical and secondary |
+
+The teams in `teams/teams.json` are proposals.
 
 Not established: actual hosting, vendors, databases or teams; execution venues; current active clients; assets; tier mix; financial results; account-opening rules; joint, business or minor accounts; and tax support in every country. Legal PDFs were listed but not read. The AFM and ESMA pages attempted did not provide usable evidence; the order-flow payment ban is cited from trade press.
 

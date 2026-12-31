@@ -70,3 +70,7 @@ The user's names are kept. Adobe also uses "Acrobat Studio for enterprise", "Acr
 ## Sources and method
 
 `sources.json` lists every page used and how it was read. Several www.adobe.com pages and SEC filings were read through a tool that returned a summary, not the full text; check wording before quoting. `business/value-growth.json` is still an unauthored draft scaffold, because it was not part of the brief.
+
+## Value & Growth
+
+`business/value-growth.json` was written on 2026-12-28. Adobe product descriptions and price pages were read as search excerpts, because the Adobe site refuses automated downloads; some excerpts came from regional versions. Check the wording before quoting. Competitor price pages were opened directly, except Canva (third-party page). Adobe enterprise prices are not public. No market size was calculated.

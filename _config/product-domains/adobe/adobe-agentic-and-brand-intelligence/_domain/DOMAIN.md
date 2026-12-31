@@ -96,3 +96,7 @@ CX Enterprise is the newer name of the Experience Cloud umbrella. Coworker for A
 7. Workfront Planning says Coworker is unavailable to health care, finance and some other sectors. Whether this applies to other applications is unclear.
 8. Adobe legal product descriptions (helpx.adobe.com), business.adobe.com product pages and the fourth-quarter results PDF could not be opened, so they are not cited. Contract limits such as storage and user counts are therefore absent.
 9. Number of paying Coworker, Brand Intelligence or Brand Visibility customers was not found.
+
+## Value & Growth
+
+`business/value-growth.json` was written on 2026-12-28. Adobe product descriptions and price pages were read as search excerpts, because the Adobe site refuses automated downloads; some excerpts came from regional versions. Check the wording before quoting. Competitor price pages were opened directly, except Canva (third-party page). Adobe enterprise prices are not public. No market size was calculated.

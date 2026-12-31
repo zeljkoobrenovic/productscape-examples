@@ -90,11 +90,14 @@ Documented means a public page supports a connection, not that every edition or 
 
 1. Is there a supported connection from Acrobat Sign to Experience Platform or Coworker?
 2. Which controls and user groups will Coworker share with Admin Console?
-3. How do seats, credits, profiles, transactions and agent use compare in enterprise contracts? Public prices were not found.
+3. How do seats, credits, profiles, transactions and agent use compare in enterprise contracts? The units are listed in Value & Growth, but enterprise prices are not public.
 4. How many enterprise customers use more than one family? No public figure was found.
 5. Which November 2026 GenStudio features are now available to every eligible customer?
 
 ## Regeneration
 
 The JSON was made with a one-off script. Edit the JSON directly, then run `python3 productscapes.py validate adobe-enterprise --strict-ids` and `build adobe-enterprise`.
-`business/value-growth.json` remains an empty draft and has not been authored.
+
+## Value & Growth
+
+`business/value-growth.json` was written on 2026-12-28. Adobe product descriptions and price pages were read as search excerpts, because the Adobe site refuses automated downloads; some excerpts came from regional versions. Check the wording before quoting. Competitor price pages were opened directly, except Canva (third-party page). Adobe enterprise prices are not public. No market size was calculated.

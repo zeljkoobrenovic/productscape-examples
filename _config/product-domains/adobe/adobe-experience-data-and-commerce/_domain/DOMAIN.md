@@ -118,4 +118,7 @@ Source details are in `sources.json`. Links between facts and personas are in `c
 4. What is Adobe's current end-of-support date for Campaign Classic v7 and Campaign Standard? Secondary sources disagree; no date is stated here.
 5. How much of the Experimentation Accelerator is included in specific 2026 bundles? Its documentation calls it a separate paid licence.
 6. Will Adobe's FY2027 CXO reporting reveal revenue for individual products? The fiscal 2026 release does not.
-7. `business/value-growth.json` is optional and remains the unauthored scaffold.
+
+## Value & Growth
+
+`business/value-growth.json` was written on 2026-12-28. Adobe product descriptions and price pages were read as search excerpts, because the Adobe site refuses automated downloads; some excerpts came from regional versions. Check the wording before quoting. Competitor price pages were opened directly, except Canva (third-party page). Adobe enterprise prices are not public. No market size was calculated.

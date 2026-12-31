@@ -79,3 +79,7 @@ The seven personas are `crtv`, `crop`, `mktr`, `brnd`, `itad`, `scgv` and `devl`
 Pages on `helpx.adobe.com`, `www.adobe.com`, `business.adobe.com` and `canva.com` refused or did not answer automated requests. They are not cited as evidence; the Canva home page appears only as a navigation link, like the home pages of other competitors. Adobe facts come from the newsroom, Experience League, developer pages and Frame.io. Adobe's FY2026 release and Figma's results were read as company releases republished by Investing News Network.
 
 Where a page has no clear publication date, the insight source date is the access date.
+
+## Value & Growth
+
+`business/value-growth.json` was written on 2026-12-28. Adobe product descriptions and price pages were read as search excerpts, because the Adobe site refuses automated downloads; some excerpts came from regional versions. Check the wording before quoting. Competitor price pages were opened directly, except Canva (third-party page). Adobe enterprise prices are not public. No market size was calculated.
